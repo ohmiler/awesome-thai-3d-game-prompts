@@ -4,6 +4,14 @@
 
 ทุกเกมเป็นไฟล์ HTML ไฟล์เดียว ใช้ Three.js และ Web Audio API โดยสร้างโมเดล พื้นผิว และเสียงด้วยโค้ดทั้งหมด
 
+## ดูคลิป
+
+<a href="https://youtu.be/u-kOdHe9Tf4"><img src="assets/youtube-cover.webp" alt="ดูคลิปทดสอบ Opus 5.6 สร้างเกม 3D ธีมไทยบน YouTube"></a>
+
+[ดูคลิปบน YouTube](https://youtu.be/u-kOdHe9Tf4)
+
+## รายการเกม
+
 | # | เกม | เนื้อเรื่องย่อ |
 |---|---|---|
 | 1 | [**ซิ่งตุ๊กตุ๊กทะลุเยาวราช**<br>Yaowarat Tuk-Tuk Crazy Drift](#game-1) | ขับตุ๊กตุ๊กดริฟต์รับส่งผู้โดยสารกลางเยาวราชยามค่ำคืน |
