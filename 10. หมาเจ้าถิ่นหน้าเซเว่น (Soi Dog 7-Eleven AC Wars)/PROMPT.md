@@ -1,11 +1,6 @@
-# หมาเจ้าถิ่นหน้าเซเว่น
-
-**Soi Dog 7-Eleven AC Wars**
+# 10. หมาเจ้าถิ่นหน้าเซเว่น (Soi Dog: 7-Eleven AC Wars)
 
 หมาซอยเฝ้าที่นอนตากแอร์หน้าร้านสะดวกซื้อ 3 คืน
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -29,3 +24,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Charming Thai UI showing Comfort Score ("ความฟินแอร์เย็น"), Belly Fullness ("ความอิ่มหมูปิ้ง"), Night Wave counter, hilarious Thai event toasts ("ลูกค้าใจดีโยนหมูปิ้งให้!", "ไอ้ด่างซอยข้างๆ บุกมาแย่งแอร์!"), and Replayable High Score screen.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="หมาเจ้าถิ่นหน้าเซเว่น ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="หมาเจ้าถิ่นหน้าเซเว่น ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="หมาเจ้าถิ่นหน้าเซเว่น ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="หมาเจ้าถิ่นหน้าเซเว่น ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

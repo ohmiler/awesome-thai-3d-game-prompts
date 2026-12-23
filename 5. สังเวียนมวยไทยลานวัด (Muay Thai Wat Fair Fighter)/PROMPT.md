@@ -1,11 +1,6 @@
-# สังเวียนมวยไทยลานวัด
-
-**Muay Thai Wat Fair Fighter**
+# 5. สังเวียนมวยไทยลานวัด (Muay Thai Wat Fair Fighter)
 
 ชกมวยไทย 3 ยกกับ AI บนเวทีงานวัด
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -30,3 +25,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Classic Muay Thai broadcast HUD with Red Corner (มุมแดง) vs Blue Corner (มุมน้ำเงิน) health & stamina bars, round indicator (ยกที่ 1-3), Thai move callouts ("ถีบ!", "ฟันศอก!", "เคาท์เตอร์!"), and a clear controls legend.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="สังเวียนมวยไทยลานวัด ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="สังเวียนมวยไทยลานวัด ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="สังเวียนมวยไทยลานวัด ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="สังเวียนมวยไทยลานวัด ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

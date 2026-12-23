@@ -1,11 +1,6 @@
-# ซิ่งตุ๊กตุ๊กทะลุเยาวราช
-
-**Yaowarat Tuk-Tuk Crazy Drift**
+# 1. ซิ่งตุ๊กตุ๊กทะลุเยาวราช (Yaowarat Tuk-Tuk Crazy Drift)
 
 ขับตุ๊กตุ๊กดริฟต์รับส่งผู้โดยสารกลางเยาวราชยามค่ำคืน
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -32,3 +27,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Thai/English arcade HUD with speedometer (km/h), fare earned (บาท), countdown timer, boost bar, directional arrow pointing to next destination, and crisp Start / Game Over screens.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="ซิ่งตุ๊กตุ๊กทะลุเยาวราช ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="ซิ่งตุ๊กตุ๊กทะลุเยาวราช ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="ซิ่งตุ๊กตุ๊กทะลุเยาวราช ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="ซิ่งตุ๊กตุ๊กทะลุเยาวราช ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

@@ -1,11 +1,6 @@
-# ครัวผัดกะเพราไฟลุก
-
-**Pad Kaprao Chaos Wok on Fire**
+# 7. ครัวผัดกะเพราไฟลุก (Pad Kaprao Chaos: Wok on Fire)
 
 ผัดกะเพราเสิร์ฟลูกค้าช่วงเที่ยง ระวังกระทะไฟลุก
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -33,3 +28,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Top bar showing active Thai order cards with patience timers, daily revenue (บาท), combo streak, funny chef callouts, and 3-minute lunch rush shift summary screen.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="ครัวผัดกะเพราไฟลุก ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="ครัวผัดกะเพราไฟลุก ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="ครัวผัดกะเพราไฟลุก ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="ครัวผัดกะเพราไฟลุก ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

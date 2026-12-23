@@ -1,11 +1,6 @@
-# ศึกเรือหางยาวซิ่งคลอง
-
-**Long-Tail Boat Canal Rush**
+# 4. ศึกเรือหางยาวซิ่งคลอง (Long-Tail Boat Canal Rush)
 
 ซิ่งเรือหางยาวหลบเรือพายในคลองตลาดน้ำยามเย็น
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -30,3 +25,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Clean Thai/English HUD with speed in Knots/km/h, distance/score, combo counter, hull health icons, and smooth Start / Retry overlays.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="ศึกเรือหางยาวซิ่งคลอง ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="ศึกเรือหางยาวซิ่งคลอง ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="ศึกเรือหางยาวซิ่งคลอง ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="ศึกเรือหางยาวซิ่งคลอง ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

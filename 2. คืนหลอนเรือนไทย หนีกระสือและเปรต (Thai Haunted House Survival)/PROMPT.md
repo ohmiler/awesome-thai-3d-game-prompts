@@ -1,11 +1,6 @@
-# คืนหลอนเรือนไทย หนีกระสือและเปรต
-
-**Thai Haunted House Survival**
+# 2. คืนหลอนเรือนไทย: หนีกระสือและเปรต (Thai Haunted House Survival)
 
 หนีกระสือและเปรต ตามหาผ้ายันต์ 5 ผืนรอบเรือนไทย
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -33,3 +28,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Minimalist Thai horror HUD showing talismans collected (ผ้ายันต์ 0/5), flashlight battery/stamina bar, subtle Thai objective prompts, and atmospheric Start / Victory / Game Over screens.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="คืนหลอนเรือนไทย: หนีกระสือและเปรต ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="คืนหลอนเรือนไทย: หนีกระสือและเปรต ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="คืนหลอนเรือนไทย: หนีกระสือและเปรต ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="คืนหลอนเรือนไทย: หนีกระสือและเปรต ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

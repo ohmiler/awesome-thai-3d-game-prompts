@@ -1,11 +1,6 @@
-# รถเมล์สาย 8 ซิ่งนรก
-
-**Line 8 Hell Bus Fast & Furious Bangkok**
+# 6. รถเมล์สาย 8 ซิ่งนรก (Line 8 Hell Bus: Fast & Furious Bangkok)
 
 ขับรถเมล์สาย 8 ฝ่าลาดพร้าว รับผู้โดยสารให้ทันเวลา
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -30,3 +25,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Bold Thai arcade HUD showing Speed (km/h), Fare Collected (บาท), Passenger Grip bar, Bus Stop distance radar, funny Thai status popups, and crisp Start / Game Over screens.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="รถเมล์สาย 8 ซิ่งนรก ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="รถเมล์สาย 8 ซิ่งนรก ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="รถเมล์สาย 8 ซิ่งนรก ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="รถเมล์สาย 8 ซิ่งนรก ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

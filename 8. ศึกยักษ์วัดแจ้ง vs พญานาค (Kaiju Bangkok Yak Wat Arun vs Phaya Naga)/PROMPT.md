@@ -1,11 +1,6 @@
-# ศึกยักษ์วัดแจ้ง vs พญานาค
-
-**Kaiju Bangkok Yak Wat Arun vs Phaya Naga**
+# 8. ศึกยักษ์วัดแจ้ง vs พญานาค (Kaiju Bangkok: Yak Wat Arun vs Phaya Naga)
 
 ยักษ์วัดแจ้งสู้พญานาคริมเจ้าพระยา ตึกพังได้
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -30,3 +25,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Epic Kaiju battle HUD with Yak HP & Rage meter, Phaya Naga Boss Health bar ("พญานาคจ้าวบาดาล"), Collateral Damage counter in Million THB ("ความเสียหาย: 1,250 ล้านบาท"), Thai special move banners, and Victory / Defeat overlays.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="ศึกยักษ์วัดแจ้ง vs พญานาค ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="ศึกยักษ์วัดแจ้ง vs พญานาค ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="ศึกยักษ์วัดแจ้ง vs พญานาค ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="ศึกยักษ์วัดแจ้ง vs พญานาค ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

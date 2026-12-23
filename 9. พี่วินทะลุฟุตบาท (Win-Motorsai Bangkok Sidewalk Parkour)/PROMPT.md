@@ -1,11 +1,6 @@
-# พี่วินทะลุฟุตบาท
-
-**Win-Motorsai Bangkok Sidewalk Parkour**
+# 9. พี่วินทะลุฟุตบาท (Win-Motorsai: Bangkok Sidewalk Parkour)
 
 พี่วินซิ่งบนฟุตบาท หลบกับดักไปส่งผู้โดยสารให้ทัน 9 โมง
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -33,3 +28,12 @@ Audio (Web Audio API):
 UI / HUD:
 - Playful Thai HUD showing Clock ("08:58 น."), Distance to BTS (เมตร), Fare & Tip earned (บาท), Passenger Panic/Balance meter, and hilarious crash messages ("รองเท้าเปียกหมดแล้วพี่วิน!").
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="พี่วินทะลุฟุตบาท ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="พี่วินทะลุฟุตบาท ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="พี่วินทะลุฟุตบาท ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="พี่วินทะลุฟุตบาท ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)

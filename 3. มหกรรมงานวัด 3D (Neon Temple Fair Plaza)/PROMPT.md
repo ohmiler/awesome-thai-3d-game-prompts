@@ -1,11 +1,6 @@
-# มหกรรมงานวัด 3D
-
-**Neon Temple Fair Plaza**
+# 3. มหกรรมงานวัด 3D (Neon Temple Fair Plaza)
 
 เดินเที่ยวงานวัด เล่นปาโป่ง สาวน้อยตกน้ำ และยิงปืนจุกน้ำปลา
-
-- เกมที่ได้: [index.html](index.html)
-- โมเดล: `claude-opus-5-6` ผ่าน Claude Code
 
 ## Prompt
 
@@ -27,3 +22,12 @@ Gameplay & 3 Playable Physics Mini-Games:
 Audio (Web Audio API):
 - Toggleable upbeat procedural Thai temple-fair / Ramwong style synth rhythm loop, plus crisp balloon pops, water splash noise bursts, cork gun thwacks, and celebratory bell chimes.
 ```
+
+## ภาพจากในเกม
+
+<table>
+<tr><td><img src="screenshots/1.jpg" alt="มหกรรมงานวัด 3D ภาพที่ 1"></td><td><img src="screenshots/2.jpg" alt="มหกรรมงานวัด 3D ภาพที่ 2"></td></tr>
+<tr><td><img src="screenshots/3.jpg" alt="มหกรรมงานวัด 3D ภาพที่ 3"></td><td><img src="screenshots/4.jpg" alt="มหกรรมงานวัด 3D ภาพที่ 4"></td></tr>
+</table>
+
+เกมที่ได้: [index.html](index.html)
