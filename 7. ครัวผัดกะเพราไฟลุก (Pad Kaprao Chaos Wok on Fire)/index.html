@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ครัวผัดกะเพราไฟลุก | Pad Kaprao Overcooked Chaos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#d3221b; --red-d:#8f120e; --yellow:#ffd31c; --teal:#12615e; --teal-d:#0a3d3c;
+  --paper:#fff9e8; --ink:#2a1710; --green:#1f8a3b; --steel:#c9d2d6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:Kanit,"Noto Sans Thai",Tahoma,sans-serif;color:var(--ink);
+  background:repeating-conic-gradient(from 4deg at 50% 62%,#1c7c78 0 9deg,#197370 9deg 18deg);
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#layer,#hud,#fx{position:fixed;inset:0;pointer-events:none}
+#layer{overflow:hidden}
+
+/* ---------- top bar ---------- */
+#hud{padding:max(10px,env(safe-area-inset-top)) 14px 0}
+#top{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start}
+.plate{
+  background:var(--red);color:#fff;border-radius:10px;padding:6px 14px 8px;min-width:132px;
+  box-shadow:0 0 0 3px var(--yellow),0 5px 0 3px #0004;line-height:1.2;
+}
+.plate small{display:block;font-size:13px;font-weight:500;color:#ffe9a8}
+.plate b{font-size:31px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.plate b i{font-style:normal;font-size:17px;font-weight:600;margin-left:3px}
+#clock{text-align:right}
+#clock.hurry b{color:var(--yellow);animation:tick 1s infinite}
+@keyframes tick{0%,60%{transform:none}30%{transform:scale(1.1)}}
+#clock b{display:inline-block;transform-origin:right center}
+#combo{
+  margin-top:12px;display:inline-block;background:var(--yellow);color:var(--red-d);font-weight:800;font-size:18px;
+  padding:1px 12px 2px;border-radius:7px;transform:rotate(-3deg);transition:opacity .2s,transform .25s;opacity:0;box-shadow:0 3px 0 #0003;
+}
+#combo.on{opacity:1}
+#combo.pop{transform:rotate(-3deg) scale(1.3)}
+#rail{
+  position:relative;display:flex;gap:10px;justify-content:center;min-height:112px;padding-top:7px;
+}
+#rail::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:11px;border-radius:6px;
+  background:linear-gradient(#f4f8fa,#aab6bb 45%,#76848a);box-shadow:0 3px 4px #0004;
+}
+.card{
+  position:relative;width:clamp(120px,15vw,186px);background:var(--p,#ffe3ea);padding:9px 10px 9px;border-radius:0 0 5px 5px;
+  box-shadow:0 6px 10px #0004;transform-origin:50% 0;animation:hang .5s cubic-bezier(.2,1.6,.4,1) both;
+  transition:outline-color .15s;outline:4px solid transparent;
+}
+.card::before{
+  content:"";position:absolute;left:50%;top:-8px;width:13px;height:20px;margin-left:-7px;border-radius:3px;background:#2f73c9;
+  box-shadow:inset -4px 0 0 #245da6,0 2px 2px #0004;
+}
+@keyframes hang{from{transform:rotate(-14deg) translateY(-70px);opacity:0}}
+.card .who{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:500;color:#5b4338;white-space:nowrap}
+.card .who span:first-child{overflow:hidden;text-overflow:ellipsis}
+.card .dish{font-size:clamp(15px,1.5vw,18px);font-weight:700;line-height:1.3;white-space:nowrap}
+.card .ics{display:flex;align-items:center;gap:1px;height:32px;margin:1px 0 2px -3px}
+.card .ics img{width:32px;height:32px;flex:none}
+.card .note{font-size:13.5px;font-weight:600;color:var(--red);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .bar{height:9px;border-radius:5px;background:#0002;overflow:hidden;margin-top:5px}
+.card .bar i{display:block;height:100%;transform-origin:0 50%;background:var(--green);border-radius:5px}
+.card.low{animation:shake .35s infinite}
+.card.match{outline-color:#22b14c}
+.card.match::after{
+  content:"จานนี้แหละ!";position:absolute;right:-6px;bottom:-13px;background:#22b14c;color:#fff;font-size:13px;font-weight:700;padding:0 9px 1px;border-radius:9px;
+}
+@keyframes shake{25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}
+#burn{
+  display:none;margin:12px auto 0;width:min(420px,80vw);background:#1b0d08e6;color:#ffd9a0;border-radius:9px;padding:6px 14px 10px;font-weight:700;font-size:16px;text-align:center;
+}
+#burn.on{display:block}
+#burn div{height:12px;background:#0007;border-radius:6px;overflow:hidden;margin-top:3px}
+#burn i{display:block;height:100%;background:linear-gradient(90deg,#ff3b12,#ffb400);transform-origin:0 50%}
+#fx{box-shadow:inset 0 0 120px 26px #ff2a00a0;opacity:0;visibility:hidden;will-change:opacity}
+#fx.fire{visibility:visible;animation:alarm .9s infinite}
+@keyframes alarm{0%,100%{opacity:0}50%{opacity:1}}
+
+/* ---------- floating things ---------- */
+.anc{position:absolute;left:0;top:0;will-change:transform}
+.bub{
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:3px 13px 5px;font-weight:700;font-size:17px;white-space:nowrap;
+  box-shadow:0 4px 0 #0003;
+}
+.bub>span{display:block}
+.bub::after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;margin-left:-6px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.bub.side::after{left:-8px;top:50%;bottom:auto;margin:-6px 0 0;border-width:0 0 3px 3px}
+.bub.mad{background:var(--red);color:#fff}.bub.mad::after{background:var(--red)}
+.bub.good{background:#dff7d5}.bub.good::after{background:#dff7d5}
+.bub.chef{background:var(--yellow)}.bub.chef::after{background:var(--yellow)}
+.cash{font-weight:900;font-size:32px;color:#ffe04a;text-shadow:0 0 6px #000,-2px -2px 0 #6b3300,2px -2px 0 #6b3300,-2px 2px 0 #6b3300,2px 3px 0 #6b3300;white-space:nowrap}
+.cash.bad{color:#ff6d5e}
+.gauge{z-index:3;width:104px;text-align:center;font-size:14px;font-weight:700;color:#fff;line-height:1.25}
+.gauge span{display:inline-block;background:#1c100bd9;border-radius:7px;padding:0 8px 1px;margin-bottom:3px;white-space:nowrap}
+.gauge div{position:relative;height:11px;border-radius:6px;background:#1c100bd9;padding:2px;overflow:hidden}
+.gauge i{display:block;height:100%;border-radius:4px;transform-origin:0 50%;background:#ffb81c}
+.gauge.ready span{background:#1e9440}.gauge.ready i{background:#3ad267}
+.gauge.warn span{background:#e0240f;animation:tick .4s infinite}.gauge.warn i{background:#ff4a26}
+.gauge.egg div{background:linear-gradient(90deg,#77695e 0 23%,#ff9b13 23% 54%,#c9741a 54% 92%,#2b2220 92%)}
+.gauge.egg i{position:absolute;top:0;left:0;width:4px;height:11px;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px #000}
+#prompt{
+  z-index:4;  font-weight:600;font-size:16px;color:#fff;background:#14302fe8;border-radius:10px;padding:4px 11px 5px;white-space:nowrap;display:flex;gap:12px;
+}
+kbd{
+  font:700 13px Kanit,sans-serif;background:var(--paper);color:var(--ink);border-radius:5px;padding:1px 7px;margin-right:5px;box-shadow:0 2px 0 #b9a98a;display:inline-block
+}
+#callout{
+  position:fixed;left:50%;top:33%;transform:translate(-50%,-50%) rotate(-4deg);font-style:italic;font-weight:900;font-size:clamp(30px,4.8vw,64px);line-height:1.25;color:var(--yellow);
+  text-align:center;pointer-events:none;opacity:0;white-space:nowrap;
+  text-shadow:-3px -3px 0 var(--red-d),3px -3px 0 var(--red-d),-3px 3px 0 var(--red-d),3px 3px 0 var(--red-d),0 -4px 0 var(--red-d),0 4px 0 var(--red-d),-4px 0 0 var(--red-d),4px 0 0 var(--red-d),0 9px 0 #0006;
+}
+#callout.slam{animation:slam 1.35s both}
+@keyframes slam{0%{opacity:0;transform:translate(-50%,-50%) rotate(-4deg) scale(2.1)}14%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(.94)}20%,72%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-85%) rotate(-4deg)}}
+
+/* ---------- bottom ---------- */
+#bottom{position:fixed;left:14px;right:14px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:14px;pointer-events:none}
+#hold{background:var(--paper);border-radius:12px;padding:5px 14px 6px;min-width:176px;box-shadow:0 5px 0 #0004;line-height:1.3}
+#hold small{font-size:12.5px;font-weight:500;color:#7a6252;display:block}
+#hold .ics{display:flex;align-items:center;min-height:38px}
+#hold img{width:38px;height:38px}
+#hold b{font-size:15px;font-weight:600}
+#coach{
+  max-width:min(330px,34vw);background:var(--yellow);color:var(--ink);border-radius:12px;padding:6px 16px 8px;font-size:18px;font-weight:600;line-height:1.35;box-shadow:0 5px 0 #0004;text-align:center;
+}
+#coach small{display:block;font-weight:500;font-size:12.5px;color:#7a5200}
+#btns{display:flex;gap:7px;pointer-events:auto;margin-left:auto}
+#btns button{
+  font:600 14px Kanit,sans-serif;color:#fff;background:#0b3b3acc;border:0;border-radius:9px;padding:7px 11px 8px;cursor:pointer;white-space:nowrap
+}
+#btns button:hover{background:#0b3b3a}
+#btns button.off{color:#ffffff80;text-decoration:line-through}
+#btns button:focus-visible,.go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;display:none;z-index:5}
+.screen.on{display:flex}
+#title{align-items:center;padding:24px clamp(18px,4vw,60px);background:linear-gradient(90deg,#176c69 22%,#176c69d9 34%,#176c6900 52%)}
+#title .box{width:min(480px,100%);max-height:100%;overflow:auto;scrollbar-width:none}
+#title h1{
+  font-weight:900;font-style:italic;color:var(--yellow);font-size:clamp(44px,5vw,66px);line-height:1.22;letter-spacing:-.01em;padding:6px 0 4px 6px;
+  text-shadow:-3px -3px 0 var(--red-d),3px -3px 0 var(--red-d),-3px 3px 0 var(--red-d),3px 3px 0 var(--red-d),0 -4px 0 var(--red-d),0 4px 0 var(--red-d),-4px 0 0 var(--red-d),4px 0 0 var(--red-d),0 9px 0 #0005;
+}
+#title h1 em{display:block;font-size:1.55em;line-height:1.16;color:#ff7a1a;margin-top:-.08em}
+#title .lead{color:#fff;font-size:18px;font-weight:500;margin:8px 0 16px 6px;line-height:1.5;text-wrap:pretty}
+.how{background:var(--paper);border-radius:14px;padding:14px 18px 14px;box-shadow:0 7px 0 #0004;font-size:16px;line-height:1.5}
+.how p{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:4px 0;align-items:center}
+.how hr{border:0;border-top:2px dashed #cdbb97;margin:9px 0}
+.how ol{padding-left:22px}.how li{padding:1px 0}
+.go{
+  font:800 26px Kanit,sans-serif;color:#fff;background:var(--red);border:0;border-radius:14px;padding:9px 34px 12px;margin:18px 0 6px 4px;cursor:pointer;
+  box-shadow:0 0 0 4px var(--yellow),0 8px 0 4px #0005;transition:transform .08s,box-shadow .08s
+}
+.go:hover{background:#e82d25}
+.go:active{transform:translateY(5px);box-shadow:0 0 0 4px var(--yellow),0 3px 0 4px #0005}
+#title .best{color:#cdeeea;font-weight:500;margin-left:20px;font-size:16px}
+#end,#pause{align-items:center;justify-content:center;background:#062a29b8;padding:16px}
+.bill{
+  width:min(430px,100%);max-height:100%;overflow:auto;background:var(--paper);padding:22px 26px 24px;box-shadow:0 18px 40px #0007;animation:print .5s cubic-bezier(.2,1.2,.4,1) both;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px));
+}
+@keyframes print{from{transform:translateY(-60px);opacity:0}}
+.bill h2{font-size:27px;font-weight:800;text-align:center;line-height:1.3}
+.bill .sub{text-align:center;color:#7a6252;font-size:15px}
+.stars{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}
+.stars svg{width:52px;height:52px;fill:#e4d8bd}
+.stars svg.on{fill:#ffb300;animation:star .45s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes star{from{transform:scale(0) rotate(-90deg)}}
+.rows{border-top:2px dashed #cdbb97;border-bottom:2px dashed #cdbb97;margin:10px 0;padding:8px 0;font-size:16.5px}
+.rows div{display:flex;justify-content:space-between;line-height:1.65}
+.rows b{font-weight:600;font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:21px}
+.total b{font-size:40px;color:var(--red);line-height:1.2;font-variant-numeric:tabular-nums}
+.quote{font-size:16.5px;line-height:1.5;text-align:center;margin:8px 0 2px;color:#5a3b2a;text-wrap:balance}
+.bill .c{text-align:center;padding:0 6px 14px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#12615e;color:#fff;font-size:21px;font-weight:600;text-align:center;z-index:9;padding:24px;line-height:1.5;transition:opacity .4s}
+
+/* ---------- touch ---------- */
+#touch{display:none;position:fixed;inset:0;pointer-events:none;z-index:3}
+#stick{position:absolute;left:20px;bottom:78px;width:132px;height:132px;border-radius:50%;background:#fff3;border:3px solid #fff8;pointer-events:auto;touch-action:none}
+#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fffd}
+.tb{position:absolute;width:76px;height:76px;border-radius:50%;border:0;font:700 16px Kanit,sans-serif;color:#fff;pointer-events:auto;touch-action:none;box-shadow:0 5px 0 #0004}
+#tS{right:20px;bottom:128px;background:var(--red)}#tE{right:104px;bottom:78px;background:#e07b00}#tD{right:22px;bottom:62px;width:58px;height:58px;font-size:14px;background:#0b3b3a}
+body.touch.play #touch{display:block}
+body.touch #btns{position:fixed;right:10px;bottom:10px}
+body.touch #bFps{display:none}
+body.touch #coach{max-width:62vw;font-size:15px}
+body:not(.play) #hud,body:not(.play) #bottom>:not(#btns),body.touch:not(.play) #btns{visibility:hidden}
+body.touch .how p,body.touch .how hr{display:none}
+body:not(.touch) .how .tch{display:none}
+@media (max-width:820px){
+  #top{grid-template-columns:auto auto;justify-content:space-between}
+  #rail{grid-column:1/-1;grid-row:2;gap:6px;min-height:100px}
+  .card{width:calc(25% - 5px);padding:8px 6px}
+  .card .dish{font-size:13px}.card .note{font-size:11px}.card .ics img{width:23px;height:23px}.card .who span:last-child{display:none}
+  .plate b{font-size:24px}.plate{padding:3px 11px 5px;min-width:104px}
+  #combo{position:absolute;left:50%;top:0;margin:14px 0 0 -44px;font-size:15px;padding:0 9px 1px}
+  #hold{min-width:0}#hold small{display:none}
+  body.touch #hold{position:fixed;left:12px;bottom:52px;padding:2px 10px;z-index:4}body.touch #hold>b{display:none}body.touch #hold .ics b{display:inline}
+  body.touch #stick{bottom:104px}
+  body.touch #coach{position:fixed;left:50%;transform:translateX(-50%);bottom:232px;max-width:92vw;width:max-content}
+  .cash{font-size:22px}.bub{font-size:13px;border-width:2px}.gauge{width:80px;font-size:12px}#prompt{font-size:13px}
+  #title{align-items:flex-end;padding:16px;background:linear-gradient(0deg,#176c69 50%,#176c6900 74%)}
+  #title .lead{font-size:16px;margin-bottom:12px}
+  .how p{grid-template-columns:100px 1fr}
+}
+@media (max-width:560px){
+  .card .dish{font-size:11.5px}.card .ics{margin-left:0;height:22px}.card .ics img{width:auto;height:auto;flex:0 1 19px;min-width:0}.card .note{font-size:10px}
+}
+@media (max-height:480px){
+  #top{grid-template-columns:auto 1fr auto!important}#rail{grid-column:auto!important;grid-row:auto!important}#combo{position:static!important}
+  body.touch #hold{padding:0 8px;left:auto;right:auto;left:140px;bottom:8px}#hold .ics{min-height:28px}#hold img{width:26px;height:26px}#hold b{font-size:11px}
+  body.touch #coach{left:14px!important;transform:none!important;bottom:auto!important;top:92px;text-align:left}
+  #hud{padding-top:6px}.plate{padding:2px 10px 4px;min-width:96px}.plate small{font-size:11px}.plate b{font-size:20px}#combo{font-size:14px;margin-top:8px}
+  #rail{min-height:64px;padding-top:6px}.card{width:128px;padding:5px 7px 6px}.card .who,.card .note{display:none}.card .dish{font-size:13px}.card .ics{height:24px}.card .ics img{width:23px;height:23px}.card .bar{margin-top:2px;height:7px}
+  #title{align-items:center!important;background:linear-gradient(90deg,#176c69 22%,#176c69d9 36%,#176c6900 60%)!important}#title .box{max-width:46vw}#title .how{display:none}#title h1{font-size:38px}.gauge{width:76px;font-size:11px}#prompt{font-size:12.5px}.bub{font-size:13px;border-width:2px}
+  #stick{width:112px;height:112px;bottom:56px;left:14px}#stick i{width:46px;height:46px;margin:-23px}.tb{width:64px;height:64px;font-size:14px}#tS{bottom:104px}#tE{bottom:58px;right:92px}#tD{bottom:48px;width:48px;height:48px;font-size:12px}
+  #coach{font-size:13px;padding:3px 10px 5px;max-width:30vw!important}#coach small{display:none}.bill{padding:12px 20px 18px}.bill h2{font-size:20px}.rows{font-size:14px}.stars svg{width:34px;height:34px}.total b{font-size:28px}
+}
+@media (max-height:720px){.how{font-size:14.5px;padding:10px 16px}#title h1{font-size:42px}#title .lead{font-size:16px;margin-bottom:10px}.go{font-size:22px;margin-top:14px;padding:6px 28px 9px}}
+@media (prefers-reduced-motion:reduce){#fx.fire{animation-duration:2.5s}.card.low{animation:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="fx"></div>
+<div id="layer"></div>
+<div id="hud">
+  <div id="top">
+    <div><div class="plate"><small>รายได้วันนี้</small><b><span id="money">0</span><i>บาท</i></b></div><div id="combo"></div></div>
+    <div id="rail"></div>
+    <div id="clock" class="plate"><small>พักเที่ยงเหลือ</small><b id="time">3:00</b></div>
+  </div>
+  <div id="burn">ครัวกำลังไหม้!<div><i></i></div></div>
+</div>
+<div id="callout"></div>
+<div id="bottom">
+  <div id="hold"></div>
+  <div id="coach"></div>
+  <div id="btns">
+    <button id="bCam" title="สลับมุมกล้อง (C)">มุมกล้อง</button>
+    <button id="bFps" title="60 เฟรม เหมาะกับอัดวิดีโอ / ตามจอ ลื่นสุดแต่กินการ์ดจอ (V)">60 เฟรม</button>
+    <button id="bMus" title="เปิด/ปิดเพลง (N)">เพลง</button>
+    <button id="bSnd" title="เปิด/ปิดเสียง (M)">เสียง</button>
+    <button id="bPau" title="พักเกม (P)">พัก</button>
+  </div>
+</div>
+<div id="touch"><div id="stick"><i></i></div><button class="tb" id="tE">สับ/ผัด</button><button class="tb" id="tS">หยิบ</button><button class="tb" id="tD">พุ่ง</button></div>
+
+<div id="title" class="screen">
+  <div class="box">
+    <h1>ครัวผัดกะเพรา<em>ไฟลุก!</em></h1>
+    <p class="lead">พักเที่ยงแล้ว ลูกค้าหิวโซกำลังมา ป้าแจ่มมีเวลา 3 นาที เตาฟู่ 2 หัว และกฎเหล็กข้อเดียวคือ ห้ามใส่ถั่วฝักยาว</p>
+    <div class="how">
+      <p><span><kbd>WASD</kbd><kbd>↑↓←→</kbd></span>เดิน</p>
+      <p><span><kbd>Space</kbd></span>หยิบ วาง ตัก เสิร์ฟ</p>
+      <p><span><kbd>E</kbd></span>กดค้างหรือรัว เพื่อสับ ผัด ฉีดดับไฟ</p>
+      <p><span><kbd>Shift</kbd></span>พุ่งตัว</p>
+      <hr>
+      <ol>
+        <li class="tch">เดินด้วยจอยซ้าย กด "หยิบ" เพื่อหยิบ วาง เสิร์ฟ และกด "สับ/ผัด" ค้างไว้เพื่อสับ ผัด ดับไฟ</li>
+        <li>หยิบเนื้อ พริก ใบกะเพรา ได้ทีเดียว 4 อย่าง</li>
+        <li>วางบนเขียงแล้วสับ จากนั้นเทลงกระทะแล้วผัด</li>
+        <li>หยิบจาน ตักข้าว ตักกะเพรา โปะไข่ดาว แล้วเสิร์ฟ</li>
+      </ol>
+    </div>
+    <button class="go" id="start">เปิดร้าน!</button><span class="best" id="best"></span>
+  </div>
+</div>
+<div id="pause" class="screen"><div class="bill" style="max-width:340px"><h2>ป้าขอพักแป๊บ</h2><p class="quote">ลูกค้านั่งรออยู่นะ อย่าไปนาน</p><div class="c"><button class="go" id="resume">ผัดต่อ</button></div></div></div>
+<div id="end" class="screen"><div class="bill" id="bill"></div></div>
+<div id="load"><span id="loadt">กำลังติดเตา...</span></div>
+<script>
+setTimeout(function(){if(!window.__ready)document.getElementById('loadt').innerHTML='โหลดเกมไม่สำเร็จ<br>ลองเช็กอินเทอร์เน็ตแล้วรีเฟรชหน้านี้อีกครั้ง'},15000);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* =====================================================================
+   0. helpers
+   ===================================================================== */
+const { lerp, clamp, damp } = THREE.MathUtils;
+const $ = s => document.querySelector(s);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const FONT = (w, s) => `${w} ${s}px Kanit, "Noto Sans Thai", Tahoma, sans-serif`;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed = 7; const sr = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const srr = (a, b) => a + sr() * (b - a);
+
+const fontText = 'ครัวผัดกะเพราไฟลุก ตามสั่ง 50 บาท ABC';
+await Promise.race([
+  Promise.all(['400 20px Kanit', '600 20px Kanit', '700 20px Kanit', '800 20px Kanit', '900 20px Kanit', 'italic 900 20px Kanit'].map(f => document.fonts.load(f, fontText))).catch(() => {}),
+  new Promise(r => setTimeout(r, 4000)),
+]);
+
+/* =====================================================================
+   1. game data
+   ===================================================================== */
+const SHIFT = 180, MAXCARRY = 4, WOKCAP = 6;
+const ING = {
+  pork:   { th: 'หมูสับ' },
+  crispy: { th: 'หมูกรอบ' },
+  chili:  { th: 'พริกขี้หนู' },
+  basil:  { th: 'ใบกะเพรา' },
+  bean:   { th: 'ถั่วฝักยาว' },
+};
+const EGG = { runny: 'ไข่ดาวไม่สุก', crispy: 'ไข่ดาวกรอบ' };
+const EGG_T = { runny: 3.5, crispy: 8.2, burnt: 14 };
+const SPICE = ['ไม่เผ็ด', 'เผ็ดปกติ', 'เผ็ดนรก'];
+const PAPER = ['#ffdbe5', '#fff2a8', '#cfe9ff', '#d5f5cf'];
+const PEOPLE = [
+  { name: 'ลุงช่าง', skin: 0xb97a4e, shirt: 0x3f6fb5, pants: 0x3b4252, hair: 'short', hat: 'hard', hc: 0x222222, pitch: .75 },
+  { name: 'น้องนักศึกษา', skin: 0xf0c49c, shirt: 0xffffff, pants: 0x23232b, hair: 'bob', hc: 0x1d1512, pitch: 1.35 },
+  { name: 'พี่ไรเดอร์', skin: 0xc98a5c, shirt: 0x19a350, pants: 0x2c2f36, hair: 'short', hat: 'helmet', hatc: 0x19a350, hc: 0x1d1512, pitch: .9 },
+  { name: 'ป้าผมดัด', skin: 0xe2ae84, shirt: 0x9a4fb0, pants: 0x5a2f6e, hair: 'perm', hc: 0x8f8a90, pitch: 1.15 },
+  { name: 'พี่วิน', skin: 0xa9693f, shirt: 0xff7a14, pants: 0x2e3a55, hair: 'short', hc: 0x15100d, vest: 1, pitch: .8 },
+  { name: 'ฝรั่งกางเกงช้าง', skin: 0xffcdb0, shirt: 0xf4f0e2, pants: 0x1c8f9b, hair: 'short', hc: 0xe5b95a, shades: 1, pitch: .85 },
+  { name: 'สาวออฟฟิศ', skin: 0xf3caa4, shirt: 0xf58fb0, pants: 0x3d3f55, hair: 'long', hc: 0x3a2016, lanyard: 1, pitch: 1.3 },
+];
+const SHOUT = {
+  hell: ['เผ็ดนรก!', 'เผ็ดแบบเห็นพระอินทร์!', 'พริกสองกำเลยป้า!'],
+  mild: ['ไม่เผ็ดเลยนะป้า!', 'พริกเม็ดเดียวก็ไม่เอา!'],
+  crispyEgg: ['ไข่ดาวกรอบๆ!', 'ขอบไข่ต้องกรอบนะ!'],
+  runnyEgg: ['ไข่ดาวไม่สุกนะ!', 'ไข่แดงเยิ้มๆ เลยป้า!'],
+  bean: ['ไม่ใส่ถั่วฝักยาว!!', 'เห็นถั่วคือลุกเลยนะ!', 'กะเพราแท้ต้องไม่มีถั่ว!'],
+  crispy: ['หมูกรอบเน้นๆ!', 'หมูกรอบต้องดังกร้วม!'],
+  nag: ['ป้าาา ได้ยังงง', 'หิวจนจะกินเก้าอี้แล้ว!', 'บ่ายโมงมีประชุมนะป้า!', 'คิวหนูอยู่ไหนเนี่ย', 'ไส้จะขาดแล้วว'],
+};
+const CALL = {
+  serve: ['กะเพราแท้มาแล้ว!', 'หอมถึงปากซอย!', 'ป้าแจ่มจัดให้!', 'อร่อยจนลืมหนี้!', 'รับตังค์จ้า!'],
+  fire: ['ไฟไหม้ครัว!!', 'กะเพราไฟลุกของจริง!'],
+  saved: ['รอดแล้ว! คิ้วหายนิดหน่อย', 'ดับแล้ว! ผัดต่อ!'],
+  bean: ['ใครใส่ถั่ว!!', 'ถั่วบุกครัว!!'],
+  chili: ['ควันพริกจามทั้งร้าน!', 'แค่ก! เผ็ดถึงปอด!'],
+};
+
+/* =====================================================================
+   2. icons drawn on canvas (shared by HUD cards and 3D tickets)
+   ===================================================================== */
+const ICON = {
+  pork(c) {
+    c.fillStyle = '#d9746c'; c.beginPath(); c.ellipse(50, 64, 42, 25, 0, 0, 7); c.fill();
+    const pts = [[25, 62, 16], [44, 68, 17], [66, 66, 17], [79, 60, 13], [35, 48, 16], [55, 46, 17], [70, 48, 13], [50, 32, 14]];
+    c.fillStyle = '#f2938a'; pts.forEach(p => { c.beginPath(); c.arc(p[0], p[1], p[2], 0, 7); c.fill(); });
+    c.fillStyle = '#ffc6bd'; pts.forEach(p => { c.beginPath(); c.arc(p[0] - 4, p[1] - 5, p[2] * .35, 0, 7); c.fill(); });
+  },
+  crispy(c) {
+    c.save(); c.translate(50, 52); c.rotate(-.18);
+    const rows = [['#b4521a', 13], ['#ffe6bb', 11], ['#b5614a', 13], ['#ffdcae', 8], ['#a5523d', 14]];
+    let y = -30; rows.forEach((r, i) => { c.fillStyle = r[0]; c.beginPath(); c.roundRect(-40, y, 80, r[1] + 2, i === 0 ? [9, 9, 0, 0] : i === 4 ? [0, 0, 7, 7] : 0); c.fill(); y += r[1]; });
+    c.fillStyle = '#f0a040'; [[-28, -25], [-10, -28], [8, -24], [27, -26]].forEach(p => { c.beginPath(); c.arc(p[0], p[1], 4.5, 0, 7); c.fill(); });
+    c.restore();
+  },
+  chili(c) {
+    c.fillStyle = '#e01d14'; c.beginPath(); c.moveTo(24, 30); c.bezierCurveTo(20, 58, 44, 84, 88, 86); c.bezierCurveTo(66, 74, 58, 54, 48, 28); c.closePath(); c.fill();
+    c.strokeStyle = '#ff8f7d'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(33, 40); c.quadraticCurveTo(38, 58, 52, 69); c.stroke();
+    c.fillStyle = '#2c8a35'; c.beginPath(); c.ellipse(36, 28, 15, 8, .05, 0, 7); c.fill();
+    c.strokeStyle = '#2c8a35'; c.lineWidth = 7; c.beginPath(); c.moveTo(34, 26); c.quadraticCurveTo(32, 14, 42, 9); c.stroke();
+  },
+  basil(c) {
+    const leaf = (x, y, r, s, col) => {
+      c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); c.fillStyle = col;
+      c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(22, -14, 24, -42, 0, -60); c.bezierCurveTo(-24, -42, -22, -14, 0, 0); c.fill();
+      c.strokeStyle = '#a8e08a'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -4); c.lineTo(0, -50); c.stroke(); c.restore();
+    };
+    c.strokeStyle = '#6b3a63'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(50, 94); c.lineTo(50, 60); c.stroke();
+    leaf(50, 74, -1.05, .82, '#1f7d33'); leaf(50, 74, 1.05, .82, '#1f7d33'); leaf(50, 70, 0, 1.05, '#2fa044');
+  },
+  runny(c) {
+    c.fillStyle = '#fff'; c.strokeStyle = '#cdbfa8'; c.lineWidth = 3; blob(c, 50, 54, 40, .1); c.fill(); c.stroke();
+    c.fillStyle = '#ff8a00'; c.beginPath(); c.arc(52, 50, 19, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(60, 60); c.quadraticCurveTo(78, 68, 72, 80); c.quadraticCurveTo(62, 80, 54, 66); c.fill();
+    c.fillStyle = '#ffe2a6'; c.beginPath(); c.ellipse(46, 43, 7, 4, -.6, 0, 7); c.fill();
+  },
+  crispyEgg(c) {
+    c.fillStyle = '#b8661a'; jag(c, 50, 54, 44, 5); c.fill();
+    c.fillStyle = '#e9a746'; jag(c, 50, 54, 38, 4); c.fill();
+    c.fillStyle = '#fffaf0'; blob(c, 50, 54, 31, .08); c.fill();
+    c.fillStyle = '#ffbf1f'; c.beginPath(); c.arc(50, 52, 16, 0, 7); c.fill();
+    c.fillStyle = '#fff0b8'; c.beginPath(); c.ellipse(45, 46, 6, 3.5, -.6, 0, 7); c.fill();
+  },
+  bean(c) {
+    c.lineCap = 'round';
+    [['#3f8a26', 12, 24, 88, 34], ['#69b53a', 10, 46, 90, 54], ['#4f9e2e', 14, 72, 86, 74]].forEach((b, i) => {
+      c.strokeStyle = b[0]; c.lineWidth = 11; c.beginPath(); c.moveTo(b[1], b[2]); c.bezierCurveTo(36, b[2] - 20 + i * 12, 60, b[4] + 22 - i * 9, b[3], b[4]); c.stroke();
+    });
+  },
+  rice(c) {
+    c.fillStyle = '#fff'; c.strokeStyle = '#c9bda8'; c.lineWidth = 3; c.beginPath(); c.moveTo(12, 74); c.bezierCurveTo(14, 22, 86, 22, 88, 74); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#e2d7c1'; [[34, 56], [50, 44], [64, 58], [46, 66], [74, 66], [28, 68]].forEach((p, i) => { c.save(); c.translate(p[0], p[1]); c.rotate(i); c.beginPath(); c.ellipse(0, 0, 5, 2.4, 0, 0, 7); c.fill(); c.restore(); });
+  },
+  plate(c) {
+    c.fillStyle = '#fff'; c.strokeStyle = '#3c78c4'; c.lineWidth = 5; c.beginPath(); c.ellipse(50, 56, 42, 28, 0, 0, 7); c.fill(); c.stroke();
+    c.lineWidth = 2.5; c.beginPath(); c.ellipse(50, 56, 27, 17, 0, 0, 7); c.stroke();
+  },
+  ext(c) {
+    c.fillStyle = '#d81f18'; c.beginPath(); c.roundRect(34, 30, 32, 60, 10); c.fill();
+    c.fillStyle = '#222'; c.fillRect(42, 16, 16, 16); c.strokeStyle = '#222'; c.lineWidth = 6; c.beginPath(); c.moveTo(58, 22); c.quadraticCurveTo(84, 24, 78, 58); c.stroke();
+    c.fillStyle = '#fff'; c.fillRect(39, 48, 22, 18);
+  },
+  wok(c) {
+    c.fillStyle = '#2d2d31'; c.beginPath(); c.moveTo(10, 44); c.bezierCurveTo(16, 90, 70, 90, 76, 44); c.closePath(); c.fill();
+    c.strokeStyle = '#8a5a2c'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(76, 46); c.lineTo(94, 34); c.stroke();
+  },
+  burnt(c) { c.fillStyle = '#1d1714'; blob(c, 50, 58, 38, .16); c.fill(); c.fillStyle = '#ff5a1a'; [[40, 52], [58, 62], [52, 44]].forEach(p => { c.beginPath(); c.arc(p[0], p[1], 4, 0, 7); c.fill(); }); },
+};
+function blob(c, x, y, r, w) { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, q = r * (1 + w * Math.sin(a * 3 + 1) + w * .6 * Math.sin(a * 5)); c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q * .84); } c.closePath(); }
+function jag(c, x, y, r, w) { c.beginPath(); for (let i = 0; i <= 44; i++) { const a = i / 44 * Math.PI * 2, q = r + (i % 2 ? w : -w) * .6 + 3 * Math.sin(a * 3); c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q * .84); } c.closePath(); }
+function noSign(c) { c.strokeStyle = '#d3221b'; c.lineWidth = 9; c.beginPath(); c.arc(50, 50, 42, 0, 7); c.stroke(); c.beginPath(); c.moveTo(21, 21); c.lineTo(79, 79); c.stroke(); }
+function icon(ctx, k, x, y, s, no) { ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); ICON[k](ctx); if (no) noSign(ctx); ctx.restore(); }
+const iconUrl = {};
+for (const k in ICON) for (const no of [0, 1]) { const cv = document.createElement('canvas'); cv.width = cv.height = 96; icon(cv.getContext('2d'), k, 0, 0, 96, no); iconUrl[(no ? 'no-' : '') + k] = cv.toDataURL(); }
+const eggIcon = e => e === 'crispy' ? 'crispyEgg' : 'runny';
+
+/* =====================================================================
+   3. audio (100% Web Audio)
+   ===================================================================== */
+const Snd = {
+  ctx: null, muted: false, music: true, step: 0, next: 0, tempo: 126, alarmT: 0,
+  init() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const c = this.ctx = new AC();
+    this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : .85;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5;
+    this.out.connect(comp); comp.connect(c.destination);
+    this.mus = c.createGain(); this.mus.gain.value = this.music ? .5 : 0; this.mus.connect(this.out);
+    const N = c.sampleRate * 2, nb = this.noise = c.createBuffer(1, N, c.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < N; i++) nd[i] = Math.random() * 2 - 1;
+    // sizzle: hiss + random oil crackles baked to a loop
+    const sb = c.createBuffer(1, N, c.sampleRate), sd = sb.getChannelData(0); let env = 0;
+    for (let i = 0; i < N; i++) { if (Math.random() < .0016) env = Math.random() * .9 + .1; env *= .9965; sd[i] = (Math.random() * 2 - 1) * (.16 + env); }
+    this.roar = this.loop(nb, [['lowpass', 1100, .5], ['bandpass', 330, .5]]);
+    this.hiss = this.loop(nb, [['bandpass', 2600, .8]]);
+    this.siz = this.loop(sb, [['highpass', 3300, .4]]);
+    this.spr = this.loop(nb, [['highpass', 1400, .5]]);
+    // jet stove flutter
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 17; lg.gain.value = .22; const mod = this.roar.mod; lfo.connect(lg); lg.connect(mod.gain); lfo.start();
+    this.next = c.currentTime + .1;
+  },
+  loop(buf, filters) {
+    const c = this.ctx, s = c.createBufferSource(); s.buffer = buf; s.loop = true; let n = s;
+    for (const f of filters) { const b = c.createBiquadFilter(); b.type = f[0]; b.frequency.value = f[1]; b.Q.value = f[2]; n.connect(b); n = b; }
+    const mod = c.createGain(), g = c.createGain(); g.gain.value = 0; n.connect(mod); mod.connect(g); g.connect(this.out); s.start(0, Math.random()); g.mod = mod; return g;
+  },
+  set(node, v, t = .08) { if (this.ctx && node) node.gain.setTargetAtTime(v, this.ctx.currentTime, t); },
+  tone(f, dur, { type = 'sine', g = .2, to, at = 0, a = .004, out, bp } = {}) {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), v = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    let n = o; if (bp) { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = bp; b.Q.value = 1.6; n.connect(b); n = b; }
+    n.connect(v); v.connect(out || this.out); o.start(t); o.stop(t + dur + .02);
+  },
+  burst(dur, { f = 1200, to, q = 1, g = .3, type = 'bandpass', at = 0, a = .004, out } = {}) {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime + at, s = c.createBufferSource(), b = c.createBiquadFilter(), v = c.createGain();
+    s.buffer = this.noise; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + dur);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(b); b.connect(v); v.connect(out || this.out); s.start(t, Math.random() * 1.5, dur + .05);
+  },
+  clang(alt) { // spatula on wok
+    const b = (alt ? 1180 : 930) * rand(.97, 1.03);
+    [[1, .16, .3], [1.83, .11, .22], [2.71, .1, .16], [3.93, .07, .11], [5.4, .05, .07]].forEach(p => this.tone(b * p[0], p[2], { g: p[1] * .8, type: 'triangle', a: .001 }));
+    this.burst(.03, { f: 5200, g: .3, q: .8 });
+  },
+  whoosh(big = 1) { this.burst(.5 * big, { f: 260, to: 1500, q: .6, g: .75, a: .03 }); this.burst(.35 * big, { f: 90, to: 200, q: .7, g: .9, a: .02 }); },
+  chop() { this.tone(210 * rand(.9, 1.1), .07, { type: 'triangle', to: 90, g: .5 }); this.burst(.03, { f: 2600, g: .35 }); },
+  pick() { this.tone(420, .09, { to: 760, g: .16, type: 'triangle' }); },
+  drop() { this.tone(260, .1, { to: 120, g: .28, type: 'triangle' }); this.burst(.04, { f: 900, g: .15 }); },
+  nope() { this.tone(170, .13, { type: 'square', g: .07 }); this.tone(130, .2, { type: 'square', g: .07, at: .12 }); },
+  dash() { this.burst(.22, { f: 500, to: 2600, q: .8, g: .28, a: .02 }); },
+  splash() { this.burst(.6, { f: 5000, to: 2800, type: 'highpass', q: .3, g: .4, a: .01 }); },
+  cash() { this.burst(.05, { f: 3500, g: .25 }); this.burst(.07, { f: 1800, g: .22, at: .06 }); [[1568, .1], [2093, .18]].forEach(n => { this.tone(n[0], .7, { g: .2, at: n[1] }); this.tone(n[0] * 2.76, .3, { g: .05, at: n[1] }); }); },
+  bell() { this.tone(1245, .5, { g: .14 }); this.tone(1867, .4, { g: .07 }); this.tone(1245, .5, { g: .12, at: .16 }); },
+  sneeze(p = 1) { // haa.. haa.. CHIEW!
+    this.tone(230 * p, .16, { type: 'sawtooth', to: 300 * p, g: .2, bp: 950, a: .05 });
+    this.tone(265 * p, .2, { type: 'sawtooth', to: 390 * p, g: .26, bp: 1100, at: .24, a: .06 });
+    this.burst(.4, { f: 3800, to: 900, q: .7, g: .75, at: .52, a: .006 });
+    this.tone(620 * p, .3, { type: 'sawtooth', to: 150 * p, g: .5, bp: 1300, at: .54 });
+  },
+  cough() { [0, .2].forEach(t => { this.burst(.12, { f: 800, to: 400, g: .5, at: t }); this.tone(190, .11, { type: 'sawtooth', to: 110, g: .22, bp: 650, at: t }); }); },
+  angry() { this.tone(330, .42, { type: 'sawtooth', to: 130, g: .22, bp: 700 }); this.tone(247, .5, { type: 'square', to: 98, g: .1, at: .06 }); },
+  beep() { this.tone(2350, .11, { type: 'square', g: .075 }); this.tone(1880, .11, { type: 'square', g: .075, at: .15 }); },
+  tock() { this.tone(980, .05, { type: 'square', g: .05 }); },
+  whistle() { [0, .16, .32].forEach((t, i) => this.tone(2500, i === 2 ? .6 : .13, { type: 'triangle', g: .15, at: t, to: 2650 })); },
+  star(i) { this.tone([784, 988, 1319][i], .5, { g: .22, type: 'triangle' }); },
+  gong() { [98, 147, 233, 311].forEach((f, i) => this.tone(f, 1.6 - i * .25, { g: .22 / (i + 1), type: 'triangle' })); },
+  /* little ranat + ching street groove, original tune */
+  tune: [5, -1, 4, 5, 7, -1, 5, 4, 3, -1, 4, 3, 2, -1, -1, 3, 2, -1, 3, 4, 5, -1, 4, 3, 2, 3, 1, -1, 0, -1, -1, 2, 7, 7, -1, 8, 7, -1, 5, -1, 6, -1, 5, 4, 5, -1, 4, 3, 4, -1, 5, 4, 3, -1, 2, -1, 3, 2, 1, -1, 0, -1, 2, 3],
+  scale: [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568],
+  bass: [130.8, 110, 98, 130.8],
+  tick(on) {
+    if (!this.ctx || !on) { if (this.ctx) this.next = this.ctx.currentTime + .05; return; }
+    const c = this.ctx, d = 60 / this.tempo / 4;
+    if (this.next < c.currentTime - .3) this.next = c.currentTime + .02;
+    while (this.next < c.currentTime + .14) {
+      const at = Math.max(0, this.next - c.currentTime), s = this.step % 64, o = this.mus, n = this.tune[s];
+      if (n >= 0) { const f = this.scale[n]; this.tone(f, .2, { g: .17, type: 'triangle', at, out: o, a: .002 }); this.tone(f * 4, .05, { g: .05, at, out: o, a: .001 }); if (s % 4 === 0) this.tone(f / 2, .22, { g: .1, type: 'triangle', at, out: o }); }
+      if (s % 8 === 0) this.tone(120, .16, { to: 45, g: .42, at, out: o });
+      if (s % 8 === 3 || s % 8 === 6) { const f = this.bass[s >> 4]; this.tone(f, .2, { g: .3, type: 'triangle', at, out: o }); }
+      if (s % 8 === 0) { const f = this.bass[s >> 4]; this.tone(f, .3, { g: .32, type: 'triangle', at, out: o }); }
+      if (s % 8 === 4) { this.tone(3150, .34, { g: .055, at, out: o, a: .001 }); this.tone(4720, .2, { g: .03, at, out: o, a: .001 }); }
+      if (s % 8 === 7) this.burst(.04, { f: 4200, g: .1, at, out: o, q: 2 });
+      if (s % 16 === 10 || s % 16 === 12 || s % 16 === 15) this.tone(260, .1, { to: 170, g: .2, at, out: o });
+      this.next += d; this.step++;
+    }
+  },
+  quiet() { [this.roar, this.hiss, this.siz, this.spr].forEach(n => this.set(n, 0, .05)); },
+};
+
+/* =====================================================================
+   4. renderer, lights, camera
+   ===================================================================== */
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+{ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .6; }
+scene.add(new THREE.HemisphereLight(0xe8f6ff, 0xc98d5e, 1.15));
+const sun = new THREE.DirectionalLight(0xffecc8, 2.7); sun.position.set(-4.5, 13, 8); sun.target.position.set(-1.5, 0, 0);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .025; sun.shadow.radius = 4;
+Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 10, bottom: -10, near: 1, far: 34 });
+scene.add(sun, sun.target);
+const camera = new THREE.OrthographicCamera(-10, 10, 6, -6, .1, 120);
+const cam = { yaw: Math.PI / 4, yawTo: Math.PI / 4, el: .64, shake: 0, padL: 0, padLTo: 0, right: V(1, 0, 0), up: V(0, 0, -1) };
+const FIT = [[-6.5, 3.75, -2.4], [-7, 0, 3.3], [-6.8, 3.1, 2.4], [5.5, 0, -4.4], [5.5, 0, 4.5], [-4, 0, 4.7], [-1.7, 4.45, -4.3], [5.2, 4.45, -4.3]].map(p => V(...p));
+let padT = 130;
+const _v = V(0, 0, 0), _m = new THREE.Matrix4();
+function fitCamera() {
+  const W = innerWidth, H = innerHeight, ce = Math.cos(cam.el);
+  const dir = _v.set(Math.sin(cam.yaw) * ce, Math.sin(cam.el), Math.cos(cam.yaw) * ce);
+  camera.position.copy(dir).multiplyScalar(40); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+  cam.right.set(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)); cam.up.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of FIT) { _v.copy(p).applyMatrix4(camera.matrixWorldInverse); x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y); }
+  const small = W < 820, pT = G.state === 'title' ? 20 : padT, pB = G.state === 'title' && small && H > 480 ? H * .56 : document.body.classList.contains('touch') ? (H < 480 ? 14 : small ? 240 : 40) : 20, pX = 14, uW = W - pX * 2 - cam.padL, uH = Math.max(120, H - pT - pB);
+  const s = Math.max((x1 - x0) / uW, (y1 - y0) / uH), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, px = cam.padL + pX + uW / 2, py = pT + uH / 2;
+  const kx = cam.shake * Math.sin(T * 61) * .12, ky = cam.shake * Math.cos(T * 53) * .12;
+  camera.left = cx - px * s + kx; camera.right = cx + (W - px) * s + kx; camera.top = cy + py * s + ky; camera.bottom = cy - (H - py) * s + ky;
+  camera.updateProjectionMatrix();
+}
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  const r = $('#top').getBoundingClientRect(); padT = (r.height || 120) + 16;
+  cam.padLTo = G.state === 'title' && innerWidth > 960 ? Math.min(560, innerWidth * .4) : 0;
+}
+addEventListener('resize', resize);
+
+/* =====================================================================
+   5. modelling toolkit
+   ===================================================================== */
+const matC = new Map(), geoC = new Map();
+function M(color, o = {}) { const k = color + JSON.stringify(o); if (!matC.has(k)) matC.set(k, new THREE.MeshStandardMaterial({ color, roughness: .72, metalness: 0, ...o })); return matC.get(k); }
+function geo(k, f) { if (!geoC.has(k)) geoC.set(k, f()); return geoC.get(k); }
+const STEEL = M(0xc4ccd0, { metalness: .8, roughness: .34 }), STEEL_D = M(0x8b969b, { metalness: .75, roughness: .42 }), IRON = M(0x2c2c30, { metalness: .55, roughness: .5 }), WOOD = M(0xa8713d, { roughness: .8 }), WOOD_D = M(0x6d4423, { roughness: .85 }), RED = M(0xdc2219, { roughness: .38 }), BLACK = M(0x1b1614, { roughness: .6 }), WHITE = M(0xfbfaf4, { roughness: .42 });
+function put(g, mat, x, y, z, p, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); if (rx || ry || rz) m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; if (p) p.add(m); return m; }
+const box = (w, h, d, mat, x, y, z, p, r = .035, ry = 0) => put(geo(`b${w},${h},${d},${r}`, () => r ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01)) : new THREE.BoxGeometry(w, h, d)), mat, x, y, z, p, 0, ry);
+const cyl = (a, b, h, mat, x, y, z, p, s = 20, rx = 0, rz = 0) => put(geo(`c${a},${b},${h},${s}`, () => new THREE.CylinderGeometry(a, b, h, s)), mat, x, y, z, p, rx, 0, rz);
+const sph = (r, mat, x, y, z, p, sx = 1, sy = 1, sz = 1, d = 16) => { const m = put(geo(`s${r},${d}`, () => new THREE.SphereGeometry(r, d, Math.max(6, d * .7 | 0))), mat, x, y, z, p); m.scale.set(sx, sy, sz); return m; };
+const cap = (r, l, mat, x, y, z, p, rx = 0, rz = 0) => put(geo(`k${r},${l}`, () => new THREE.CapsuleGeometry(r, l, 5, 12)), mat, x, y, z, p, rx, 0, rz);
+const tor = (R, r, mat, x, y, z, p, rx = 0, arc = Math.PI * 2) => put(geo(`t${R},${r},${arc}`, () => new THREE.TorusGeometry(R, r, 8, 28, arc)), mat, x, y, z, p, rx);
+function lathe(k, pts, mat, x, y, z, p, s = 28) { return put(geo('l' + k, () => new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(q[0], q[1])), s)), mat, x, y, z, p); }
+function canvasTex(w, h, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function panel(w, h, pw, ph, draw, x, y, z, p, ry = 0, rx = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTex(pw, ph, draw), roughness: .8 })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.receiveShadow = true; p.add(m); return m; }
+function fitText(c, t, x, y, maxW, w, s, st = '') { c.font = st + FONT(w, s); const m = c.measureText(t).width; if (m > maxW) c.font = st + FONT(w, s * maxW / m); c.fillText(t, x, y); }
+/* merge a static group into one mesh per material */
+function bake(root) {
+  root.updateMatrixWorld(true); const map = new Map();
+  root.traverse(o => {
+    if (!o.isMesh) return; const src = o.geometry, g = src.index ? src.toNonIndexed() : src.clone(); g.applyMatrix4(o.matrixWorld);
+    for (const a in g.attributes) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
+    g.morphAttributes = {}; const k = o.material.uuid + o.castShadow; if (!map.has(k)) map.set(k, { m: o.material, c: o.castShadow, l: [] }); map.get(k).l.push(g);
+  });
+  const out = new THREE.Group();
+  for (const e of map.values()) { const m = new THREE.Mesh(mergeGeometries(e.l), e.m); m.castShadow = e.c; m.receiveShadow = true; out.add(m); }
+  return out;
+}
+
+/* ---------- food models ---------- */
+const FM = {
+  pork: M(0xf09a8f, { roughness: .55 }), porkD: M(0xdd7a72, { roughness: .6 }), fat: M(0xffe9cf, { roughness: .5 }), skin: M(0xc06a1e, { roughness: .45 }), meat: M(0xa9593f, { roughness: .6 }),
+  chili: M(0xe31b12, { roughness: .3 }), chiliG: M(0x2f8f39), leaf: M(0x2c9440, { roughness: .6 }), leafD: M(0x1c6f30, { roughness: .65 }), stem: M(0x6b3a63), bean: M(0x6fbb3c, { roughness: .5 }), beanD: M(0x47902a, { roughness: .55 }),
+  rice: M(0xfffdf4, { roughness: .8 }), eggW: M(0xfffdf6, { roughness: .4 }), yolk: M(0xffa414, { roughness: .2 }), yolkH: M(0xffb927, { roughness: .45 }), crust: M(0xc27a26, { roughness: .6 }), char: M(0x1a1412, { roughness: .95 }), cooked: M(0x9a5a34, { roughness: .5 }),
+};
+function leafM(p, x, y, z, s = 1, mat = FM.leaf, ry = 0, rx = 0) { const m = sph(.11, mat, x, y, z, p, s, s * .2, s * .58, 8); m.rotation.set(rx, ry, rand(-.4, .4)); return m; }
+function chiliM(p, x, y, z, ry = 0, s = 1) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); put(geo('chili', () => { const c = new THREE.QuadraticBezierCurve3(V(-.13, 0, 0), V(0, .03, .05), V(.15, 0, -.02)); const t = new THREE.TubeGeometry(c, 8, .03, 7, false), a = t.attributes.position; for (let i = 0; i <= 8; i++) { const pt = c.getPoint(i / 8), k = 1 - Math.pow(i / 8, 3) * .92; for (let j = 0; j <= 7; j++) { const n = i * 8 + j; a.setXYZ(n, pt.x + (a.getX(n) - pt.x) * k, pt.y + (a.getY(n) - pt.y) * k, pt.z + (a.getZ(n) - pt.z) * k); } } t.computeVertexNormals(); return t; }), FM.chili, 0, 0, 0, g); sph(.033, FM.chiliG, -.135, .002, 0, g, .7, 1, 1, 8); cyl(.009, .009, .07, FM.chiliG, -.17, .015, 0, g, 6, 0, 1.2); p.add(g); return g; }
+function ingMesh(k, chopped) {
+  const g = new THREE.Group();
+  if (k === 'pork') {
+    if (chopped) for (let i = 0; i < 11; i++) sph(rand(.05, .075), i % 3 ? FM.pork : FM.porkD, rand(-.12, .12), .05 + (i > 6 ? .07 : 0), rand(-.1, .1), g, 1, .85, 1, 8);
+    else { box(.36, .13, .24, FM.pork, 0, .075, 0, g, .05); box(.36, .05, .25, FM.fat, 0, .15, 0, g, .022); }
+  } else if (k === 'crispy') {
+    const slab = (x, y, z, w, d, r) => { const q = new THREE.Group(); q.position.set(x, y, z); q.rotation.y = r; box(w, .05, d, FM.meat, 0, .025, 0, q, .01); box(w, .035, d, FM.fat, 0, .067, 0, q, .008); box(w, .045, d, FM.meat, 0, .105, 0, q, .01); box(w * 1.03, .035, d * 1.03, FM.skin, 0, .145, 0, q, .014); g.add(q); };
+    if (chopped) { for (let i = 0; i < 6; i++) slab((i % 3 - 1) * .12 + rand(-.02, .02), i > 2 ? .06 : 0, (i > 2 ? .05 : -.05), .095, .1, rand(-.7, .7)); } else slab(0, 0, 0, .38, .24, 0);
+  } else if (k === 'chili') {
+    if (chopped) for (let i = 0; i < 14; i++) { cyl(.026, .026, .02, i % 4 ? FM.chili : FM.chiliG, rand(-.12, .12), .015 + rand(0, .05), rand(-.1, .1), g, 8).rotation.set(rand(-.5, .5), 0, rand(-.5, .5)); }
+    else { chiliM(g, 0, .03, -.06, .2, 1.15); chiliM(g, .02, .03, .06, -.3, 1.1); chiliM(g, 0, .08, 0, .6, 1.1); }
+  } else if (k === 'basil') {
+    for (let i = 0; i < 3; i++) cyl(.012, .012, .3, FM.stem, 0, .05 + i * .02, (i - 1) * .03, g, 6, 0, Math.PI / 2);
+    for (let i = 0; i < 16; i++) leafM(g, rand(-.16, .16), rand(.05, .19), rand(-.12, .12), rand(.7, 1.1), i % 3 ? FM.leaf : FM.leafD, rand(0, 6), rand(-.5, .5));
+  } else if (k === 'bean') {
+    if (chopped) for (let i = 0; i < 12; i++) { const m = cyl(.024, .024, .1, i % 2 ? FM.bean : FM.beanD, rand(-.13, .13), .03 + rand(0, .06), rand(-.1, .1), g, 8, Math.PI / 2); m.rotation.z = rand(0, 3); }
+    else for (let i = 0; i < 7; i++) { const m = cap(.022, .62, i % 2 ? FM.bean : FM.beanD, 0, .03 + (i % 3) * .04, (i - 3) * .035, g, 0, Math.PI / 2); m.rotation.y = rand(-.08, .08); }
+  }
+  return g;
+}
+const blobShape = (r, j) => { const s = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, q = r * (1 + .1 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 5)) + (j ? (i % 2 ? .012 : -.008) : 0); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } return s; };
+function eggMesh() {
+  const g = new THREE.Group(), ex = (k, r, j, d) => geo(k, () => new THREE.ExtrudeGeometry(blobShape(r, j), { depth: d, bevelEnabled: true, bevelSize: .015, bevelThickness: .012, bevelSegments: 2 }).rotateX(-Math.PI / 2));
+  g.crust = put(ex('eggc', .215, 1, .008), FM.crust, 0, 0, 0, g); g.white = put(ex('eggw', .19, 0, .014), FM.eggW.clone(), 0, .012, 0, g); g.yolk = sph(.085, FM.yolk.clone(), .01, .05, .01, g, 1, .7, 1, 16);
+  g.set = t => { const b = t >= EGG_T.burnt, cr = t >= EGG_T.crispy; g.crust.visible = t > EGG_T.crispy - 1.2; g.crust.scale.setScalar(clamp((t - EGG_T.crispy + 1.2) / 1.4, .7, 1)); g.white.material.color.set(b ? 0x2a1d16 : 0xfffdf6).lerp(new THREE.Color(0xe9dcae), b ? 0 : clamp(1 - t / EGG_T.runny, 0, 1)); g.white.material.transparent = t < EGG_T.runny; g.white.material.opacity = clamp(.45 + t / EGG_T.runny * .55, 0, 1); g.yolk.material.color.set(b ? 0x3a2412 : cr ? 0xffc23a : 0xff9408); g.yolk.scale.y = b ? .4 : cr ? .55 : .8; };
+  return g;
+}
+function plateMesh(p) {
+  const g = new THREE.Group();
+  lathe('plate', [[0, .012], [.2, .012], [.24, .03], [.35, .06], [.36, .07], [.35, .075], [.23, .045], [0, .035]], WHITE, 0, 0, 0, g); tor(.335, .009, M(0x2f6fc0), 0, .072, 0, g, Math.PI / 2);
+  if (p.rice) { const r = sph(.2, FM.rice, -.07, .05, 0, g, 1, .72, 1, 18); r.castShadow = false; for (let i = 0; i < 10; i++) { const a = rand(0, 6.28), q = rand(.08, .17); sph(.02, FM.rice, -.07 + Math.cos(a) * q, .05 + Math.sqrt(Math.max(0, .04 - q * q)) * .72, Math.sin(a) * q, g, 1.7, .8, .8, 6); } }
+  if (p.mix) mixPile(g, p.mix, .13, .045, .02);
+  if (p.egg) { const e = eggMesh(); e.set(p.egg === 'crispy' ? 9.8 : 5); e.position.set(-.07, p.rice ? .185 : .05, 0); e.rotation.set(0, .5, p.rice ? .12 : 0); e.scale.setScalar(.92); g.add(e); }
+  return g;
+}
+function mixPile(g, mix, x, y, z) {
+  const rp = () => [x + rand(-.13, .13), y + rand(.0, .09), z + rand(-.17, .17)];
+  const mm = k => mix.burnt ? FM.char : k;
+  for (let i = 0; i < 12; i++) { const p = rp(); if (mix.meat === 'crispy') { box(.075, .06, .065, mm(i % 2 ? FM.skin : FM.meat), ...p, g, .012, rand(0, 3)); } else sph(.045, mm(i % 3 ? FM.cooked : FM.meat), ...p, g, 1, .8, 1, 7); }
+  for (let i = 0; i < mix.spice * 5; i++) { const p = rp(); cyl(.022, .022, .018, mm(FM.chili), p[0], p[1] + .04, p[2], g, 7).rotation.set(rand(-.6, .6), 0, rand(-.6, .6)); }
+  if (mix.basil) for (let i = 0; i < 7; i++) { const p = rp(); leafM(g, p[0], p[1] + .05, p[2], .68, mm(i % 2 ? FM.leafD : FM.leaf), rand(0, 6), rand(-.5, .5)); }
+  if (mix.bean) for (let i = 0; i < 7; i++) { const p = rp(); const m = cyl(.022, .022, .09, mm(FM.bean), p[0], p[1] + .05, p[2], g, 7, 1.5); m.rotation.z = rand(0, 3); }
+}
+function extMesh() {
+  const g = new THREE.Group(); cyl(.13, .13, .42, RED, 0, .24, 0, g); sph(.13, RED, 0, .45, 0, g, 1, .6, 1); cyl(.045, .045, .1, BLACK, 0, .55, 0, g, 10); box(.2, .035, .05, BLACK, .05, .61, 0, g, .01); box(.16, .12, .012, WHITE, 0, .28, .128, g, .004);
+  put(geo('hose', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, .56, .03), V(.14, .55, .12), V(.18, .38, .16), V(.1, .34, .22)]), 14, .02, 7)), BLACK, 0, 0, 0, g); cyl(.028, .042, .12, BLACK, .08, .335, .26, g, 10, 1.4); return g;
+}
+function itemMesh(it) {
+  if (it.type === 'plate') return plateMesh(it);
+  if (it.type === 'ext') return extMesh();
+  const g = new THREE.Group(), n = it.items.length; lathe('tray', [[0, 0], [.27, 0], [.33, .1], [.35, .105], [.35, .115], [.32, .11], [.26, .015], [0, .015]], STEEL, 0, 0, 0, g);
+  it.items.forEach((q, i) => { const m = ingMesh(q.k, q.c), a = i / n * 6.28 + .6, r = n > 1 ? .13 : 0; m.position.set(Math.cos(a) * r, .02 + (i > 2 ? .09 : 0), Math.sin(a) * r); m.rotation.y = -a; m.scale.setScalar(n > 1 ? .8 : 1.1); g.add(m); });
+  return g;
+}
+
+/* ---------- people ---------- */
+function makePerson(o) {
+  const g = new THREE.Group(), bob = new THREE.Group(); g.add(bob);
+  const skin = new THREE.MeshStandardMaterial({ color: o.skin, roughness: .65 }), shirt = M(o.shirt), pants = M(o.pants), hair = M(o.hc, { roughness: .85 });
+  const leg = x => { const l = new THREE.Group(); l.position.set(x, .42, 0); cap(.105, .2, pants, 0, -.17, 0, l); box(.17, .08, .27, M(o.shoe || 0x3a2a22), 0, -.385, .045, l, .035); bob.add(l); return l; };
+  const legL = leg(-.13), legR = leg(.13);
+  const torso = new THREE.Group(); torso.position.y = .4; bob.add(torso);
+  const b = cap(.26, .2, shirt, 0, .32, 0, torso); b.scale.set(1.04, 1, .88); sph(.265, pants, 0, .1, 0, torso, 1.02, .62, .9);
+  if (o.vest) { for (const x of [-.12, .12]) box(.05, .4, .03, M(0xffe34d), x, .33, .235, torso, .01); }
+  if (o.lanyard) { box(.03, .26, .02, M(0x2b67c8), 0, .42, .235, torso, .005); box(.12, .15, .02, WHITE, 0, .24, .25, torso, .01); }
+  const arm = x => { const a = new THREE.Group(); a.position.set(x, .53, 0); a.rotation.z = x > 0 ? .22 : -.22; cap(.078, .13, shirt, 0, -.09, 0, a); cap(.062, .14, skin, 0, -.24, 0, a); sph(.085, skin, 0, -.37, 0, a, 1, 1, 1, 12); torso.add(a); return a; };
+  const armL = arm(-.3), armR = arm(.3);
+  const head = new THREE.Group(); head.position.y = .68; torso.add(head);
+  sph(.33, skin, 0, .24, 0, head, 1, .94, .95, 24); for (const x of [-.33, .33]) sph(.07, skin, x, .22, 0, head, .6, 1, 1, 10);
+  sph(.045, skin, 0, .2, .32, head, 1, .85, 1, 10);
+  const eyes = []; for (const x of [-.125, .125]) { const e = sph(.043, BLACK, x, .27, .287, head, .85, 1.25, .5, 12); e.castShadow = false; eyes.push(e); sph(.014, WHITE, x + .012, .292, .309, head, 1, 1, .5, 6).castShadow = false; }
+  const brow = x => { const m = box(.12, .026, .03, hair, x, .365, .278, head, .01); m.castShadow = false; return m; };
+  const browL = brow(-.125), browR = brow(.125);
+  const mouth = tor(.07, .013, M(0x7a2418), 0, .15, .302, head, 0, Math.PI); mouth.rotation.z = Math.PI; mouth.castShadow = false;
+  const mouthO = sph(.065, M(0x5e1510), 0, .1, .3, head, .9, 1, .4, 12); mouthO.visible = false;
+  for (const x of [-.2, .2]) { const c = sph(.05, M(0xf08a78, { transparent: true, opacity: .55 }), x, .165, .262, head, 1, .65, .4, 10); c.castShadow = false; }
+  // hair
+  const hs = (x, y, z, r, sx = 1, sy = 1, sz = 1) => sph(r, hair, x, y, z, head, sx, sy, sz, 14);
+  if (o.hair !== 'none') { hs(0, .315, -.055, .335, 1.02, .92, .97); }
+  if (o.hair === 'short') { hs(0, .45, .12, .19, 1.35, .5, .9); }
+  if (o.hair === 'bob') { for (const x of [-.27, .27]) hs(x, .16, -.04, .14, .8, 1.5, 1.2); hs(0, .16, -.2, .24, 1.15, 1.1, .7); hs(0, .47, .14, .2, 1.35, .45, .75); }
+  if (o.hair === 'long') { hs(0, -.02, -.24, .22, 1.15, 1.75, .6); for (const x of [-.29, .29]) hs(x, .12, -.06, .11, .8, 2, 1.1); hs(-.08, .48, .13, .19, 1.3, .45, .8); }
+  if (o.hair === 'perm') { for (let i = 0; i < 15; i++) { const a = i / 15 * 6.28, r = .29; hs(Math.sin(a) * r, .36 + Math.cos(a * 2) * .05 + (Math.cos(a) > .5 ? .12 : 0), Math.cos(a) * r - .06, .13); } for (let i = 0; i < 6; i++) hs(Math.sin(i) * .15, .55, Math.cos(i) * .15 - .03, .14); }
+  if (o.hair === 'bun') { hs(0, .62, -.1, .16); hs(-.17, .43, .17, .13, 1.2, .8, 1); hs(.17, .43, .17, .13, 1.2, .8, 1); for (const x of [-.3, .3]) hs(x, .18, .02, .065, .8, 1.5, .8); }
+  if (o.hat === 'hard') { const h = M(0xffc814, { roughness: .35 }); put(geo('hard', () => new THREE.SphereGeometry(.37, 22, 12, 0, 6.3, 0, 1.6)), h, 0, .36, -.01, head).scale.y = .85; cyl(.42, .43, .035, h, 0, .36, .03, head, 26); box(.07, .05, .6, h, 0, .665, 0, head, .02); }
+  if (o.hat === 'helmet') { const h = M(o.hatc, { roughness: .3 }); put(geo('helm', () => new THREE.SphereGeometry(.4, 24, 14, 0, 6.3, 0, 1.75)), h, 0, .32, -.03, head); box(.5, .05, .16, BLACK, 0, .42, .33, head, .02).rotation.x = .3; box(.1, .012, .5, WHITE, 0, .717, -.03, head, .004); }
+  if (o.shades) { for (const x of [-.125, .125]) { const s = box(.18, .11, .04, BLACK, x, .28, .315, head, .035); s.castShadow = false; } box(.12, .02, .03, BLACK, 0, .3, .32, head, .008); }
+  g.traverse(m => { if (m.isMesh) m.receiveShadow = false; });
+  return { g, bob, torso, head, armL, armR, legL, legR, browL, browR, mouth, mouthO, skin, base: new THREE.Color(o.skin), hold: null };
+}
+function face(p, mood) { // -1 angry .. 1 happy
+  p.browL.rotation.z = -mood * -.0 + (mood < 0 ? mood * .55 : mood * .12); p.browR.rotation.z = -p.browL.rotation.z; p.browL.position.y = p.browR.position.y = .365 + (mood > 0 ? mood * .03 : mood * .035);
+  p.mouth.rotation.z = mood >= -.15 ? Math.PI : 0; p.mouth.position.y = mood >= -.15 ? .15 : .085;
+}
+
+/* =====================================================================
+   6. the diorama
+   ===================================================================== */
+const ENV = new THREE.Group(), TOP = .92;
+function floorTex() {
+  return canvasTex(1024, 832, (c, w, h) => {
+    const n = 16, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < 13; j++) { const v = srr(-6, 6); c.fillStyle = (i + j) % 2 ? `rgb(${226 + v},${206 + v},${174 + v})` : `rgb(${186 + v},${92 + v},${66 + v})`; c.fillRect(i * s, j * s, s, s); c.strokeStyle = '#0002'; c.lineWidth = 2; c.strokeRect(i * s, j * s, s, s); }
+    for (let i = 0; i < 36; i++) { const x = srr(0, w), y = srr(0, h), r = srr(14, 80), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(70,40,20,.16)'); g.addColorStop(1, 'rgba(70,40,20,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  });
+}
+(function buildEnv() {
+  /* ground slabs */
+  box(11, .5, 9.3, M(0x8f6a50), .1, -.27, .05, ENV, .06); box(11.05, .16, 9.35, M(0xd8c8b0), .1, -.12, .05, ENV, .05);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(10.9, 9.2), new THREE.MeshStandardMaterial({ map: floorTex(), roughness: .62 })); fl.rotation.x = -Math.PI / 2; fl.position.set(.1, .002, .05); fl.receiveShadow = true; ENV.add(fl);
+  // sidewalk + curb + road
+  box(2.7, .42, 12.6, M(0xb9b2a6), -6.75, -.29, 0, ENV, .04);
+  const sw = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 12.6), new THREE.MeshStandardMaterial({ roughness: .9, map: canvasTex(256, 1200, (c, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 19; j++) { const v = srr(-12, 10); c.fillStyle = `rgb(${201 + v},${188 + v},${168 + v})`; c.fillRect(i * 64, j * 64, 64, 64); c.strokeStyle = '#7c705e66'; c.lineWidth = 3; c.strokeRect(i * 64, j * 64, 64, 64); } }) })); sw.rotation.x = -Math.PI / 2; sw.position.set(-6.75, -.074, 0); sw.receiveShadow = true; ENV.add(sw);
+  for (let i = 0; i < 14; i++) box(.24, .34, .9, i % 2 ? M(0xf4efe4) : M(0xd8392d), -8.2, -.26, -5.85 + i * .9, ENV, .03);
+  box(3.4, .4, 12.6, M(0x4a4d55, { roughness: .95 }), -10, -.43, 0, ENV, .05); for (let i = 0; i < 6; i++) box(.13, .02, 1.1, M(0xf6e9b8), -10, -.225, -5.2 + i * 2.1, ENV, 0);
+  /* back wall */
+  box(10.1, 2.5, .2, M(0x2b8a84), .45, 1.25, -4.42, ENV, .03);
+  panel(10.1, 1.28, 1280, 162, (c, w, h) => { const s = 27; for (let i = 0; i < w / s; i++) for (let j = 0; j < h / s; j++) { const v = srr(-10, 6); c.fillStyle = (i * 7 + j * 3) % 11 === 0 ? `rgb(${76 + v},${168 + v},${158 + v})` : `rgb(${238 + v},${240 + v},${230 + v})`; c.fillRect(i * s, j * s, s - 1.6, s - 1.6); } c.globalCompositeOperation = 'multiply'; for (const x of [720, 950]) { const g = c.createRadialGradient(x, h, 10, x, h, 190); g.addColorStop(0, '#7a5a40'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.fillRect(0, 0, w, h); } }, .45, 1.5, -4.315, ENV);
+  box(10.1, .07, .26, M(0xe8e2cf), .45, 2.17, -4.42, ENV, .02); box(10.3, .1, .34, WOOD_D, .45, 2.53, -4.42, ENV, .03);
+  // sign poles
+  for (const x of [-2.1, 5.2]) { cyl(.055, .055, 2.3, STEEL_D, x, 3.55, -4.4, ENV, 12); sph(.08, STEEL, x, 4.72, -4.4, ENV); }
+  // menu board + anti bean poster + calendar
+  box(1.72, 1.06, .05, WOOD_D, -3.4, 1.62, -4.28, ENV, .02);
+  panel(1.6, .94, 640, 376, (c, w, h) => { c.fillStyle = '#17483a'; c.fillRect(0, 0, w, h); c.textBaseline = 'middle'; c.fillStyle = '#ffd31c'; c.textAlign = 'center'; c.font = FONT(700, 58); c.fillText('เมนูป้าแจ่ม', w / 2, 52); [['กะเพราหมูสับ', '50'], ['กะเพราหมูกรอบ', '60'], ['ไข่ดาว', '10'], ['เผ็ดนรก (แถมน้ำ)', '5']].forEach((r, i) => { c.fillStyle = '#fff'; c.textAlign = 'left'; c.font = FONT(500, 46); c.fillText(r[0], 38, 126 + i * 64); c.textAlign = 'right'; c.fillStyle = '#ffd31c'; c.fillText(r[1], w - 38, 126 + i * 64); }); }, -3.4, 1.62, -4.25, ENV);
+  panel(.86, .98, 360, 410, (c, w, h) => { c.fillStyle = '#fffbe9'; c.fillRect(0, 0, w, h); c.strokeStyle = '#d3221b'; c.lineWidth = 16; c.strokeRect(8, 8, w - 16, h - 16); icon(c, 'bean', 70, 34, 220, 1); c.fillStyle = '#d3221b'; c.textAlign = 'center'; c.font = FONT(800, 58); c.fillText('เขตปลอดถั่ว', w / 2, 320); c.fillStyle = '#2a1710'; c.font = FONT(500, 34); c.fillText('ป้าไม่ได้พูดเล่น', w / 2, 370); }, -1.85, 1.62, -4.27, ENV);
+  // shelf with bottles above egg pan
+  box(1.5, .05, .28, WOOD, -.35, 1.72, -4.2, ENV, .015);
+  [[0x7a2c14, 0xffd31c], [0x351309, 0xd3221b], [0xc2851c, 0x1f8a3b], [0x2a120a, 0xffffff], [0xb3301a, 0xffe7a0], [0x7a2c14, 0x2f73c9]].forEach((b, i) => { const x = -.95 + i * .24; cyl(.07, .075, .28, M(b[0], { roughness: .2 }), x, 1.89, -4.2, ENV, 12); cyl(.027, .06, .1, M(b[0], { roughness: .2 }), x, 2.07, -4.2, ENV, 10); cyl(.033, .033, .05, M(b[1]), x, 2.13, -4.2, ENV, 10); cyl(.077, .077, .12, M(b[1]), x, 1.87, -4.2, ENV, 12); });
+  // hanging ladles
+  cyl(.018, .018, 3.4, STEEL_D, 2.5, 2.02, -4.2, ENV, 8, 0, Math.PI / 2);
+  for (let i = 0; i < 6; i++) { const x = 1.1 + i * .55; cyl(.012, .012, .42, STEEL, x, 1.8, -4.17, ENV, 6); if (i % 2) sph(.085, STEEL, x, 1.56, -4.15, ENV, 1, .8, .7, 12); else box(.14, .16, .02, STEEL, x, 1.54, -4.16, ENV, .01); }
+  /* north counter */
+  const cab = (x, w, z, d, h = TOP) => { box(w, h - .14, d, STEEL_D, x, (h - .14) / 2 + .06, z, ENV, .03); box(w + .06, .08, d + .08, STEEL, x, h - .04, z, ENV, .025); };
+  cab(-1.85, 4.3, -3.66, 1.1); for (let i = 0; i < 4; i++) { box(.98, .62, .03, STEEL, -3.42 + i * 1.05, .46, -3.1, ENV, .02); box(.3, .03, .04, IRON, -3.42 + i * 1.05, .68, -3.075, ENV, .01); }
+  // jet stove block
+  box(3.72, .76, 1.14, STEEL, 2.22, .4, -3.64, ENV, .04); box(3.5, .1, 1.0, IRON, 2.22, .8, -3.64, ENV, .02); box(3.4, .34, .03, M(0x24262b, { roughness: .5 }), 2.22, .42, -3.06, ENV, .02);
+  for (const x of [.9, 1.8, 2.65, 3.55]) { cyl(.07, .07, .06, RED, x, .43, -3.03, ENV, 16, Math.PI / 2); box(.02, .1, .03, WHITE, x, .43, -2.995, ENV, .004); }
+  panel(.72, .24, 288, 96, (c, w, h) => { c.fillStyle = '#ffd31c'; c.fillRect(0, 0, w, h); c.fillStyle = '#d3221b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = FONT(800, 68); c.fillText('เตาฟู่', w / 2, h / 2 + 4); }, 2.22, .43, -3.035, ENV);
+  // LPG tanks NE corner
+  for (const q of [[4.62, -3.78, 0x2f8f57], [4.95, -3.18, 0xe06a1b]]) { const m = M(q[2], { roughness: .4 }); cyl(.27, .27, .62, m, q[0], .4, q[1], ENV, 22); sph(.27, m, q[0], .71, q[1], ENV, 1, .55, 1); sph(.27, m, q[0], .1, q[1], ENV, 1, .4, 1); tor(.14, .022, m, q[0], .96, q[1], ENV, Math.PI / 2); cyl(.045, .045, .14, M(0xd9b13b, { metalness: .7, roughness: .3 }), q[0], .92, q[1], ENV, 10); for (const a of [0, 2.1, 4.2]) cyl(.018, .018, .14, m, q[0] + Math.cos(a) * .14, .9, q[1] + Math.sin(a) * .14, ENV, 6); }
+  /* south counter: crates */
+  cab(.7, 6.75, 3.66, 1.1); box(6.7, .6, .04, M(0xf2ede0), .7, .44, 4.235, ENV, .015);
+  /* east counter */
+  cab(4.66, 1.1, 0, 5.9, TOP); box(.04, .62, 5.8, M(0xd3221b), 5.235, .44, 0, ENV, .015);
+  panel(4.6, .56, 1472, 180, (c, w, h) => { c.fillStyle = '#d3221b'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffd31c'; c.font = FONT(800, 128); c.fillText('ร้านตามสั่งป้าแจ่ม', w / 2, h / 2 + 8); icon(c, 'basil', 90, 24, 132); icon(c, 'chili', w - 222, 24, 132); }, 5.262, .44, 0, ENV, Math.PI / 2);
+  // SE corner sacks of rice
+  cab(4.66, 1.1, 3.66, 1.1); for (const q of [[4.5, 1.05, 3.7, .2], [4.85, 1.05, 3.55, -.3], [4.66, 1.29, 3.62, .5]]) { const s = box(.62, .26, .42, M(0xf3e8cf, { roughness: .95 }), q[0], q[1], q[2], ENV, .11, q[3]); s.scale.y = .95; box(.24, .012, .2, M(0x2f73c9), q[0], q[1] + .128, q[2], ENV, .004, q[3]); }
+  /* west: serving counter */
+  box(.98, .8, 6.6, M(0xe9dfc4), -4.6, .43, 0, ENV, .03); box(1.14, .08, 6.76, M(0x35a79c, { roughness: .35 }), -4.6, .88, 0, ENV, .025); box(.03, .5, 6.3, M(0x35a79c), -4.1, .44, 0, ENV, .01);
+  for (const z of [-1.6, 0, 1.6]) { // condiment caddy + pink tissue roll
+    box(.26, .05, .26, M(0xd9dde0, { metalness: .6, roughness: .35 }), -4.72, .945, z, ENV, .015); [[-.06, -.06, 0xc3260f], [.06, -.06, 0xf6f0dc], [-.06, .06, 0xb9801f], [.06, .06, 0x7a2c14]].forEach(p => { cyl(.05, .045, .1, M(p[2], { roughness: .5 }), -4.72 + p[0], 1.0, z + p[1], ENV, 12); cyl(.053, .053, .015, WHITE, -4.72 + p[0], 1.05, z + p[1], ENV, 12); });
+  }
+  for (const z of [-3.05, 3.05]) { cyl(.11, .11, .2, M(0xffb3c7, { roughness: .95 }), -4.55, 1.02, z, ENV, 18); cyl(.035, .035, .205, M(0xc99a6b), -4.55, 1.022, z, ENV, 10); cyl(.14, .12, .34, M(0xbfe6ef, { roughness: .15, transparent: true, opacity: .65 }), -4.85, 1.09, z, ENV, 16); }
+  // NW corner ice box, SW corner basil pots
+  box(.95, .95, .78, M(0xd8261d, { roughness: .4 }), -4.62, .49, -3.86, ENV, .06); box(1.0, .18, .83, WHITE, -4.62, 1.04, -3.86, ENV, .06);
+  for (const q of [[-4.7, 4.05, 1], [-5.15, 4.35, .8], [-4.2, 4.4, .72]]) { cyl(.2 * q[2], .14 * q[2], .3 * q[2], M(0xb5522c, { roughness: .9 }), q[0], .15 * q[2], q[1], ENV, 14); for (let i = 0; i < 34; i++) { const a = srr(0, 6.28), r = srr(0, .26) * q[2]; const m = sph(.11, i % 3 ? FM.leaf : FM.leafD, q[0] + Math.cos(a) * r, .3 * q[2] + srr(.05, .42) * q[2], q[1] + Math.sin(a) * r, ENV, q[2] * 1.1, q[2] * .25, q[2] * .62, 7); m.rotation.set(srr(-.6, .6), a, srr(-.5, .5)); } }
+  /* centre island */
+  cab(0, 3, 0, 1); for (const z of [-.51, .51]) box(2.7, .55, .03, STEEL, 0, .44, z, ENV, .02);
+  /* street furniture: power pole with the iconic cable mess */
+  box(.24, 6.4, .24, M(0xb7b1a4, { roughness: .95 }), -7.75, 3.0, -5.3, ENV, .03); box(.12, .12, 1.9, M(0x8d867a), -7.75, 5.6, -5.3, ENV, .02); box(.12, .12, 1.5, M(0x8d867a), -7.75, 4.9, -5.3, ENV, .02); cyl(.24, .24, .6, M(0x8f979b), -7.45, 4.3, -5.3, ENV, 14);
+  for (let i = 0; i < 12; i++) { const y = 4.3 + (i % 6) * .24, sag = srr(.5, 1.4), z0 = -5.3 + srr(-.7, .7); put(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-7.75, y, z0), V(-7.8 + srr(-.4, .4), y - sag, 0), V(-7.9, y - .1, 6.2)), 20, .014, 5), BLACK, 0, 0, 0, ENV); }
+  for (let i = 0; i < 4; i++) tor(.2 + i * .05, .014, BLACK, -7.6, 4.0 - i * .03, -5.13, ENV, .1 * i);
+  // parked motorbike
+  const mb = new THREE.Group(); mb.position.set(-7.55, -.07, 4.7); mb.rotation.y = .35; for (const z of [-.5, .5]) { const t = tor(.21, .065, BLACK, 0, .25, z, mb); t.rotation.y = Math.PI / 2; cyl(.1, .1, .05, STEEL, 0, .25, z, mb, 12, 0, Math.PI / 2); } box(.2, .2, .7, M(0xd3221b, { roughness: .3 }), 0, .45, 0, mb, .07); box(.22, .1, .5, BLACK, 0, .62, -.18, mb, .04); box(.18, .38, .12, M(0xd3221b, { roughness: .3 }), 0, .6, .38, mb, .05); cyl(.018, .018, .56, STEEL, 0, .86, .34, mb, 8, 0, Math.PI / 2); sph(.08, M(0xfff3c0, { emissive: 0xffe9a0, emissiveIntensity: .4 }), 0, .75, .46, mb); box(.46, .44, .42, M(0x19a350), 0, .9, -.4, mb, .04); ENV.add(mb);
+})();
+scene.add(bake(ENV));
+
+/* red plastic stools */
+const SEATS = [-2.4, -.8, .8, 2.4], SEATX = -5.75;
+function stoolMesh() {
+  const g = new THREE.Group(); box(.46, .055, .46, RED, 0, .47, 0, g, .025); box(.4, .09, .4, RED, 0, .42, 0, g, .02); for (const x of [-1, 1]) for (const z of [-1, 1]) { const l = box(.075, .44, .075, RED, x * .19, .21, z * .19, g, .02); l.rotation.set(z * -.09, 0, x * .09); } for (const s of [-1, 1]) { box(.36, .035, .03, RED, 0, .2, s * .2, g, .01); box(.03, .035, .36, RED, s * .2, .2, 0, g, .01); } return g;
+}
+const stools = SEATS.map((z, i) => { const g = new THREE.Group(); g.add(bake(stoolMesh())); g.position.set(SEATX, -.07, z); scene.add(g); return g; });
+{ const s = new THREE.Group(); for (let i = 0; i < 4; i++) { const q = stoolMesh(); q.position.set(0, i * .11, 0); q.rotation.y = i * .12; s.add(q); } s.position.set(-7.2, -.07, -3.6); scene.add(bake(s)); }
+
+/* floating vinyl sign */
+const SIGNW = 7.1, sign = new THREE.Mesh(new THREE.PlaneGeometry(SIGNW, 1.72, 28, 6), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, color: 0xd8d8d8, envMapIntensity: .3, map: canvasTex(2048, 496, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffe52e'); g.addColorStop(1, '#ffb400'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.save(); c.translate(w * .5, h * .5); c.fillStyle = '#ffffff40'; for (let i = 0; i < 26; i++) { c.rotate(Math.PI * 2 / 26); c.beginPath(); c.moveTo(0, 0); c.lineTo(1500, -90); c.lineTo(1500, 90); c.fill(); } c.restore();
+  c.fillStyle = '#d3221b'; c.fillRect(0, h - 158, w, 158); c.fillStyle = '#0d6b3c'; c.fillRect(0, 0, w, 22);
+  // plate art
+  c.save(); c.translate(215, 230); c.fillStyle = '#0003'; c.beginPath(); c.ellipse(8, 20, 190, 176, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 186, 0, 7); c.fill(); c.strokeStyle = '#2f73c9'; c.lineWidth = 10; c.beginPath(); c.arc(0, 0, 164, 0, 7); c.stroke(); c.restore();
+  icon(c, 'rice', 60, 80, 220); icon(c, 'pork', 190, 185, 180); icon(c, 'basil', 250, 100, 130); icon(c, 'chili', 170, 260, 110); icon(c, 'crispyEgg', 70, 60, 185);
+  c.textBaseline = 'alphabetic'; c.textAlign = 'center'; c.lineJoin = 'round'; const X = 1130;
+  c.font = 'italic ' + FONT(900, 250); const big = (t, x, y) => { c.strokeStyle = '#5d0a07'; c.lineWidth = 44; c.strokeText(t, x + 6, y + 9); c.strokeStyle = '#fff'; c.lineWidth = 26; c.strokeText(t, x, y); c.fillStyle = '#d3221b'; c.fillText(t, x, y); }; big('ตามสั่ง 50 บาท', X, 282);
+  c.fillStyle = '#fff'; c.font = FONT(800, 128); c.fillText('กะเพราแท้ ไม่ใส่ถั่ว', X, h - 34);
+  icon(c, 'bean', w - 232, h - 218, 200, 1);
+  c.fillStyle = '#444'; for (const x of [22, w - 22]) for (const y of [40, h - 22]) { c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); }
+}) }));
+sign.position.set(1.55, 3.6, -4.3); scene.add(sign); const signBase = sign.geometry.attributes.position.array.slice();
+
+/* cat asleep on the ice box */
+const cat = new THREE.Group(); { const o = M(0xf0993c), w = M(0xfff4e2); sph(.24, o, 0, .14, 0, cat, 1.25, .72, .85); sph(.15, o, .27, .2, .08, cat); sph(.06, w, .38, .16, .12, cat); for (const z of [-.02, .16]) { const e = cyl(.0, .055, .1, o, .27, .35, z, cat, 4); e.rotation.x = z > .1 ? .25 : -.25; } cat.tail = new THREE.Group(); cat.tail.position.set(-.27, .1, .05); cap(.04, .3, o, -.1, .03, .1, cat.tail, Math.PI / 2, .5); cat.add(cat.tail); cat.position.set(-4.62, 1.13, -3.84); cat.rotation.y = -.25; cat.scale.setScalar(1.15); scene.add(cat); }
+/* wall fan */
+const fan = new THREE.Group(); { fan.position.set(-2.6, 2.95, -4.25); const h = new THREE.Group(); fan.h = h; fan.add(h); cyl(.05, .05, .4, STEEL_D, 0, -.3, 0, fan, 10); cyl(.09, .09, .18, M(0x2f73c9), 0, 0, .05, h, 14, Math.PI / 2); tor(.33, .014, STEEL, 0, 0, .2, h); tor(.2, .008, STEEL, 0, 0, .24, h); for (let i = 0; i < 8; i++) { const b = cyl(.006, .006, .66, STEEL, 0, 0, .23, h, 4); b.rotation.z = i / 8 * Math.PI; } fan.b = new THREE.Group(); fan.b.position.z = .17; for (let i = 0; i < 3; i++) { const b = box(.13, .28, .02, M(0x7fc4ee), 0, .15, 0, null, .008); const q = new THREE.Group(); b.rotation.y = .4; q.add(b); q.rotation.z = i * 2.09; fan.b.add(q); } h.add(fan.b); scene.add(fan); }
+/* passing tuk-tuk */
+const tuk = new THREE.Group(); { const b = M(0x1f5fc4, { roughness: .3 }), y = M(0xffd31c, { roughness: .35 }); const s = new THREE.Group(); box(1.05, .34, 1.7, b, 0, .5, -.1, s, .08); box(.95, .3, .5, b, 0, .5, .85, s, .12); box(1.1, .1, 1.9, y, 0, 1.5, -.05, s, .05); box(1.0, .1, .5, M(0xb5231c), 0, .75, -.5, s, .04); box(1.0, .45, .1, M(0xb5231c), 0, .95, -.78, s, .04); for (const x of [-.48, .48]) for (const z of [-.85, .72]) cyl(.025, .025, .85, STEEL, x, 1.08, z, s, 8); box(.9, .4, .03, M(0xbfe6ef, { roughness: .1 }), 0, 1.15, .78, s, .02); for (const p of [[-.5, -.6], [.5, -.6], [0, .95]]) cyl(.22, .22, .12, BLACK, p[0], .24, p[1], s, 16, 0, Math.PI / 2); sph(.1, M(0xfff3c0, { emissive: 0xffe9a0, emissiveIntensity: .5 }), 0, .6, 1.12, s); tuk.add(bake(s)); tuk.position.set(-9.4, -.24, -14); tuk.v = 0; tuk.wait = 3; scene.add(tuk); }
+
+/* =====================================================================
+   7. particles: chunky 3D flames, puffs, bits
+   ===================================================================== */
+const C3 = h => new THREE.Color(h), ramp = (...a) => a.map(C3);
+const R_FLAME = ramp(0xfff2a0, 0xffc92a, 0xff8a10, 0xf2470c, 0x8a1d0a), R_BIG = ramp(0xffee80, 0xffc928, 0xff9414, 0xff6a0a, 0xff4d08, 0xd92c06, 0x8a1a08, 0x3a1510), R_SMOKE = ramp(0x8a8078, 0x5b5450, 0x3b3634), R_STEAM = ramp(0xffffff, 0xf2f6f7), R_CHILI = ramp(0xff8a4a, 0xf0512c, 0xc8402a, 0x9a5a48), R_FOAM = ramp(0xffffff, 0xeef6fa), R_DUST = ramp(0xe9d9bd, 0xd8c5a5), R_GOLD = ramp(0xffe04a, 0xffb400), R_SPARK = ramp(0xffff9a, 0xff8a10, 0xd02a08);
+class Pool {
+  constructor(g, mat, max) { this.m = new THREE.InstancedMesh(g, mat, max); this.m.frustumCulled = false; this.max = max; this.p = []; this.d = new THREE.Object3D(); this.c = new THREE.Color(); this.m.setColorAt(0, this.c); this.m.count = 0; scene.add(this.m); }
+  add(x, y, z, vx, vy, vz, life, s, cr, o = {}) { if (this.p.length >= this.max) this.p.splice(0, 1); this.p.push({ x, y, z, vx, vy, vz, life, t: 0, s, cr, g: o.g || 0, drag: o.drag || 0, grow: o.grow || .25, st: o.st || 1, r: Math.random() * 6, w: o.w || 0, floor: o.floor }); }
+  update(dt) {
+    const a = this.p, d = this.d; let n = 0;
+    for (let i = 0; i < a.length; i++) {
+      const p = a[i]; p.t += dt; if (p.t >= p.life) continue; a[n] = p;
+      const k = Math.exp(-p.drag * dt); p.vx *= k; p.vz *= k; p.vy = p.vy * k - p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.w * dt;
+      if (p.floor !== undefined && p.y < p.floor) { p.y = p.floor; p.vy *= -.35; p.vx *= .6; p.vz *= .6; }
+      const u = p.t / p.life, s = p.s * (u < p.grow ? .35 + .65 * u / p.grow : 1 - Math.pow((u - p.grow) / (1 - p.grow), 1.6));
+      d.position.set(p.x, p.y, p.z); d.rotation.set(p.w ? p.r : 0, p.r, 0); d.scale.set(s, s * p.st, s); d.updateMatrix(); this.m.setMatrixAt(n, d.matrix);
+      const q = u * (p.cr.length - 1), j = Math.min(p.cr.length - 2, q | 0); this.c.copy(p.cr[j]).lerp(p.cr[j + 1], q - j); this.m.setColorAt(n, this.c); n++;
+    }
+    a.length = n; this.m.count = n; this.m.instanceMatrix.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+  }
+}
+const flames = new Pool(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false }), 760);
+const puffs = new Pool(new THREE.SphereGeometry(1, 16, 12), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, // soft-edged puff: alpha fades toward the silhouette
+  vertexShader: 'varying vec3 vN; varying vec3 vC; void main(){ mat4 m = modelViewMatrix * instanceMatrix; vC = instanceColor; vN = (m * vec4(normal, 0.)).xyz; gl_Position = projectionMatrix * m * vec4(position, 1.); }',
+  fragmentShader: `varying vec3 vN; varying vec3 vC; void main(){ vec3 n = normalize(vN); float l = .74 + .3 * clamp(dot(n, normalize(vec3(-.35, .8, .45))), 0., 1.); gl_FragColor = vec4(vC * l, .6 * smoothstep(.05, .95, n.z));
+  #include <colorspace_fragment>
+  }` }), 420); puffs.m.renderOrder = 4;
+const bits = new Pool(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .5 }), 220); bits.m.castShadow = true;
+function flameBurst(x, y, z, n, pow = 1) {
+  for (let i = 0; i < n; i++) { const a = rand(0, 6.28), r = Math.sqrt(Math.random()) * .4; flames.add(x + Math.cos(a) * r, y + rand(-.05, .1), z + Math.sin(a) * r, Math.cos(a) * rand(.1, 1.1) * pow, rand(1.6, 5.2) * pow, Math.sin(a) * rand(.1, .9) * pow, rand(.4, .85), rand(.1, .3) * (.6 + pow * .4), R_BIG, { drag: 1.75, st: 1.45, grow: .2 }); }
+  for (let i = 0; i < n / 4; i++) bits.add(x + rand(-.3, .3), y, z + rand(-.3, .3), rand(-1.8, 1.8), rand(3, 6), rand(-.6, 2.2), rand(.5, 1), .035, R_SPARK, { g: 7, w: 9 });
+}
+const glowTex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,190,80,1)'); g.addColorStop(.4, 'rgba(255,110,20,.42)'); g.addColorStop(1, 'rgba(255,60,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+
+/* =====================================================================
+   8. stations
+   ===================================================================== */
+const stations = [];
+function station(type, x, z, fx, fz, o = {}) { const s = { type, x, z, fx, fz, y: TOP, w: 1.2, d: 1.02, g: new THREE.Group(), fire: null, ...o }; s.g.position.set(x, s.y, z); scene.add(s.g); stations.push(s); return s; }
+/* north */
+const RICE = station('rice', -3.3, -3.6, -3.3, -3, { th: 'หม้อข้าว' });
+{ const s = new THREE.Group(); cyl(.42, .4, .5, WHITE, 0, .28, 0, s, 28); cyl(.43, .43, .06, STEEL, 0, .52, 0, s, 28); cyl(.41, .41, .05, M(0xe88aa8), 0, .06, 0, s, 28); box(.26, .16, .04, M(0xe88aa8), 0, .22, .4, s, .02); cyl(.03, .03, .03, M(0x2bd35a, { emissive: 0x18a83e, emissiveIntensity: 1 }), .06, .22, .425, s, 10, Math.PI / 2); for (const x of [-.45, .45]) box(.1, .05, .16, BLACK, x, .4, 0, s, .02); RICE.g.add(bake(s)); const l = RICE.lid = new THREE.Group(); l.position.y = .55; put(geo('lid', () => new THREE.SphereGeometry(.42, 26, 10, 0, 6.3, 0, 1.57)), STEEL, 0, 0, 0, l).scale.y = .34; cyl(.05, .06, .07, BLACK, 0, .17, 0, l, 12); RICE.g.add(l); RICE.hop = 0; }
+const PLATES = station('plates', -1.85, -3.6, -1.85, -3, { th: 'กองจาน' });
+{ const s = new THREE.Group(); for (let i = 0; i < 9; i++) { const p = plateMesh({}); p.position.set(srr(-.02, .02) - .05, i * .045, srr(-.02, .02)); s.add(p); } for (let i = 0; i < 5; i++) { cyl(.018, .018, .34, i % 2 ? M(0x35a79c) : M(0xe88aa8), .46 + srr(-.05, .05), .24, .1 + srr(-.05, .05), s, 6, srr(-.2, .2), srr(-.2, .2)); } cyl(.1, .08, .22, M(0xffd31c), .46, .11, .1, s, 14); PLATES.g.add(bake(s)); }
+const PAN = station('egg', -.4, -3.6, -.4, -3, { th: 'กระทะไข่ดาว', egg: null });
+{ const s = new THREE.Group(); box(.92, .1, .82, IRON, -.08, .05, 0, s, .03); for (let i = 0; i < 4; i++) { const b = box(.5, .03, .04, STEEL_D, -.08, .115, 0, s, .01); b.rotation.y = i * .785; } lathe('pan', [[0, 0], [.27, 0], [.34, .08], [.355, .08], [.28, -.02], [0, -.02]], IRON, -.08, .15, 0, s); cap(.032, .3, WOOD_D, -.08, .23, .5, s, Math.PI / 2 - .12); cyl(.26, .26, .008, M(0xe8b23a, { roughness: .1, transparent: true, opacity: .7 }), -.08, .165, 0, s, 24); for (let i = 0; i < 6; i++) sph(.065, M(0xf3cda4, { roughness: .5 }), .52 + (i % 2) * .13, .1, -.22 + (i >> 1) * .15, s, 1, 1.2, 1, 12); box(.32, .07, .5, M(0x9fb4c0, { roughness: .95 }), .585, .035, -.07, s, .02); PAN.g.add(bake(s)); PAN.eg = eggMesh(); PAN.eg.position.set(-.08, .175, 0); PAN.eg.visible = false; PAN.g.add(PAN.eg); }
+/* woks */
+function makeWok(st) {
+  const g = new THREE.Group(), s = new THREE.Group(), wm = M(0x37373c, { metalness: .6, roughness: .42, side: THREE.DoubleSide });
+  lathe('wok', [[0, 0], [.2, .015], [.38, .08], [.52, .19], [.6, .31], [.63, .315], [.625, .33], [.585, .32], [.5, .205], [.37, .1], [.2, .035], [0, .025]], wm, 0, 0, 0, s, 34);
+  cap(.04, .34, WOOD, 0, .36, .84, s, Math.PI / 2 - .22); cyl(.028, .028, .2, STEEL_D, 0, .32, .66, s, 8, Math.PI / 2 - .22); g.add(bake(s));
+  const n = 64, im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ roughness: .5 }), n); im.setColorAt(0, C3(0xffffff)); im.count = 0; im.castShadow = true; im.frustumCulled = false; g.add(im);
+  return { g, im, list: [], d: new THREE.Object3D(), c: new THREE.Color() };
+}
+const BIT = {
+  pork: [11, 0xf09a8f, 0x8a4c2a, .075, .065, .075], crispy: [8, 0xb8662a, 0x8a3f16, .085, .07, .075], chili: [6, 0xe31b12, 0xb3180e, .042, .03, .042], basil: [9, 0x2f9c44, 0x1b5e2a, .11, .02, .06], bean: [8, 0x74c23e, 0x54963a, .035, .035, .1],
+};
+const woks = [1.35, 3.1].map((x, i) => {
+  const st = station('wok', x, -3.6, x, -3, { th: 'เตาฟู่ ' + (i + 1), w: 1.45, items: [], cook: 0, burn: 0, idle: 0, fume: 0, burnt: false, air: 9, beat: 0, carried: false, heat: 0, tossing: 0, y: .84 });
+  const r = new THREE.Group(); cyl(.42, .47, .13, IRON, 0, .07, 0, r, 26); tor(.4, .035, STEEL_D, 0, .15, 0, r, Math.PI / 2); for (let k = 0; k < 4; k++) { const a = k * 1.57 + .78; box(.12, .1, .06, IRON, Math.cos(a) * .42, .19, Math.sin(a) * .42, r, .015, -a); } st.g.add(bake(r));
+  st.jets = []; for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28, m = new THREE.Mesh(geo('jet', () => new THREE.ConeGeometry(.055, .3, 6).translate(0, .15, 0)), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, toneMapped: false })); m.position.set(Math.cos(a) * .3, .13, Math.sin(a) * .3); m.rotation.set(Math.sin(a) * .55, 0, -Math.cos(a) * .55); st.g.add(m); st.jets.push(m); }
+  st.home = new THREE.Group(); st.home.position.y = .17; st.g.add(st.home); st.wok = makeWok(st); st.home.add(st.wok.g);
+  st.light = new THREE.PointLight(0xff8a2a, 0, 7, 1.6); st.light.position.set(0, 1.1, .5); st.g.add(st.light);
+  st.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); st.glow.position.set(0, .7, .1); st.glow.scale.setScalar(3); st.g.add(st.glow);
+  return st;
+});
+/* south crates */
+const TRASH = station('trash', -3.4, 3.6, -3.4, 3, { th: 'ถังขยะ', y: 0, w: 1 });
+{ const s = new THREE.Group(), b = M(0x2466b8, { roughness: .5 }); cyl(.42, .34, .82, b, 0, .42, 0, s, 24); tor(.42, .035, b, 0, .83, 0, s, Math.PI / 2); cyl(.39, .39, .02, M(0x101012), 0, .8, 0, s, 24); sph(.3, M(0x1d1d20, { roughness: .3 }), .03, .74, 0, s, 1, .5, 1); sph(.12, M(0xf5d94a), -.12, .87, .08, s, 1.3, .35, .7); TRASH.g.add(bake(s)); panel(.4, .22, 200, 110, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#1c4f94'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = FONT(700, 56); c.fillText('ทิ้ง', w / 2, h / 2); }, 0, .5, .4, TRASH.g); }
+const CRATE = {};
+['pork', 'crispy', 'chili', 'basil', 'bean'].forEach((k, i) => {
+  const x = -2.0 + i * 1.35, st = CRATE[k] = station('crate', x, 3.6, x, 3, { k, th: ING[k].th }), s = new THREE.Group(), col = M([0xf2f2ee, 0xe0a437, 0xdc2f24, 0x2f73c9, 0x8c5fc0][i], { roughness: .45 });
+  box(1.1, .04, .84, col, 0, .03, 0, s, .015); for (const z of [-.41, .41]) box(1.12, .27, .045, col, 0, .15, z, s, .015); for (const q of [-.54, .54]) box(.045, .27, .84, col, q, .15, 0, s, .015);
+  if (k === 'pork') { for (let n = 0; n < 34; n++) sph(.1, n % 3 ? FM.pork : FM.porkD, srr(-.42, .42), .16 + srr(0, .12), srr(-.28, .28), s, 1, .75, 1, 8); }
+  if (k === 'crispy') { for (let n = 0; n < 9; n++) { const m = ingMesh('crispy', false); m.position.set((n % 3 - 1) * .33, .08 + (n > 5 ? .13 : 0), ((n / 3 | 0) - 1) * .22 * (n > 5 ? .4 : 1)); m.rotation.y = srr(-.4, .4); m.scale.setScalar(.95); s.add(m); } }
+  if (k === 'chili') { for (let n = 0; n < 46; n++) { const m = chiliM(s, srr(-.42, .42), .14 + srr(0, .16), srr(-.28, .28), srr(0, 6.28), 1.25); m.rotation.x = srr(-.4, .4); } }
+  if (k === 'basil') { for (let n = 0; n < 90; n++) { const m = sph(.11, n % 3 ? FM.leaf : FM.leafD, srr(-.46, .46), .18 + srr(0, .22), srr(-.33, .33), s, 1.15, .22, .68, 7); m.rotation.set(srr(-.7, .7), srr(0, 6.28), srr(-.6, .6)); } }
+  if (k === 'bean') { for (let n = 0; n < 34; n++) { const m = cap(.026, .85, n % 2 ? FM.bean : FM.beanD, srr(-.05, .05), .14 + srr(0, .16), srr(-.31, .31), s, 0, Math.PI / 2); m.rotation.y = srr(-.12, .12); } }
+  st.g.add(bake(s));
+  panel(1.16, .5, 464, 200, (c, w, h) => { c.fillStyle = k === 'bean' ? '#d3221b' : '#fff9e8'; c.fillRect(0, 0, w, h); c.strokeStyle = k === 'bean' ? '#ffd31c' : '#12615e'; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10); icon(c, k, 12, 30, 138, k === 'bean'); c.fillStyle = k === 'bean' ? '#fff' : '#2a1710'; c.textBaseline = 'middle'; c.textAlign = 'center'; if (k === 'bean') { fitText(c, 'ถั่วฝักยาว', 302, 74, 280, 700, 66); c.fillStyle = '#ffd31c'; fitText(c, 'ของคนอื่นฝากไว้', 302, 142, 270, 500, 42); } else fitText(c, ING[k].th, 302, h / 2 + 5, 280, 700, 84); }, 0, .44 - TOP, .665, st.g);
+});
+/* east: boards, slot, extinguisher */
+const boards = [-2.15, -.6].map(z => { const st = station('board', 4.6, z, 4, z, { th: 'เขียง', items: [], prog: 0, w: 1.02, d: 1.2 }); const s = new THREE.Group(); cyl(.42, .42, .1, M(0xc98f4e, { roughness: .8 }), 0, .05, 0, s, 30); cyl(.36, .36, .012, M(0xe2b272, { roughness: .85 }), 0, .1, 0, s, 30); st.g.add(bake(s)); st.kn = new THREE.Group(); box(.3, .012, .17, STEEL, 0, 0, 0, st.kn, .004); box(.18, .035, .045, BLACK, .23, 0, -.05, st.kn, .012); st.kn.position.set(.28, .02, .5); st.g.add(st.kn); st.top = new THREE.Group(); st.top.position.y = .105; st.g.add(st.top); return st; });
+const slots = [[4.6, .85, 4, .85], [-.75, 0, -.75, 0], [.75, 0, .75, 0]].map((p, i) => { const st = station('slot', p[0], p[1], p[2], p[3], { th: 'โต๊ะว่าง', item: null, island: i > 0, w: i ? 1.3 : 1.02, d: i ? .92 : 1.1 }); st.top = new THREE.Group(); st.g.add(st.top); return st; });
+{ const s = new THREE.Group(); for (const x of [-.75, .75]) { tor(.4, .012, M(0x7f8b90, { metalness: .6, roughness: .5 }), x, TOP + .004, 0, s, Math.PI / 2); } tor(.4, .012, M(0x7f8b90, { metalness: .6, roughness: .5 }), 4.6, TOP + .004, .85, s, Math.PI / 2); scene.add(bake(s)); }
+const EXT = station('ext', 4.6, 2.25, 4, 2.25, { th: 'ถังดับเพลิง', has: true, w: 1.02, d: 1.1 });
+{ const s = new THREE.Group(); box(.7, .03, .7, M(0xffd31c), 0, .015, 0, s, .01); EXT.g.add(bake(s)); panel(.62, .62, 240, 240, (c, w, h) => { c.fillStyle = '#ffd31c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1b1614'; c.lineWidth = 26; for (let i = -6; i < 12; i++) { c.beginPath(); c.moveTo(i * 60, 0); c.lineTo(i * 60 - 240, 240); c.stroke(); } c.fillStyle = '#d3221b'; c.fillRect(34, 34, w - 68, h - 68); }, 0, .034, 0, EXT.g, 0, -Math.PI / 2); EXT.m = extMesh(); EXT.m.scale.setScalar(1.25); EXT.m.rotation.y = .7; EXT.g.add(EXT.m); }
+/* west: serving points */
+const serves = SEATS.map((z, i) => station('serve', -4.6, z, -4, z, { th: 'เสิร์ฟ', i, y: .92, w: .95, d: 1.3 }));
+
+/* highlight + coach arrow */
+const hi = new THREE.Mesh((() => { const s = new THREE.Shape(), rr = (q, w, r) => { q.moveTo(-w + r, -w); q.lineTo(w - r, -w); q.quadraticCurveTo(w, -w, w, -w + r); q.lineTo(w, w - r); q.quadraticCurveTo(w, w, w - r, w); q.lineTo(-w + r, w); q.quadraticCurveTo(-w, w, -w, w - r); q.lineTo(-w, -w + r); q.quadraticCurveTo(-w, -w, -w + r, -w); }; rr(s, .54, .14); const h = new THREE.Path(); rr(h, .47, .1); s.holes.push(h); return new THREE.ShapeGeometry(s, 8).rotateX(-Math.PI / 2); })(), new THREE.MeshBasicMaterial({ color: 0xffe634, toneMapped: false, transparent: true, depthWrite: false })); hi.visible = false; hi.renderOrder = 3; scene.add(hi);
+const arrow = new THREE.Group(); { const m = new THREE.MeshBasicMaterial({ color: 0xffe634, toneMapped: false }), k = new THREE.MeshBasicMaterial({ color: 0x7a1a10, toneMapped: false, side: THREE.BackSide }); for (const [q, s] of [[k, 1.22], [m, 1]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(.2, .34, 4), q); c.rotation.x = Math.PI; c.scale.set(s, s, s); arrow.add(c); const b = new THREE.Mesh(new THREE.BoxGeometry(.15, .3, .15), q); b.position.y = .28; b.scale.set(s * 1.05, s, s * 1.05); arrow.add(b); } arrow.visible = false; scene.add(arrow); }
+
+/* =====================================================================
+   9. game state
+   ===================================================================== */
+let T = 0;
+const G = { state: 'title', t: 0, left: SHIFT, money: 0, shown: 0, combo: 0, hold: null, floor: [], custs: [], hp: 100, slow: 0, coach: true, focus: null, spawn: 1, stats: {}, first: 0 };
+const keys = {}; let eTap = 0, spaceTap = false, dashTap = false; const joy = { x: 0, y: 0 };
+const chef = { ...makePerson({ skin: 0xeab88c, shirt: 0xffc52e, pants: 0x6b3f8c, hair: 'bun', hc: 0x2b1a14, shoe: 0x2f73c9 }), x: 0, z: 1.8, vx: 0, vz: 0, ang: 0, dash: 0, dashCd: 0, run: 0, act: null, actT: 0 };
+{ // apron, headband, tools
+  const ap = new THREE.Mesh(new THREE.CylinderGeometry(.285, .325, .5, 22, 1, true, -1.15, 2.3), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .85, map: canvasTex(384, 320, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#d3221b66'; for (let i = 0; i < w; i += 48) c.fillRect(i, 0, 24, h); for (let i = 0; i < h; i += 48) c.fillRect(0, i, w, 24); c.fillStyle = '#d3221b'; c.fillRect(0, 0, w, 18); c.fillStyle = '#fff9e8'; c.beginPath(); c.roundRect(82, 88, 220, 124, 22); c.fill(); c.strokeStyle = '#d3221b'; c.lineWidth = 8; c.stroke(); c.fillStyle = '#d3221b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = FONT(900, 92); c.fillText('แจ่ม', w / 2, 158); }) })); ap.position.set(0, .24, .02); ap.castShadow = true; chef.torso.add(ap); for (const x of [-.13, .13]) { const s = box(.04, .22, .02, RED, x, .54, .2, chef.torso, .006); s.rotation.x = -.35; }
+  const hb = tor(.335, .05, RED, 0, .4, -.01, chef.head, Math.PI / 2 - .12); hb.scale.set(1, .98, 1.15); sph(.07, RED, .1, .42, .335, chef.head); for (const r of [.7, -.3]) { const t = box(.07, .17, .025, RED, .1 + r * .13, .5, .33, chef.head, .012); t.rotation.z = -r; }
+  chef.knife = new THREE.Group(); box(.03, .16, .3, STEEL, 0, 0, .17, chef.knife, .008); box(.035, .045, .16, BLACK, 0, .05, -.03, chef.knife, .012); chef.knife.position.set(0, -.4, .03); chef.knife.rotation.x = 1.1; chef.armR.add(chef.knife);
+  chef.spat = new THREE.Group(); cyl(.014, .014, .5, STEEL, 0, -.2, 0, chef.spat, 7); box(.15, .16, .015, STEEL, 0, -.5, 0, chef.spat, .006); cyl(.024, .024, .16, WOOD, 0, .06, 0, chef.spat, 8); chef.spat.position.set(0, -.37, .04); chef.spat.rotation.x = -.5; chef.armR.add(chef.spat); chef.knife.visible = chef.spat.visible = false;
+  chef.hand = new THREE.Group(); chef.hand.position.set(0, .3, .47); chef.torso.add(chef.hand); chef.g.position.set(0, 0, 1.8); chef.g.scale.setScalar(1.08); scene.add(chef.g); face(chef, .6);
+}
+
+/* ---------- floating DOM ---------- */
+const layer = $('#layer'), anchors = [];
+function place(el, x, y, z, ax = -50, ay = -100) { _v.set(x, y, z).project(camera); el.style.transform = `translate(${((_v.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - _v.y) / 2 * innerHeight).toFixed(1)}px) translate(${ax}%,${ay}%)`; }
+function bubble(who, text, cls = '', life = 1.9) {
+  for (const a of anchors) if (a.who === who && a.bub) a.life = 0;
+  const el = document.createElement('div'); el.className = 'anc'; el.innerHTML = `<div class="bub ${cls} ${who === chef ? '' : 'side'}"></div>`; el.firstChild.textContent = words(text); layer.append(el);
+  anchors.push({ el, who, bub: 1, life, pos: () => who === chef ? [chef.x, 2.15, chef.z] : [who.p.g.position.x + .3, who.p.g.position.y + 1.22, who.p.g.position.z - .3, 0, -50] });
+}
+function pop(x, y, z, text, bad) { const el = document.createElement('div'); el.className = 'anc cash' + (bad ? ' bad' : ''); el.textContent = text; layer.append(el); const o = { el, life: 1.5, t: 0 }; o.pos = () => [x, y + o.t * .9, z]; anchors.push(o); }
+function updateAnchors(dt) { for (let i = anchors.length - 1; i >= 0; i--) { const a = anchors[i]; a.life -= dt; if (a.t !== undefined) a.t += dt; if (a.life <= 0) { a.el.remove(); anchors.splice(i, 1); continue; } place(a.el, ...a.pos()); a.el.style.opacity = Math.min(1, a.life * 4); } }
+const isTouch = () => document.body.classList.contains('touch'), words = t => isTouch() ? t.replace(/กด E ค้างหรือรัว/, 'กดปุ่มส้มค้าง').replace(/กด E/, 'กดปุ่มส้ม').replace(' (E)', '') : t;
+const say = (t, c = 'chef', l) => bubble(chef, t, c, l);
+let callQ = 0; function callout(t) { const e = $('#callout'); e.textContent = t; e.classList.remove('slam'); void e.offsetWidth; e.classList.add('slam'); }
+/* gauges above stations */
+function gauge(st, cls = '') { const el = document.createElement('div'); el.className = 'anc gauge ' + cls; el.innerHTML = '<span></span><div><i></i></div>'; el.style.display = 'none'; layer.append(el); st.ga = { el, s: el.querySelector('span'), i: el.querySelector('i'), on: false, txt: '', c: '' }; }
+[...woks, ...boards].forEach(s => gauge(s)); gauge(PAN, 'egg');
+function setGauge(st, on, txt, v, cls = '', dy = 1.5) {
+  const g = st.ga; if (on !== g.on) { g.on = on; g.el.style.display = on ? '' : 'none'; } if (!on) return;
+  if (txt !== g.txt) { g.txt = txt; g.s.textContent = words(txt); } if (cls !== g.c) { g.el.classList.remove('ready', 'warn'); if (cls) g.el.classList.add(cls); g.c = cls; }
+  if (st.type === 'egg') g.i.style.left = clamp(v, 0, .97) * 100 + '%'; else g.i.style.transform = `scaleX(${clamp(v, 0, 1)})`; place(g.el, st.x, st.y + dy, st.z);
+}
+
+/* ---------- holding & item logic ---------- */
+function setHold(it) {
+  G.hold = it; chef.hand.clear(); if (it) { if (it.type === 'wok') { chef.hand.add(it.wok.wok.g); it.wok.wok.g.position.set(0, -.05, .1); it.wok.wok.g.rotation.set(0, Math.PI, 0); it.wok.wok.g.scale.setScalar(.85); } else { const m = itemMesh(it); if (it.type === 'ext') m.position.y = -.25; chef.hand.add(m); } } hudHold();
+}
+function setTop(st, it) { st.item = it; st.top.clear(); if (it) st.top.add(itemMesh(it)); }
+function boardShow(b) { b.top.clear(); b.items.forEach((q, i) => { const m = ingMesh(q.k, q.c), n = b.items.length, a = i / n * 6.28 + .4, r = n > 1 ? .15 : 0; m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); m.rotation.y = -a; m.scale.setScalar(n > 1 ? .85 : 1.15); b.top.add(m); }); }
+const rawCount = a => a.filter(q => !q.c).length;
+function wokBits(st) {
+  const w = st.wok; w.list = []; for (const q of st.items) { const b = BIT[q.k], big = q.c ? 1 : 1.5, n = q.c ? b[0] : Math.ceil(b[0] * .5); for (let i = 0; i < n && w.list.length < 64; i++) { const a = rand(0, 6.28), r = Math.sqrt(Math.random()) * .4; w.list.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, y: .08 + r * r * .55 + rand(0, .1), s: [b[3] * big, b[4] * big, b[5] * big], a: C3(b[1]), b: C3(b[2]), h: rand(.35, 1.25), p: rand(0, .22), r: rand(0, 6), dx: rand(-.25, .25) }); } }
+}
+function wokMix(st) { const it = st.items, meats = [...new Set(it.filter(q => q.k === 'pork' || q.k === 'crispy').map(q => q.k))]; return { meat: meats.length === 1 ? meats[0] : meats.length ? 'mixed' : null, spice: it.filter(q => q.k === 'chili').length, basil: it.some(q => q.k === 'basil'), bean: it.some(q => q.k === 'bean'), burnt: st.burnt, rough: rawCount(it.filter(q => q.k !== 'basil')) > 0 }; }
+function wokClear(st) { Object.assign(st, { items: [], cook: 0, burn: 0, idle: 0, fume: 0, burnt: false }); st.wok.list = []; }
+function pour(st, plate) {
+  if (!st.items.length) { nope('กระทะว่างอยู่นะ'); return false; }
+  if (st.burnt) { nope('ไหม้เป็นถ่าน ยกไปเททิ้งเถอะ'); return false; }
+  if (st.cook < 1) { nope('ยังไม่สุก! กด E ผัดต่อ'); return false; }
+  if (plate.mix) { nope('จานนี้มีกับแล้ว'); return false; }
+  plate.mix = wokMix(st); wokClear(st); Snd.drop(); Snd.splash(); for (let i = 0; i < 8; i++) puffs.add(chef.x + rand(-.3, .3), 1.2, chef.z + rand(-.3, .3), rand(-.3, .3), rand(.5, 1.2), rand(-.3, .3), 1, .16, R_STEAM, {}); return true;
+}
+function nope(t) { Snd.nope(); say(t, 'chef', 1.7); }
+const plateName = p => { const a = []; if (p.rice) a.push('ข้าว'); if (p.mix) a.push((p.mix.burnt ? 'ถ่าน' : 'กะเพรา' + (ING[p.mix.meat]?.th || 'ไร้หมู')) + ' ' + SPICE[Math.min(2, p.mix.spice)] + (p.mix.bean ? ' +ถั่ว!' : '')); if (p.egg) a.push(EGG[p.egg]); return a.length ? a.join(' + ') : 'จานเปล่า'; };
+
+/* ---------- space: pick / drop / serve ---------- */
+function doSpace() {
+  const st = target, H = G.hold; if (chef.stun > 0) return;
+  if (!st) { if (!H) return; if (H.type === 'wok') return nope('กระทะต้องวางบนเตา'); dropFloor(H); setHold(null); Snd.drop(); return; }
+  if (st.type === 'floor') { if (!H) { setHold(st.item); scene.remove(st.m); G.floor.splice(G.floor.indexOf(st), 1); Snd.pick(); } return; }
+  if (st.fire) return nope('ไฟไหม้อยู่! ไปหยิบถังดับเพลิง');
+  if (H && H.type === 'ext' && !['ext', 'slot'].includes(st.type)) return nope('ถือถังอยู่ กด E ฉีด');
+  switch (st.type) {
+    case 'crate': {
+      if (H && H.type !== 'ing') return nope('มือไม่ว่าง'); const it = H || { type: 'ing', items: [] }; if (it.items.length >= MAXCARRY) return nope('ถือได้แค่ 4 อย่าง');
+      it.items.push({ k: st.k, c: st.k === 'basil' }); setHold(it); Snd.pick(); if (st.k === 'bean') say(pick(['นั่นมันถั่วนะ!!', 'ถั่ว?! คิดดีแล้วเหรอ']), 'mad'); break;
+    }
+    case 'board': {
+      if (H) { if (H.type !== 'ing') return nope('เขียงไว้สับของสดนะ'); if (st.items.length + H.items.length > MAXCARRY) return nope('เขียงเต็มแล้ว'); st.items.push(...H.items); st.prog = 0; setHold(null); boardShow(st); Snd.drop(); }
+      else if (st.items.length) { setHold({ type: 'ing', items: st.items }); st.items = []; st.prog = 0; boardShow(st); Snd.pick(); } break;
+    }
+    case 'slot': {
+      if (!H) { if (st.item) { const i = st.item; setTop(st, null); setHold(i); Snd.pick(); } }
+      else if (!st.item) { if (H.type === 'wok') return nope('กระทะต้องวางบนเตา'); setTop(st, H); setHold(null); Snd.drop(); }
+      else if (H.type === 'wok' && st.item.type === 'plate') { if (pour(H.wok, st.item)) { setTop(st, st.item); hudHold(); } }
+      else if (H.type === 'wok') nope('ต้องเทใส่จาน');
+      else if (H.type === 'ing' && st.item.type === 'ing' && H.items.length + st.item.items.length <= MAXCARRY) { st.item.items.push(...H.items); setTop(st, st.item); setHold(null); Snd.drop(); }
+      else { const i = st.item; setTop(st, H); setHold(i); Snd.pick(); } break;
+    }
+    case 'wok': {
+      if (H && H.type === 'wok') { if (!st.carried || H.wok !== st) return nope('ผิดเตา กระทะอีกใบอยู่นี่'); st.carried = false; st.idle = 0; st.home.add(st.wok.g); st.wok.g.position.set(0, 0, 0); st.wok.g.rotation.set(0, 0, 0); st.wok.g.scale.setScalar(1); G.hold = null; setHold(null); Snd.clang(0); break; }
+      if (st.carried) return nope('กระทะหายไปไหน');
+      if (!H) { if (!st.items.length) return nope('หยิบของมาใส่ก่อน'); st.carried = true; setHold({ type: 'wok', wok: st }); Snd.clang(1); break; }
+      if (H.type === 'ing') {
+        if (st.burnt) return nope('ของเก่าไหม้คากระทะ ยกไปทิ้งก่อน'); if (st.cook >= 1) return nope('ของในกระทะสุกแล้ว ตักออกก่อน'); if (st.items.length + H.items.length > WOKCAP) return nope('กระทะล้นแล้ว');
+        const o = st.items.length; st.items.push(...H.items); st.cook *= o / st.items.length; st.idle = 0; if (rawCount(H.items)) say('ไม่สับจะสุกช้านะ'); const bean = H.items.some(q => q.k === 'bean'); setHold(null); wokBits(st); st.air = 0; Snd.splash(); Snd.whoosh(.8); flameBurst(st.x, 1.25, st.z, 26, .8); st.heat = 1;
+        if (bean) { callout(pick(CALL.bean)); say('ใส่ถั่วไปแล้ว... ไม่รอดแน่', 'mad', 2.4); } break;
+      }
+      if (H.type === 'plate' && pour(st, H)) setHold(H); break;
+    }
+    case 'egg': {
+      if (st.egg === null) { if (H && H.type === 'plate' && H.egg) return nope('จานนี้มีไข่แล้ว'); st.egg = 0; st.eg.visible = true; Snd.burst(.05, { f: 3000, g: .3 }); Snd.splash(); Snd.pick(); break; }
+      if (H && H.type === 'plate') { if (H.egg) return nope('จานนี้มีไข่แล้ว'); if (st.egg < EGG_T.runny) return nope('ไข่ยังดิบอยู่!'); if (st.egg >= EGG_T.burnt) return nope('ไข่ไหม้! วางจานแล้วมาขูดทิ้ง'); H.egg = st.egg >= EGG_T.crispy ? 'crispy' : 'runny'; st.egg = null; st.eg.visible = false; setHold(H); Snd.drop(); break; }
+      if (st.egg >= EGG_T.burnt) { st.egg = null; st.eg.visible = false; Snd.drop(); say('ขูดทิ้ง เริ่มใหม่!'); } else nope('ถือจานมาตักไข่'); break;
+    }
+    case 'rice': { if (!H || H.type !== 'plate') return nope('ต้องมีจานก่อนตักข้าว'); if (H.rice) return nope('มีข้าวแล้ว'); H.rice = true; st.hop = 1; setHold(H); Snd.drop(); for (let i = 0; i < 7; i++) puffs.add(st.x + rand(-.2, .2), 1.6, st.z + rand(-.2, .2), rand(-.2, .2), rand(.6, 1.2), rand(-.2, .2), 1.1, .2, R_STEAM, {}); break; }
+    case 'plates': { if (H) { if (H.type === 'plate' && !H.rice && !H.mix && !H.egg) { setHold(null); Snd.drop(); } else nope('มือไม่ว่าง'); } else { setHold({ type: 'plate', rice: false, mix: null, egg: null }); Snd.pick(); } break; }
+    case 'trash': { if (!H) return nope('ไม่มีอะไรให้ทิ้ง'); if (H.type === 'wok') { if (!H.wok.items.length) return nope('กระทะเกลี้ยงแล้ว เอากลับเตา'); wokClear(H.wok); hudHold(); } else if (H.type === 'plate') { if (!H.rice && !H.mix && !H.egg) return nope('จานสะอาดอยู่ อย่าทิ้ง'); setHold({ type: 'plate', rice: false, mix: null, egg: null }); } else setHold(null); Snd.drop(); Snd.burst(.25, { f: 600, g: .25 }); G.stats.waste++; break; }
+    case 'ext': { if (H && H.type === 'ext') { st.has = true; st.m.visible = true; setHold(null); Snd.drop(); } else if (H) nope('วางของก่อนค่อยหยิบถัง'); else if (st.has) { st.has = false; st.m.visible = false; setHold({ type: 'ext' }); Snd.pick(); } break; }
+    case 'serve': serve(st); break;
+  }
+}
+function dropFloor(it) { const x = clamp(chef.x + Math.sin(chef.ang) * .5, -3.6, 3.6), z = clamp(chef.z + Math.cos(chef.ang) * .5, -2.6, 2.6), m = itemMesh(it); m.position.set(x, .02, z); scene.add(m); G.floor.push({ type: 'floor', item: it, m, x, z, fx: x, fz: z, y: 0, w: .8, d: .8, th: 'ของบนพื้น' }); }
+
+/* ---------- orders ---------- */
+function judge(p, o) {
+  const m = p.mix; if (m && m.bean) return { v: 'bean' }; if (!m) return { v: 'no', msg: 'กับข้าวล่ะป้า?!' }; if (m.burnt) return { v: 'no', msg: 'นี่ถ่านหรือกะเพรา?!' }; if (!p.rice) return { v: 'no', msg: 'ข้าวล่ะป้า?!' };
+  if (!m.basil) return { v: 'no', msg: 'กะเพราที่ไม่มีใบกะเพรา?!' }; if (m.meat !== o.meat) return { v: 'no', msg: `สั่ง${ING[o.meat].th}นะป้า!` }; if (!o.spice && m.spice) return { v: 'no', msg: 'เผ็ด!! น้ำๆๆ!!' }; if (o.egg && !p.egg) return { v: 'no', msg: 'ไข่ดาวหนูล่ะ?!' };
+  let ok = true, msg = null, k = 1;
+  if (o.spice === 2 && m.spice < 2) { ok = false; k = .5; msg = 'จืดไป! นรกตรงไหนเนี่ย'; } else if (o.spice === 1 && m.spice < 1) { ok = false; k = .5; msg = 'ลืมพริกหรือป้า...'; } else if (o.spice === 1 && m.spice > 1) { ok = false; k = .5; msg = 'ซี้ดดด เผ็ดเกินน!'; }
+  if (o.egg && p.egg !== o.egg) { ok = false; k *= .5; msg = o.egg === 'crispy' ? 'ไข่มันไม่กรอบอะ...' : 'ไข่สุกไปหน่อยนะ...'; }
+  return { v: 'ok', ok, k, msg, rough: m.rough };
+}
+function serve(st) {
+  const c = G.custs.find(q => q.i === st.i && q.state === 'wait'), H = G.hold;
+  if (!c) return nope('ตรงนี้ยังไม่มีลูกค้า'); if (!H || H.type !== 'plate') return nope('ยังไม่มีจานจะเสิร์ฟ');
+  const r = judge(H, c.o);
+  if (r.v === 'bean') { // instant fury
+    setHold(null); G.stats.bean++; breakCombo(); addMoney(-20, c); c.anger = 1; bubble(c, pick(['ถั่ว!!! นี่มันผัดถั่ว!!!', 'ถั่วฝักยาวอีกแล้ววว!!', 'บอกว่าไม่ใส่ถั่ววว!!!']), 'mad', 2.8); callout('ลูกค้าเจอถั่ว!!'); Snd.angry(); cam.shake = calm ? 0 : 1; leave(c, true);
+    for (let i = 0; i < 26; i++) bits.add(c.p.g.position.x + .4, 1.4, c.p.g.position.z, rand(-1, 4), rand(2, 6), rand(-3, 3), rand(.9, 1.6), rand(.05, .11), i % 2 ? ramp(0x74c23e, 0x4f9e2e) : ramp(0xffffff, 0xddddcc), { g: 11, w: 8, floor: .05 }); return;
+  }
+  if (r.v === 'no') { bubble(c, r.msg, 'mad', 2.4); c.pat = Math.max(4, c.pat - 6); c.jolt = 1; Snd.angry(); return; }
+  setHold(null); const pat = c.pat / c.max, price = 50 + (c.o.meat === 'crispy' ? 10 : 0) + (c.o.egg ? 10 : 0) + (c.o.spice === 2 ? 5 : 0); let tip = Math.round(pat * 20 * r.k); if (r.rough) tip = Math.max(0, tip - 8);
+  if (r.ok) { G.combo++; G.stats.best = Math.max(G.stats.best, G.combo); const e = $('#combo'); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); setTimeout(() => e.classList.remove('pop'), 180); } else breakCombo();
+  const bonus = r.ok ? Math.min(6, G.combo - 1) * 5 : 0; G.stats.served++; G.stats.tip += tip + bonus; addMoney(price + tip + bonus, c); Snd.cash();
+  bubble(c, r.msg || (H.egg && !c.o.egg ? 'แถมไข่ด้วย! ป้าใจดี' : r.rough ? 'ชิ้นใหญ่ไปนิดแต่อร่อย' : pick(['อร่อยย!', 'แซ่บบบ!', 'นี่แหละกะเพราแท้!', 'รักป้าเลย!'])), 'good', 2.4);
+  callout(G.combo >= 3 ? `คอมโบ x${G.combo} ${pick(['ป้าเดือดแล้ว!', 'ไฟลุก!', 'หยุดไม่อยู่!'])}` : pick(CALL.serve));
+  for (let i = 0; i < 16; i++) bits.add(-4.6, 1.3, c.p.g.position.z, rand(-1.5, 1.5), rand(2.5, 5), rand(-1.5, 1.5), rand(.7, 1.2), .07, R_GOLD, { g: 9, w: 10, floor: .95 });
+  c.state = 'eat'; c.t = 0; c.dish = plateMesh(H); c.dish.position.set(-4.85, .93, c.p.g.position.z); scene.add(c.dish); dropCard(c); face(c.p, 1);
+}
+function addMoney(n, c) { G.money = Math.max(0, G.money + n); const p = c.p.g.position; pop(p.x + .9, 1.9, p.z, (n > 0 ? '+' : '') + n + ' บาท', n < 0); }
+function breakCombo() { G.combo = 0; }
+function makeOrder(first) {
+  const p = G.t / SHIFT, o = { meat: Math.random() < .55 ? 'pork' : 'crispy', spice: 1, egg: null }; if (first) { o.meat = 'pork'; o.shout = 'ไม่ใส่ถั่วฝักยาว!!'; }
+  else { const r = Math.random(); o.spice = r < .16 ? 0 : r < .16 + lerp(.2, .42, p) ? 2 : 1; const e = Math.random(); if (e < lerp(.35, .65, p)) o.egg = Math.random() < .5 ? 'runny' : 'crispy'; }
+  const s = []; if (o.spice === 2) s.push('hell', 'hell'); if (o.spice === 0) s.push('mild', 'mild'); if (o.egg) s.push(o.egg + 'Egg', o.egg + 'Egg'); if (o.meat === 'crispy') s.push('crispy'); s.push('bean', 'bean'); o.s = s; o.shout ||= pick(SHOUT[pick(s)]); return o;
+}
+function ticket(c) { // floating 3D order slip
+  const g = new THREE.Group(), o = c.o, tx = canvasTex(416, 312, (x, w, h) => {
+    x.fillStyle = PAPER[c.i]; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 20); x.fill(); x.strokeStyle = '#2a1710'; x.lineWidth = 8; x.stroke(); x.fillStyle = '#2a1710'; x.textAlign = 'center'; x.textBaseline = 'middle'; fitText(x, 'กะเพรา' + ING[o.meat].th, w / 2, 52, w - 44, 700, 60);
+    const ic = [[o.meat], ['basil']]; if (o.spice) for (let i = 0; i < o.spice; i++) ic.push(['chili']); else ic.push(['chili', 1]); if (o.egg) ic.push([eggIcon(o.egg)]); const s = Math.min(92, (w - 40) / ic.length); ic.forEach((q, i) => icon(x, q[0], w / 2 - ic.length * s / 2 + i * s, 90 + (92 - s) / 2, s, q[1]));
+    x.fillStyle = '#d3221b'; fitText(x, o.shout, w / 2, 220, w - 40, 700, 48);
+  }), bm = (col, ro) => new THREE.MeshBasicMaterial({ color: col, toneMapped: false, depthTest: false, transparent: true }), pl = (w, h, m, x, y, r) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(x, y, .001 * r); q.renderOrder = 20 + c.i * 4 + r; g.add(q); return q; };
+  pl(1.34, 1.0, new THREE.MeshBasicMaterial({ map: tx, toneMapped: false, depthTest: false, transparent: true }), 0, 0, 0); pl(1.14, .115, bm(0x2a1710), 0, -.375, 1); const b = pl(1.1, .078, bm(0x1f9a43), 0, -.375, 2); b.geometry.translate(.55, 0, 0); b.position.x = -.55; g.b = b; g.tx = tx; g.scale.setScalar(.01); scene.add(g); return g;
+}
+function addCard(c) {
+  const o = c.o, e = document.createElement('div'); e.className = 'card'; e.style.setProperty('--p', PAPER[c.i]); e.style.order = c.i; const im = [o.meat, 'basil', ...(o.spice ? Array(o.spice).fill('chili') : ['no-chili'])]; if (o.egg) im.push(eggIcon(o.egg));
+  e.innerHTML = `<div class="who"><span>${c.d.name}</span><span>ที่ ${c.i + 1}</span></div><div class="dish">กะเพรา${ING[o.meat].th}</div><div class="ics">${im.map(k => `<img alt="" src="${iconUrl[k]}">`).join('')}</div><div class="note">${SPICE[o.spice]}${o.egg ? ' · ' + EGG[o.egg].replace('ไข่ดาว', 'ไข่') : ''}</div><div class="bar"><i></i></div>`; $('#rail').append(e); c.card = e; c.bar = e.querySelector('.bar i');
+}
+function dropCard(c) { if (c.card) { c.card.remove(); c.card = null; } if (c.tk) { scene.remove(c.tk); c.tk.tx.dispose(); c.tk = null; } if (G.focus === c) G.focus = null; }
+let lastKind = -1;
+function spawnCustomer() {
+  const free = [0, 1, 2, 3].filter(i => !G.custs.some(c => c.i === i)); if (!free.length) return false; const i = pick(free); let k; do k = Math.random() * PEOPLE.length | 0; while (k === lastKind || G.custs.some(c => c.k === k)); lastKind = k; const d = PEOPLE[k];
+  const p = makePerson(d), side = Math.random() < .5 ? 1 : -1; p.g.position.set(-7.1, -.07, 7.6 * side); p.g.rotation.y = side > 0 ? Math.PI : 0; scene.add(p.g);
+  const pr = G.t / SHIFT, o = makeOrder(G.first++ === 0), max = lerp(80, 50, pr) + (o.egg ? 8 : 0) + (o.spice === 2 ? 4 : 0); G.custs.push({ i, k, d, p, o, state: 'in', t: 0, side, pat: max, max, anger: 0, sneeze: 0, sn: 0, nag: rand(7, 12), run: 0, jolt: 0, ph: rand(0, 6) }); return true;
+}
+function leave(c, mad) { dropCard(c); c.state = 'out'; c.t = 0; c.mad = mad; c.side = Math.random() < .5 ? 1 : -1; if (mad) { stools[c.i].userData.tip = 1; } }
+function removeCust(c) { scene.remove(c.p.g); if (c.dish) scene.remove(c.dish); dropCard(c); for (const a of anchors) if (a.who === c) a.life = 0; c.p.skin.dispose(); G.custs.splice(G.custs.indexOf(c), 1); }
+function walk(c, x, z, sp, dt) { const g = c.p.g, dx = x - g.position.x, dz = z - g.position.z, d = Math.hypot(dx, dz); if (d < sp * dt) { g.position.x = x; g.position.z = z; return true; } g.position.x += dx / d * sp * dt; g.position.z += dz / d * sp * dt; g.rotation.y = turn(g.rotation.y, Math.atan2(dx, dz), 12, dt); c.run += dt * sp * 4.2; return false; }
+const turn = (a, b, k, dt) => { let d = (b - a) % 6.28318; if (d > Math.PI) d -= 6.28318; if (d < -Math.PI) d += 6.28318; return a + d * (1 - Math.exp(-k * dt)); };
+function pose(p, sit, run, t) { const s = Math.sin(run); if (sit) { p.legL.rotation.x = p.legR.rotation.x = damp(p.legL.rotation.x, -1.35, 10, t); } else { p.legL.rotation.x = s * .85; p.legR.rotation.x = -s * .85; p.armL.rotation.x = -s * .7; p.armR.rotation.x = s * .7; p.bob.position.y = Math.abs(Math.cos(run)) * .06; } }
+function updateCust(c, dt) {
+  const p = c.p, g = p.g, sz = SEATS[c.i]; c.t += dt; c.jolt = Math.max(0, c.jolt - dt * 2.5);
+  if (c.state === 'in') { if (!c.leg) { c.leg = walk(c, -7.1, sz, 3.1, dt); } else if (walk(c, SEATX, sz, 2.6, dt)) { c.state = 'wait'; c.t = 0; Snd.bell(); if (G.state === 'play') { addCard(c); } c.tk = ticket(c); bubble(c, c.o.shout, '', 2.6); } pose(p, false, c.run, dt); g.position.y = -.07; return; }
+  if (c.state === 'out') { const sp = c.mad ? 4.4 : 2.8; if (!c.lv) { c.lv = walk(c, -7.1, sz + c.side * .4, sp, dt); } else if (walk(c, -7.1, 7.8 * c.side, sp, dt)) { removeCust(c); return; } g.position.y = damp(g.position.y, -.07, 10, dt); pose(p, false, c.run, dt); if (c.mad) { p.armL.rotation.x = p.armR.rotation.x = -2.6 + Math.sin(T * 26) * .4; p.mouthO.visible = true; p.mouth.visible = false; if (Math.random() < dt * 14) puffs.add(g.position.x + rand(-.2, .2), 1.75, g.position.z, rand(-.6, .6), 1.6, rand(-.6, .6), .6, .13, R_STEAM, {}); p.skin.color.copy(p.base).lerp(C3(0xe02a18), .7); } return; }
+  // seated
+  g.rotation.y = turn(g.rotation.y, Math.PI / 2, 9, dt); g.position.y = damp(g.position.y, .04, 12, dt); pose(p, true, 0, dt); p.bob.position.y = Math.sin(T * 2.4 + c.ph) * .012;
+  if (c.state === 'eat') { p.armR.rotation.x = -1.35 + Math.sin(T * 13) * .45; p.armL.rotation.x = -1.1; p.head.rotation.x = .18 + Math.sin(T * 13) * .12; p.skin.color.copy(p.base); if (c.t > 2.6) { leave(c, false); if (c.dish) { scene.remove(c.dish); c.dish = null; } p.head.rotation.x = 0; } return; }
+  // waiting
+  if (G.state === 'play') { c.pat -= dt; c.nag -= dt; if (c.nag < 0) { c.nag = rand(9, 15); const low = c.pat / c.max < .45; bubble(c, pick(low ? SHOUT.nag : SHOUT[pick(c.o.s)]), low ? 'mad' : '', 2.2); } if (c.pat <= 0) { breakCombo(); G.stats.lost++; bubble(c, pick(['ไปต้มบะหมี่กินเองก็ได้!', 'รอจนหายหิวแล้ว!', 'ร้านข้างๆ ก็มีย่ะ!']), 'mad', 2.6); Snd.angry(); leave(c, true); return; } }
+  const f = clamp(c.pat / c.max, 0, 1), ang = clamp((.5 - f) * 2, 0, 1); face(p, f > .6 ? .5 : f > .35 ? 0 : -1); p.mouthO.visible = false; p.mouth.visible = true; p.skin.color.copy(p.base).lerp(C3(0xe23a22), ang * .5);
+  p.armL.rotation.x = p.armR.rotation.x = f < .35 ? -1.15 + Math.sin(T * 17 + c.ph) * .4 : -.75; p.head.rotation.z = Math.sin(T * 1.3 + c.ph) * .07; p.torso.rotation.z = Math.sin(T * 40) * .12 * c.jolt; p.head.rotation.x = 0;
+  // sneeze: wind up then snap
+  if (c.sneeze > 0) { c.sneeze -= dt; if (c.sneeze <= 0) { c.sn = .001; bubble(c, 'ฮ้า... ฮ้า...', '', .6); Snd.sneeze(c.d.pitch); } }
+  if (c.sn > 0) { c.sn += dt; if (c.sn < .52) { p.head.rotation.x = -.55 * c.sn / .52; p.mouthO.visible = true; p.mouth.visible = false; } else if (c.sn < 1.1) { if (!c.snd) { c.snd = 1; bubble(c, 'ฮัดชิ้วววว!!', 'mad', 1.4); G.stats.sneeze++; c.pat -= 3; for (let i = 0; i < 12; i++) puffs.add(g.position.x + .5, 1.42, g.position.z, rand(1.5, 4.5), rand(-.4, .7), rand(-.9, .9), rand(.4, .8), rand(.06, .15), R_STEAM, { drag: 3 }); if (c.tk) c.tk.kick = 1; } p.head.rotation.x = .75 * (1 - (c.sn - .52) / .58); p.torso.rotation.x = .28 * (1 - (c.sn - .52) / .58); } else { c.sn = 0; c.snd = 0; p.torso.rotation.x = 0; } }
+  const k = c.tk; if (k) { k.kick = Math.max(0, (k.kick || 0) - dt * 1.4); k.quaternion.copy(camera.quaternion); k.rotateZ(Math.sin(T * 2 + c.ph) * .025 + (f < .25 ? Math.sin(T * 34) * .05 : 0) + Math.sin(T * 24) * .35 * k.kick); k.position.set(SEATX - .05, 3.0 + Math.sin(T * 1.8 + c.ph) * .04, sz); k.scale.setScalar(damp(k.scale.x, .93, 9, dt)); k.b.scale.x = Math.max(.001, f); k.b.material.color.set(f > .5 ? 0x1f9a43 : f > .25 ? 0xf09a10 : 0xdd2416); }
+  if (c.card) { c.bar.style.transform = `scaleX(${f})`; const col = f > .5 ? '#1f8a3b' : f > .25 ? '#e58a00' : '#d3221b'; if (c.col !== col) c.bar.style.background = c.col = col; c.card.classList.toggle('low', f < .25); }
+}
+
+/* ---------- chili cloud & fire ---------- */
+function chiliCloud(w) {
+  G.stats.cloud++; G.slow = 4.2; callout(pick(CALL.chili)); Snd.whoosh(1.2); Snd.cough(); say('แค่กๆๆ!', 'mad', 1.6); w.fume = 0;
+  for (let i = 0; i < 130; i++) { const a = rand(0, 6.28), v = rand(.6, 5); puffs.add(w.x + rand(-.2, .2), rand(1.2, 1.7), w.z + .2, Math.cos(a) * v - 2.3, rand(.1, 1.1), Math.abs(Math.sin(a)) * v * .9 + .3, rand(2.6, 5), rand(.45, 1.05), R_CHILI, { drag: .8, grow: .3 }); }
+  for (const c of G.custs) if (c.state === 'wait' && !c.sn) c.sneeze = rand(.6, 2.6);
+}
+const canBurn = s => !s.fire && ['wok', 'egg', 'plates', 'rice', 'board', 'slot', 'crate'].includes(s.type);
+function ignite(st, first) {
+  if (st.fire) return; st.fire = { hp: 1, t: 0 }; if (st.type === 'wok') st.burnt = st.items.length > 0; if (st.type === 'slot' && st.item) { if (st.item.type === 'ext') { EXT.has = true; EXT.m.visible = true; } setTop(st, null); } if (st.type === 'board') { st.items = []; boardShow(st); } if (st.type === 'egg') { st.egg = null; st.eg.visible = false; }
+  if (first) { G.stats.fire++; callout(pick(CALL.fire)); say('ถังดับเพลิงอยู่ไหน!!', 'mad', 2.2); cam.shake = calm ? 0 : .8; } Snd.whoosh(1.6); flameBurst(st.x, st.y + .4, st.z, 40, 1);
+}
+function updateFires(dt) {
+  let n = 0; const fires = stations.filter(s => s.fire); for (const s of fires) {
+    n++; const f = s.fire; f.t += dt; f.hp = Math.min(1, f.hp + dt * .12);
+    f.em = (f.em || 0) + dt * 75 * (.35 + f.hp * .65); while (f.em > 1) { f.em--; const a = rand(0, 6.28), r = rand(0, .58); flames.add(s.x + Math.cos(a) * r, s.y + rand(0, .3), s.z + Math.sin(a) * r, rand(-.35, .35), rand(1.6, 4.4) * (.45 + f.hp * .55), rand(-.35, .35), rand(.45, .95), rand(.14, .36) * (.35 + f.hp * .65), R_BIG, { drag: 1, st: 1.55 }); }
+    if (Math.random() < dt * 9) puffs.add(s.x + rand(-.3, .3), s.y + 1.3, s.z, rand(-.3, .3), rand(1, 2), rand(-.2, .2), 2, rand(.22, .4), R_SMOKE, {});
+    if (f.t > 8 && G.state === 'play') { f.t = 0; const c = stations.filter(q => canBurn(q) && Math.hypot(q.x - s.x, q.z - s.z) < 2.3); if (c.length) { ignite(pick(c)); say('ลามแล้ว!! ลามแล้ว!!', 'mad'); } }
+  }
+  if (G.state === 'play') { if (n) { G.hp -= dt * (1.6 + n * 1.1); Snd.alarmT -= dt; if (Snd.alarmT <= 0) { Snd.alarmT = .55; Snd.beep(); } if (G.hp <= 0) { G.hp = 0; finish(true); } } else G.hp = Math.min(100, G.hp + dt * 1.5); }
+  G.fires = n; $('#fx').classList.toggle('fire', n > 0 && G.state === 'play'); $('#burn').classList.toggle('on', n > 0 && G.state === 'play'); if (n) $('#burn i').style.transform = `scaleX(${G.hp / 100})`;
+}
+function sprayFrom(dt) {
+  const sx = Math.sin(chef.ang), cx = Math.cos(chef.ang), ox = chef.x + sx * .7, oz = chef.z + cx * .7;
+  for (let i = 0; i < 4; i++) puffs.add(ox, .95, oz, sx * rand(4, 7) + rand(-1.1, 1.1), rand(-.2, 1.5), cx * rand(4, 7) + rand(-1.1, 1.1), rand(.4, .75), rand(.12, .3), R_FOAM, { drag: 2.6, grow: .5 });
+  for (const s of stations) if (s.fire) { const dx = s.x - chef.x, dz = s.z - chef.z, d = Math.hypot(dx, dz); if (d < 3.1 && (dx * sx + dz * cx) / d > .55) { s.fire.hp -= dt * .85; s.fire.t = Math.max(0, s.fire.t - dt * 2); if (s.fire.hp <= 0) { s.fire = null; Snd.splash(); for (let i = 0; i < 26; i++) puffs.add(s.x + rand(-.5, .5), s.y + .3, s.z + rand(-.4, .4), rand(-.5, .5), rand(.6, 1.8), rand(-.3, .3), rand(1, 1.8), rand(.2, .4), R_STEAM, {}); if (s.type === 'wok') { s.burn = 0; s.idle = 0; if (!s.items.length) s.burnt = false; } if (!stations.some(q => q.fire)) callout(pick(CALL.saved)); } } }
+}
+
+/* ---------- wok / egg / board simulation ---------- */
+function tossBeat(w, f) {
+  w.air = 0; w.beat ^= 1; w.heat = 1; Snd.clang(w.beat); const done = w.cook >= 1; if (w.beat) Snd.whoosh(.7); flameBurst(w.x, 1.35, w.z, w.beat ? 58 : 28, w.beat ? 1.75 : 1.1); cam.shake = Math.max(cam.shake, calm ? 0 : .22);
+  if (done && w.items.some(q => q.k === 'chili')) for (let i = 0; i < 4; i++) puffs.add(w.x + rand(-.3, .3), 1.5, w.z, rand(-.6, .6), rand(.7, 1.5), rand(-.2, .7), 1.3, rand(.15, .28), R_CHILI, {});
+}
+function toss(w, dt, tap) {
+  if (!w.items.length || w.burnt || w.carried || w.fire) return false; w.idle = 0; w.tossing = .25; w.burn = Math.max(0, w.burn - dt * .6); const was = w.cook, raw = rawCount(w.items) ? .55 : 1;
+  if (w.cook < 1) { w.cook = Math.min(1, w.cook + (dt * .2 + (tap ? .032 : 0)) * raw); w.fume = Math.min(.6, w.fume + dt * .03 * wokMix(w).spice); if (w.cook >= 1 && was < 1) { say('สุกแล้ว! หาจานเร็ว', 'chef', 1.6); Snd.star(1); flameBurst(w.x, 1.4, w.z, 60, 1.25); Snd.whoosh(1.3); } }
+  else { const sp = wokMix(w).spice; if (sp) { w.fume += (dt * .34 + (tap ? .05 : 0)) * (.6 + sp * .4); if (w.fume >= 1) chiliCloud(w); } else w.burn += dt * .7; }
+  w.bt = (w.bt || 0) + dt; if (w.bt > .3 || (tap && w.bt > .13)) { w.bt = 0; tossBeat(w); } return true;
+}
+function updateWok(w, dt) {
+  const wk = w.wok, n = w.items.length, cooking = n && !w.carried && !w.burnt; w.air += dt; w.tossing = Math.max(0, w.tossing - dt); w.heat = damp(w.heat, 0, 3.2, dt);
+  if (cooking && !w.fire && G.state === 'play') {
+    w.idle += dt; if (w.cook < 1) w.cook = Math.min(1, w.cook + dt * .03 * (rawCount(w.items) ? .5 : 1)); if (w.idle > 3.4) w.burn += dt * (w.cook >= 1 ? .105 : .085);
+    if (w.burn > .45) { if (Math.random() < dt * 26 * w.burn) puffs.add(w.x + rand(-.3, .3), 1.35, w.z, rand(-.2, .2), rand(.9, 1.8), rand(-.2, .2), 1.5, rand(.13, .3), R_SMOKE, {}); w.wt = (w.wt || 0) - dt; if (w.wt < 0) { w.wt = lerp(.7, .25, w.burn); Snd.tock(); } }
+    if (w.burn >= 1) ignite(w, true);
+  }
+  if (n && (w.carried || w.burnt || cooking) && Math.random() < dt * (w.burnt ? 10 : 5)) { const p = w.carried ? [chef.x + Math.sin(chef.ang) * .5, 1.15, chef.z + Math.cos(chef.ang) * .5] : [w.x + rand(-.3, .3), 1.35, w.z]; puffs.add(p[0], p[1], p[2], rand(-.15, .15), rand(.6, 1.1), rand(-.15, .15), 1.1, rand(.1, .2), w.burnt ? R_SMOKE : R_STEAM, {}); }
+  // contents: each bit flies its own arc
+  const L = wk.list, d = wk.d; for (let i = 0; i < L.length; i++) { const b = L[i], u = clamp((w.air - b.p) / .42, 0, 1), up = Math.sin(u * Math.PI) * b.h, sp = w.tossing > 0 ? 1 : 0; d.position.set(b.x + up * b.dx, b.y + up, b.z - up * .12); d.rotation.set(b.r + up * 7, b.r * 2 + sp * T * 3, up * 5); d.scale.set(...b.s); d.updateMatrix(); wk.im.setMatrixAt(i, d.matrix); wk.c.copy(b.a).lerp(b.b, w.cook); if (w.burnt) wk.c.set(0x16100e); else if (w.burn > .4) wk.c.lerp(C3(0x1a120e), (w.burn - .4) * .9); wk.im.setColorAt(i, wk.c); }
+  wk.im.count = L.length; wk.im.instanceMatrix.needsUpdate = true; if (wk.im.instanceColor) wk.im.instanceColor.needsUpdate = true;
+  if (!w.carried) { const k = clamp(1 - w.air / .3, 0, 1); wk.g.rotation.x = Math.sin(k * Math.PI) * -.24; wk.g.position.y = Math.sin(k * Math.PI) * .13; wk.g.position.z = Math.sin(k * 6.28) * .09; }
+  const hot = n && !w.carried ? 1 : 0, lv = .45 + hot * .35 + w.heat * 1.1; for (let i = 0; i < w.jets.length; i++) { const j = w.jets[i]; j.scale.set(1 + w.heat * .7, lv * (.75 + .4 * Math.abs(Math.sin(T * 31 + i * 2.1))), 1 + w.heat * .7); j.material.color.set(i % 3 === 0 || w.heat > .4 ? 0xff9a20 : 0x3f9dff); }
+  const fl = w.fire ? 1 : 0; w.light.intensity = damp(w.light.intensity, hot * 5 + w.heat * 38 + fl * 30 * (.8 + .3 * Math.sin(T * 23)), 14, dt); w.glow.material.opacity = damp(w.glow.material.opacity, hot * .1 + w.heat * .6 + fl * .55, 12, dt);
+  // gauge
+  let t = '', v = 0, c = ''; if (n && !w.carried && !w.fire && G.state !== 'title') { if (w.burnt) { t = 'ไหม้! ยกไปทิ้ง'; v = 1; c = 'warn'; } else if (w.burn > .45) { t = 'ระวังไหม้!'; v = w.burn; c = 'warn'; } else if (w.cook >= 1) { if (w.fume > .3 && w.tossing > 0) { t = 'ควันพริกจะระเบิด!'; v = w.fume; c = 'warn'; } else { t = 'พร้อมตัก!'; v = 1; c = 'ready'; } } else { t = 'ผัด ' + Math.floor(w.cook * 100) + '%'; v = w.cook; } }
+  setGauge(w, !!t, t, v, c, 1.65);
+}
+function updateStations(dt) {
+  woks.forEach(w => updateWok(w, dt));
+  if (PAN.egg !== null && G.state === 'play') { const o = PAN.egg; PAN.egg += dt; PAN.eg.set(PAN.egg); if (o < EGG_T.runny && PAN.egg >= EGG_T.runny) Snd.star(0); if (o < EGG_T.crispy && PAN.egg >= EGG_T.crispy) Snd.star(1); if (o < EGG_T.burnt && PAN.egg >= EGG_T.burnt) { Snd.nope(); G.stats.burntEgg++; } if (Math.random() < dt * (PAN.egg > EGG_T.burnt ? 12 : 4)) puffs.add(PAN.x - .08, 1.2, PAN.z, rand(-.15, .15), rand(.5, 1), 0, 1, rand(.08, .17), PAN.egg > EGG_T.burnt ? R_SMOKE : R_STEAM, {}); if (Math.random() < dt * 14) bits.add(PAN.x - .08 + rand(-.2, .2), 1.12, PAN.z + rand(-.2, .2), rand(-.6, .6), rand(1, 2), rand(-.3, .6), .35, .02, R_GOLD, { g: 8 }); const e = PAN.egg; setGauge(PAN, true, e < EGG_T.runny ? 'ยังดิบ' : e < EGG_T.crispy ? 'ไม่สุก (เยิ้ม)' : e < EGG_T.burnt ? 'กรอบแล้ว!' : 'ไหม้!', e / 15.2, e >= EGG_T.burnt - 1.6 ? 'warn' : e >= EGG_T.runny ? 'ready' : '', 1.0); } else setGauge(PAN, PAN.egg !== null, PAN.ga.txt, (PAN.egg || 0) / 15.2, PAN.ga.c, 1.0);
+  for (const b of boards) { const raw = rawCount(b.items); setGauge(b, b.items.length > 0, raw ? (b.prog > 0 ? 'สับๆๆ' : 'รอสับ (E)') : 'สับแล้ว!', raw ? b.prog : 1, raw ? '' : 'ready', .95); b.kn.visible = !(chef.act === 'chop' && target === b); }
+  RICE.hop = Math.max(0, RICE.hop - dt * 2.4); RICE.lid.position.y = .55 + Math.sin(RICE.hop * Math.PI) * .4; RICE.lid.rotation.z = Math.sin(RICE.hop * Math.PI) * .5; if (Math.random() < dt * 2.2) puffs.add(RICE.x + rand(-.1, .1), 1.62, RICE.z, 0, .6, 0, 1.3, .12, R_STEAM, {});
+}
+function chop(b, dt, tap) { const raw = rawCount(b.items); if (!raw) return false; b.prog += dt * (1.15 / (1 + raw * .28)) + (tap ? .06 : 0); b.ct = (b.ct || 0) + dt; if (b.ct > .13 || tap) { b.ct = 0; Snd.chop(); const c = pick(b.items); bits.add(b.x + rand(-.2, .2), 1.1, b.z + rand(-.2, .2), rand(-1.4, 1), rand(1.4, 2.8), rand(-1.2, 1.2), .5, .045, ramp(BIT[c.k][1], BIT[c.k][1]), { g: 9, w: 8 }); } if (b.prog >= 1) { b.items.forEach(q => q.c = true); b.prog = 0; boardShow(b); Snd.star(0); } return true; }
+
+/* =====================================================================
+   10. chef movement & targeting
+   ===================================================================== */
+let target = null;
+const ISL = { x: 1.55, z: .55 }, RAD = .33;
+function findTarget() {
+  const fx = Math.sin(chef.ang), fz = Math.cos(chef.ang); let best = null, bs = 1e9; const H = G.hold;
+  const test = s => { const dx = s.fx - chef.x, dz = s.fz - chef.z, d = Math.hypot(dx, dz), R = s.island ? 1.35 : 1.02; if (d > R) return; const tx = s.x - chef.x, tz = s.z - chef.z, l = Math.hypot(tx, tz) || 1; let sc = d - .62 * (tx * fx + tz * fz) / l; if (s === target) sc -= keys.e ? .6 : .08; if (s.type === 'floor') sc -= .25; if (sc < bs) { bs = sc; best = s; } };
+  for (const s of stations) { if (s.type === 'serve' && !G.custs.some(c => c.i === s.i && c.state === 'wait')) continue; test(s); } if (!H) for (const f of G.floor) test(f); target = best;
+}
+function moveChef(dt) {
+  let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + joy.x, iy = (keys.u ? 1 : 0) - (keys.d ? 1 : 0) + joy.y; const m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; } let mx = cam.right.x * ix + cam.up.x * iy, mz = cam.right.z * ix + cam.up.z * iy; const mv = Math.hypot(mx, mz);
+  chef.dashCd -= dt; G.slow = Math.max(0, G.slow - dt); const slow = G.slow > 0 ? .5 : 1, carry = G.hold && G.hold.type === 'wok' ? .86 : 1;
+  if (dashTap && chef.dashCd <= 0) { chef.dash = .2; chef.dashCd = .62; if (mv < .1) { mx = Math.sin(chef.ang); mz = Math.cos(chef.ang); } const l = Math.hypot(mx, mz); chef.dx = mx / l; chef.dz = mz / l; Snd.dash(); }
+  dashTap = false; const sp = 4.7 * slow * carry; if (chef.dash > 0) { chef.dash -= dt; chef.vx = chef.dx * 11.5 * slow; chef.vz = chef.dz * 11.5 * slow; if (Math.random() < .8) puffs.add(chef.x + rand(-.2, .2), .12, chef.z + rand(-.2, .2), rand(-.4, .4), rand(.2, .7), rand(-.4, .4), .5, rand(.1, .2), R_DUST, {}); } else { chef.vx = damp(chef.vx, mx * sp, 16, dt); chef.vz = damp(chef.vz, mz * sp, 16, dt); }
+  chef.x += chef.vx * dt; chef.z += chef.vz * dt; chef.x = clamp(chef.x, -4.02 + RAD, 4.02 - RAD); chef.z = clamp(chef.z, -3 + RAD, 3 - RAD);
+  const qx = clamp(chef.x, -ISL.x, ISL.x), qz = clamp(chef.z, -ISL.z, ISL.z); let ddx = chef.x - qx, ddz = chef.z - qz; const dd = Math.hypot(ddx, ddz); if (dd < RAD) { if (dd < 1e-4) { const px = ISL.x - Math.abs(chef.x), pz = ISL.z - Math.abs(chef.z); if (px < pz) chef.x = Math.sign(chef.x || 1) * (ISL.x + RAD); else chef.z = Math.sign(chef.z || 1) * (ISL.z + RAD); } else { chef.x = qx + ddx / dd * RAD; chef.z = qz + ddz / dd * RAD; } }
+  const busy = chef.act === 'chop' || chef.act === 'toss'; if (mv > .12 && !busy) chef.ang = turn(chef.ang, Math.atan2(mx, mz), 15, dt); else if (busy && target) chef.ang = turn(chef.ang, Math.atan2(target.x - chef.x, target.z - chef.z), 16, dt); return mv;
+}
+function actChef(dt) {
+  const tap = eTap > 0; eTap = 0; let act = null; const H = G.hold;
+  if (keys.e || tap) { if (H && H.type === 'ext') { act = 'spray'; const f = stations.filter(s => s.fire).sort((a, b) => Math.hypot(a.x - chef.x, a.z - chef.z) - Math.hypot(b.x - chef.x, b.z - chef.z))[0]; if (f && Math.hypot(f.x - chef.x, f.z - chef.z) < 3.4) chef.ang = turn(chef.ang, Math.atan2(f.x - chef.x, f.z - chef.z), 10, dt); sprayFrom(dt); } else if (target) { if (target.type === 'board' && !H) { if (chop(target, dt, tap)) act = 'chop'; } else if (target.type === 'wok') { if (H && H.type === 'wok') { if (tap) nope('วางกระทะบนเตาก่อน'); } else if (H) { if (tap && target.items.length) nope('วางของก่อนถึงจะผัดได้'); } else if (toss(target, dt, tap)) act = 'toss'; } } }
+  if (act) { chef.act = act; chef.actT = .12; } else { chef.actT -= dt; if (chef.actT <= 0) chef.act = null; }
+}
+function animChef(dt, mv) {
+  const p = chef, sp = Math.hypot(p.vx, p.vz); p.run += dt * sp * 3.4; const s = Math.sin(p.run), k = clamp(sp / 3, 0, 1); p.g.position.set(p.x, 0, p.z); p.g.rotation.y = p.ang; p.legL.rotation.x = s * .95 * k; p.legR.rotation.x = -s * .95 * k; p.bob.position.y = Math.abs(Math.cos(p.run)) * .09 * k + Math.sin(T * 3) * .012 * (1 - k); p.torso.rotation.x = damp(p.torso.rotation.x, p.dash > 0 ? .5 : k * .13, 14, dt); p.torso.rotation.z = Math.sin(p.run) * .06 * k;
+  const st = p.dash > 0 ? 1.14 : 1; p.bob.scale.z = damp(p.bob.scale.z, st, 18, dt); p.bob.scale.y = damp(p.bob.scale.y, 2 - st, 18, dt); p.knife.visible = p.act === 'chop'; p.spat.visible = p.act === 'toss'; let l, r;
+  if (p.act === 'chop') { l = -1.05; r = -1.35 + Math.sin(T * 34) * .5; p.torso.rotation.x = .16; } else if (p.act === 'toss') { l = -1.3 + Math.sin(T * 20) * .18; r = -1.35 + Math.sin(T * 21 + 1) * .42; p.torso.rotation.x = .1 + Math.sin(T * 20) * .05; p.bob.position.y = Math.abs(Math.sin(T * 10)) * .05; } else if (p.act === 'spray') { l = -1.35; r = -1.2 + Math.sin(T * 40) * .05; } else if (G.hold) { l = r = -1.12 + s * .05 * k; } else { l = -s * .9 * k; r = s * .9 * k; }
+  p.armL.rotation.x = damp(p.armL.rotation.x, l, 24, dt); p.armR.rotation.x = damp(p.armR.rotation.x, r, p.act ? 60 : 24, dt); const cg = G.slow > 0 ? Math.max(0, Math.sin(T * 11)) * .35 : 0; p.head.rotation.x = damp(p.head.rotation.x, cg, 20, dt); p.head.rotation.z = Math.sin(T * 1.7) * .03; p.skin.color.copy(p.base).lerp(C3(0xe8442c), G.slow > 0 ? .4 : 0); face(p, G.fires ? -.6 : G.slow > 0 ? -.3 : .6); p.mouthO.visible = G.slow > 0 || G.fires > 0; p.mouth.visible = !p.mouthO.visible;
+  if (G.slow > 0 && Math.random() < dt * .9) { Snd.cough(); }
+}
+
+/* =====================================================================
+   11. coach (also explains the flow for first-time players)
+   ===================================================================== */
+const need = o => [o.meat, ...Array(o.spice).fill('chili'), 'basil'];
+function missing(o, items) { const h = items.map(q => q.k), m = []; for (const k of need(o)) { const i = h.indexOf(k); if (i < 0) m.push(k); else h.splice(i, 1); } return m; }
+const freeSlot = () => slots.filter(s => !s.item && !s.fire).sort((a, b) => Math.hypot(a.x - chef.x, a.z - chef.z) - Math.hypot(b.x - chef.x, b.z - chef.z))[0];
+function coach() {
+  const H = G.hold, fires = stations.filter(s => s.fire); if (fires.length) { if (H && H.type === 'ext') return [fires[0], 'e', 'หันหาไฟแล้วกด E ค้าง ฉีดเลย!']; if (!H) { const f = G.floor.find(q => q.item.type === 'ext') || slots.find(s => s.item && s.item.type === 'ext') || EXT; return [f, 's', 'ไฟไหม้! ไปหยิบถังดับเพลิง']; } if (H.type === 'wok') return H.wok.fire ? [TRASH, 's', 'เททิ้ง!'] : [H.wok, 's', 'วางกระทะ แล้วไปหยิบถังดับเพลิง']; const s = freeSlot(); return s ? [s, 's', 'วางของก่อน แล้วไปหยิบถังดับเพลิง'] : [TRASH, 's', 'ทิ้งของในมือก่อน']; }
+  if (H && H.type === 'ext') return [EXT, 's', 'เอาถังดับเพลิงไปเก็บที่เดิม'];
+  if (H && H.type === 'wok') return H.wok.burnt ? [TRASH, 's', 'เทของไหม้ทิ้งลงถัง'] : [H.wok, 's', 'เอากระทะกลับไปวางบนเตา'];
+  const wait = G.custs.filter(c => c.state === 'wait').sort((a, b) => a.pat - b.pat); if (!G.focus || !wait.includes(G.focus)) { G.focus = wait[0] || null; } if (!G.focus) return null; const o = G.focus.o;
+  if (H && H.type === 'plate') {
+    const c = wait.find(q => { const r = judge(H, q.o); return r.v === 'ok' && r.ok; }) || wait.find(q => judge(H, q.o).v === 'ok'); if (c) return [serves[c.i], 's', `เสิร์ฟให้${c.d.name}!`]; const m = H.mix;
+    if (m && (m.bean || m.burnt || !m.basil)) return [TRASH, 's', 'จานนี้เสิร์ฟไม่ได้ เททิ้งก่อน']; if (!H.rice) return [RICE, 's', 'ตักข้าวสวยใส่จาน'];
+    if (!m) { const w = woks.find(q => q.items.length && q.cook >= 1 && !q.burnt); if (w) return [w, 's', 'ตักกะเพราจากกระทะใส่จาน']; const s = freeSlot(); return s ? [s, 's', 'วางจานพักไว้ แล้วไปผัดต่อ'] : [TRASH, 's', 'โต๊ะเต็ม เทจานทิ้งก่อน']; }
+    const e = wait.find(q => q.o.meat === m.meat && q.o.egg && (q.o.spice ? m.spice >= 1 : !m.spice)); if (e && !H.egg) { if (PAN.egg === null) return [PAN, 's', 'ตอกไข่ลงกระทะ']; const t = EGG_T[e.o.egg]; if (PAN.egg >= EGG_T.burnt) { const s = freeSlot(); return s ? [s, 's', 'ไข่ไหม้! วางจานก่อน'] : null; } return PAN.egg >= t ? [PAN, 's', 'ตักไข่ดาวเลย!'] : [PAN, null, 'รอไข่' + (e.o.egg === 'crispy' ? 'กรอบ' : 'พอเยิ้ม') + 'อีกนิด']; } return [TRASH, 's', 'ไม่มีใครสั่งจานนี้ เททิ้งหรือวางพักไว้'];
+  }
+  if (H && H.type === 'ing') { if (H.items.some(q => q.k === 'bean')) return [TRASH, 's', 'ถั่ว! เอาไปทิ้งเดี๋ยวนี้']; const m = missing(o, H.items); if (m.length && H.items.length < MAXCARRY) return [CRATE[m[0]], 's', `หยิบ${ING[m[0]].th}`]; if (rawCount(H.items)) { const b = boards.find(q => !q.items.length); if (b) return [b, 's', 'วางของบนเขียง']; } const w = woks.find(q => !q.items.length && !q.carried); if (w) return [w, 's', 'เทลงกระทะไฟลุก!']; const s = freeSlot(); return s ? [s, 's', 'กระทะไม่ว่าง วางพักไว้ก่อน'] : null; }
+  const bw = woks.find(q => q.burnt && !q.carried); if (bw) return [bw, 's', 'ยกกระทะไหม้ไปเททิ้ง']; if (PAN.egg !== null && PAN.egg >= EGG_T.burnt) return [PAN, 's', 'ขูดไข่ไหม้ทิ้ง'];
+  const hot = woks.find(q => q.items.length && q.cook < 1); if (hot && hot.burn > .3) return [hot, 'e', 'กระทะจะไหม้! กด E ผัด']; const rdy = woks.find(q => q.items.length && q.cook >= 1); if (rdy) { const w = wait.find(c => c.o.meat === wokMix(rdy).meat); if (w && w.o.egg && PAN.egg === null) return [PAN, 's', 'ตอกไข่ไว้ก่อน']; const s = slots.find(q => q.item && q.item.type === 'plate' && !q.item.mix); return s ? [s, 's', 'หยิบจานที่พักไว้'] : [PLATES, 's', 'หยิบจานมาตัก']; }
+  if (hot) return [hot, 'e', 'กด E ค้างหรือรัว ผัดให้ไฟลุก!']; const b = boards.find(q => q.items.length); if (b) return rawCount(b.items) ? [b, 'e', 'กด E สับๆๆ'] : [b, 's', 'หยิบของที่สับแล้ว']; const dn = slots.find(q => q.item && q.item.type === 'plate' && q.item.mix); if (dn) return [dn, 's', 'หยิบจานที่พักไว้']; const sl = slots.find(q => q.item && q.item.type === 'ing'); if (sl) return [sl, 's', 'หยิบของที่พักไว้']; return [CRATE[o.meat], 's', `หยิบ${ING[o.meat].th}ให้${G.focus.d.name}`];
+}
+function prompts(s) {
+  const H = G.hold, a = []; if (s.fire) return H && H.type === 'ext' ? [['E', 'ฉีดดับไฟ']] : [['!', 'ไฟไหม้! ต้องใช้ถังดับเพลิง']];
+  const S = t => a.push(['Space', t]), E = t => a.push(['E', t]);
+  switch (s.type) {
+    case 'crate': (!H || H.type === 'ing') && S('หยิบ' + s.th + (s.k === 'bean' ? '?!' : '')); break;
+    case 'board': if (H && H.type === 'ing') S('วางบนเขียง'); else if (!H && s.items.length) { if (rawCount(s.items)) E('สับ'); S('หยิบ'); } break;
+    case 'slot': if (!H && s.item) S('หยิบ'); else if (H && !s.item && H.type !== 'wok') S('วาง'); else if (H && s.item) S(H.type === 'wok' ? 'เทใส่จาน' : 'สลับของ'); break;
+    case 'wok': if (H && H.type === 'wok') { if (H.wok === s) S('วางกระทะ'); } else if (H && H.type === 'ing') S('เทลงกระทะ'); else if (H && H.type === 'plate') { if (s.items.length) S('ตักใส่จาน'); } else if (!H && s.items.length) { if (!s.burnt) E(s.cook >= 1 ? 'ผัดต่อ (ระวังควันพริก)' : 'ผัด'); S('ยกกระทะ'); } break;
+    case 'egg': S(s.egg === null ? 'ตอกไข่' : H && H.type === 'plate' ? 'ตักไข่ดาว' : s.egg >= EGG_T.burnt ? 'ขูดทิ้ง' : 'ต้องถือจานมาตัก'); break;
+    case 'rice': S(H && H.type === 'plate' ? 'ตักข้าว' : 'ต้องมีจานก่อน'); break; case 'plates': !H && S('หยิบจาน'); break; case 'trash': H && S('ทิ้ง'); break; case 'ext': (!H && s.has) ? S('หยิบถังดับเพลิง') : H && H.type === 'ext' && S('เก็บถัง'); break; case 'serve': H && H.type === 'plate' && S('เสิร์ฟ'); break; case 'floor': S('เก็บจากพื้น'); break;
+  } return a;
+}
+
+/* =====================================================================
+   12. HUD
+   ===================================================================== */
+const promptEl = document.createElement('div'); promptEl.className = 'anc'; promptEl.id = 'prompt'; promptEl.style.display = 'none'; layer.append(promptEl); let promptTxt = '', coachTxt = null, coachT = 0, coachTo = null;
+function hudHold() {
+  const H = G.hold, e = $('#hold'); let ic = [], t = 'มือว่าง'; if (H) { if (H.type === 'ing') { ic = H.items.map(q => q.k); t = H.items.map(q => ING[q.k].th).filter((v, i, a) => a.indexOf(v) === i).join(', ') + (rawCount(H.items) ? ' (ยังไม่สับ)' : ''); } if (H.type === 'plate') { ic = ['plate']; if (H.rice) ic.push('rice'); if (H.mix) ic.push(H.mix.burnt ? 'burnt' : H.mix.meat && H.mix.meat !== 'mixed' ? H.mix.meat : 'pork', ...Array(Math.min(3, H.mix.spice)).fill('chili')); if (H.mix && H.mix.bean) ic.push('bean'); if (H.egg) ic.push(eggIcon(H.egg)); t = plateName(H); } if (H.type === 'ext') { ic = ['ext']; t = 'ถังดับเพลิง'; } if (H.type === 'wok') { ic = ['wok']; if (H.wok.burnt) ic.push('burnt'); t = H.wok.items.length ? (H.wok.burnt ? 'กระทะไหม้' : 'กระทะร้อนๆ') : 'กระทะเปล่า'; } }
+  e.innerHTML = `<small>ในมือป้าแจ่ม</small><div class="ics">${ic.map(k => `<img alt="" src="${iconUrl[k]}">`).join('') || '<b style="color:#a08e7c">ว่าง</b>'}</div>${H ? `<b>${t}</b>` : ''}`;
+  for (const c of G.custs) if (c.card) { let ok = false; if (H && H.type === 'plate') { const r = judge(H, c.o); ok = r.v === 'ok' && r.ok; } c.card.classList.toggle('match', ok); }
+}
+let lastSec = -1;
+function hud(dt) {
+  if (Math.round(G.shown) !== G.money) { G.shown = Math.abs(G.shown - G.money) < 1 ? G.money : damp(G.shown, G.money, 9, dt); $('#money').textContent = Math.round(G.shown); }
+  const s = Math.max(0, Math.ceil(G.left)); if (s !== lastSec) { lastSec = s; $('#time').textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; $('#clock').classList.toggle('hurry', s <= 30); if (s <= 10 && s > 0 && G.state === 'play') Snd.tock(); if (s === 30 && G.state === 'play') callout('30 วิสุดท้าย!'); }
+  const ce = $('#combo'), on = G.combo > 1; if (ce.v !== G.combo) { ce.v = G.combo; ce.classList.toggle('on', on); if (on) ce.textContent = 'คอมโบ x' + G.combo; }
+  // prompt + highlight
+  const st = G.state === 'play' ? target : null, a = st ? prompts(st) : []; if (a.length) { const h = a.map(q => `<span><kbd>${isTouch() ? { Space: 'หยิบ', E: 'สับ/ผัด' }[q[0]] || q[0] : q[0]}</kbd>${q[1]}</span>`).join(''); if (h !== promptTxt) promptEl.innerHTML = promptTxt = h; promptEl.style.display = ''; if (st.z > 3) place(promptEl, st.x, .1, 4.3, -50, 15); else if (st.x > 4) place(promptEl, 5.3, .35, st.z, -30, 40); else place(promptEl, chef.x, 0, chef.z, -50, 25); } else promptEl.style.display = 'none';
+  hi.visible = !!st; if (st) { hi.position.set(st.x, (st.type === 'floor' ? .03 : st.type === 'trash' ? .9 : TOP + .012), st.z); const p = 1 + Math.sin(T * 8) * .025; hi.scale.set(st.w * p, 1, st.d * p); hi.material.color.set(st.fire ? 0xff3a1a : 0xffe634); }
+  // coach
+  coachT -= dt; if (coachT < 0) { coachT = .12; const c = G.state === 'play' && G.coach ? coach() : null, t = c ? c[2] : ''; coachTo = c && c[0]; if (t !== coachTxt) { coachTxt = t; const e = $('#coach'); e.style.display = t ? '' : 'none'; e.innerHTML = `<small>ป้าแจ่มกระซิบ${isTouch() ? '' : ' (กด H ปิด)'}</small>${words(t)}`; } }
+  arrow.visible = !!coachTo && G.state === 'play'; if (arrow.visible) { const hh = coachTo.type === 'wok' ? 2.15 : coachTo.type === 'serve' ? 1.75 : coachTo.type === 'rice' ? 1.95 : coachTo.type === 'floor' ? 1 : 1.75; arrow.position.set(coachTo.x, hh + Math.sin(T * 6) * .1, coachTo.z); arrow.rotation.y = T * 2; }
+}
+
+/* =====================================================================
+   13. flow: start, pause, finish
+   ===================================================================== */
+const best = { get v() { try { return +localStorage.getItem('kaprao-best') || 0; } catch { return 0; } }, set v(n) { try { localStorage.setItem('kaprao-best', n); } catch {} } };
+function showBest() { $('#best').textContent = best.v ? `สถิติร้าน ${best.v} บาท` : ''; }
+function resetWorld() {
+  while (G.custs.length) removeCust(G.custs[0]); for (const f of G.floor) scene.remove(f.m); G.floor = []; if (G.hold && G.hold.type === 'wok') { const w = G.hold.wok; w.home.add(w.wok.g); w.wok.g.position.set(0, 0, 0); w.wok.g.rotation.set(0, 0, 0); w.wok.g.scale.setScalar(1); }
+  for (const w of woks) { wokClear(w); w.carried = false; w.heat = 0; } for (const b of boards) { b.items = []; b.prog = 0; boardShow(b); } for (const s of slots) setTop(s, null); for (const s of stations) s.fire = null; PAN.egg = null; PAN.eg.visible = false; EXT.has = true; EXT.m.visible = true; G.hold = null; setHold(null);
+  Object.assign(G, { t: 0, left: SHIFT, money: 0, shown: 0, combo: 0, hp: 100, slow: 0, focus: null, spawn: .3, first: 0, fires: 0, stats: { served: 0, lost: 0, bean: 0, fire: 0, sneeze: 0, cloud: 0, tip: 0, best: 0, waste: 0, burntEgg: 0 } }); $('#money').textContent = '0'; $('#rail').innerHTML = ''; Object.assign(chef, { x: 0, z: 1.8, vx: 0, vz: 0, ang: 0, act: null, dash: 0 }); for (const a of anchors) a.el.remove(); anchors.length = 0; lastSec = -1; Snd.alarmT = 0;
+}
+function show(id) { for (const s of ['title', 'pause', 'end']) $('#' + s).classList.toggle('on', s === id); document.body.classList.toggle('play', !id || id === 'pause'); }
+function start() { Snd.init(); document.activeElement?.blur(); resetWorld(); G.state = 'play'; Snd.tempo = 126; Snd.step = 0; show(null); resize(); callout('เปิดร้าน!'); Snd.gong(); clearKeys(); }
+function pause(on) { if (on && G.state === 'play') { G.state = 'pause'; show('pause'); Snd.quiet(); clearKeys(); $('#resume').focus(); } else if (!on && G.state === 'pause') { G.state = 'play'; show(null); document.activeElement?.blur(); clearKeys(); } }
+const STAR = '<path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/>', GOAL = [350, 650, 950];
+function finish(burned) {
+  if (G.state !== 'play') return; G.state = 'done'; Snd.quiet(); if (burned) { callout('ครัววอดทั้งหลัง!!'); Snd.whoosh(3); for (const s of stations) if (canBurn(s)) flameBurst(s.x, s.y + .4, s.z, 20, 1); } else { callout('ปิดร้าน! หมดเวลา'); Snd.whistle(); }
+  setTimeout(() => summary(burned), 1700);
+}
+function summary(burned) {
+  const s = G.stats, m = G.money, st = burned ? 0 : GOAL.filter(g => m >= g).length, rec = !burned && m > best.v; if (rec) best.v = m;
+  const q = burned ? 'ป้าแจ่มยืนมองกองเถ้า แล้วพูดเบาๆ ว่า "อย่างน้อยก็หอมกะเพรา"' : s.bean ? `มีคนเจอถั่วฝักยาว ${s.bean} ราย ป้าแจ่มโดนรีวิวหนึ่งดาวเรียบร้อย` : st === 3 ? 'ลูกค้าต่อคิวถึงปากซอย มิชลินไม่ให้ดาว ป้าก็ให้ตัวเอง' : s.sneeze > 5 ? 'จามกันทั้งซอย ร้านขายยาข้างๆ ฝากขอบคุณมา' : s.fire ? 'กะเพราไฟลุกสมชื่อ คิ้วป้าหายไปข้างหนึ่ง' : st === 2 ? 'เก่งมาก พรุ่งนี้ป้าขึ้นค่าแรงให้ (ถ้าไม่ลืม)' : st === 1 ? 'พอมีค่าแก๊สวันพรุ่งนี้ ผัดให้ไวกว่านี้อีกนิด' : 'ยอดแค่นี้ ป้าว่าไปล้างจานก่อนนะลูก';
+  $('#bill').innerHTML = `<h2>${burned ? 'ครัวไหม้หมดแล้ว!' : 'ปิดยอดพักเที่ยง'}</h2><p class="sub">ร้านตามสั่งป้าแจ่ม</p><div class="stars">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < st ? 'on' : ''}" style="animation-delay:${.35 + i * .28}s">${STAR}</svg>`).join('')}</div><div class="rows">${[['เสิร์ฟสำเร็จ', s.served + ' จาน'], ['ทิปและโบนัสคอมโบ', s.tip + ' บาท'], ['คอมโบสูงสุด', 'x' + s.best], ['ลูกค้าหนีไป', s.lost + ' คน'], ['เหตุการณ์ถั่วฝักยาว', s.bean + ' ครั้ง'], ['ไฟไหม้กระทะ', s.fire + ' ครั้ง'], ['เสียงจามรวม', s.sneeze + ' ฮัดชิ้ว']].map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><div class="total"><span>รายได้รวม</span><b>${m} บาท</b></div><p class="quote">${rec ? 'สถิติใหม่ของร้าน! ' : ''}${q}</p>${st < 3 && !burned ? `<p class="sub">อีก ${GOAL[st] - m} บาทจะได้ ${st + 1} ดาว</p>` : ''}<div class="c"><button class="go" id="again">เปิดร้านอีกรอบ</button></div>`;
+  $('#again').onclick = start; show('end'); for (let i = 0; i < st; i++) setTimeout(() => Snd.star(i), 450 + i * 280); if (!st) Snd.angry(); setTimeout(() => $('#again')?.focus(), 700);
+}
+
+/* =====================================================================
+   14. input
+   ===================================================================== */
+const KEY = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', KeyE: 'e' };
+function clearKeys() { for (const k in keys) keys[k] = false; joy.x = joy.y = 0; eTap = 0; spaceTap = dashTap = false; }
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const k = KEY[e.code], play = G.state === 'play'; if (play && (k || e.code === 'Space')) e.preventDefault();
+  if (k) { if (k === 'e' && !e.repeat) eTap++; keys[k] = true; } if (e.repeat) return;
+  if (play && e.code === 'Space') spaceTap = true; if (play && e.key === 'Shift') dashTap = true;
+  if (e.code === 'KeyP' || e.code === 'Escape') pause(G.state === 'play'); if (e.code === 'KeyM') tSnd(); if (e.code === 'KeyN') tMus(); if (e.code === 'KeyC') tCam(); if (e.code === 'KeyV') tFps(); if (e.code === 'KeyH') { G.coach = !G.coach; coachT = 0; }
+});
+addEventListener('keyup', e => { const k = KEY[e.code]; if (k) keys[k] = false; });
+addEventListener('blur', () => { clearKeys(); pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+function tSnd() { Snd.muted = !Snd.muted; $('#bSnd').classList.toggle('off', Snd.muted); if (Snd.ctx) Snd.out.gain.setTargetAtTime(Snd.muted ? 0 : .85, Snd.ctx.currentTime, .03); }
+function tMus() { Snd.music = !Snd.music; $('#bMus').classList.toggle('off', !Snd.music); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(Snd.music ? .5 : 0, Snd.ctx.currentTime, .03); }
+function tFps() { free = !free; $('#bFps').textContent = free ? 'ตามจอ' : '60 เฟรม'; }
+function tCam() { cam.yawTo = cam.yawTo > .5 ? .16 : Math.PI / 4; }
+for (const [id, f] of [['#bSnd', tSnd], ['#bMus', tMus], ['#bCam', tCam], ['#bFps', tFps], ['#bPau', () => pause(G.state === 'play')]]) $(id).addEventListener('click', e => { f(); e.currentTarget.blur(); });
+$('#start').onclick = start; $('#resume').onclick = () => pause(false);
+/* touch */
+if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && innerWidth < 900) document.body.classList.add('touch');
+{ const s = $('#stick'), n = s.firstChild; let id = null; const mv = e => { const r = s.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 52, y = (e.clientY - r.top - r.height / 2) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = -y; n.style.transform = `translate(${x * 38}px,${y * 38}px)`; }; s.onpointerdown = e => { id = e.pointerId; s.setPointerCapture(id); mv(e); }; s.onpointermove = e => { if (e.pointerId === id) mv(e); }; s.onpointerup = s.onpointercancel = () => { id = null; joy.x = joy.y = 0; n.style.transform = ''; };
+  $('#tS').onpointerdown = () => { if (G.state === 'play') spaceTap = true; }; $('#tD').onpointerdown = () => { dashTap = true; }; const e = $('#tE'); e.onpointerdown = q => { keys.e = true; eTap++; e.setPointerCapture(q.pointerId); }; e.onpointerup = e.onpointercancel = () => { keys.e = false; }; document.addEventListener('contextmenu', q => { if (document.body.classList.contains('touch')) q.preventDefault(); }); }
+
+/* =====================================================================
+   15. main loop
+   ===================================================================== */
+let demoT = 1;
+function ambient(dt) {
+  const a = sign.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const x = signBase[i * 3], y = signBase[i * 3 + 1]; a.setZ(i, Math.sin(x * 1.6 + T * 2.1) * .05 + Math.sin(y * 3 + x + T * 3) * .02); } a.needsUpdate = true; sign.position.y = 3.6 + Math.sin(T * .9) * .03;
+  cat.scale.y = 1.15 + Math.sin(T * 2) * .035; cat.tail.rotation.y = Math.sin(T * 1.5) * .5; fan.b.rotation.z += dt * 19; fan.h.rotation.y = Math.sin(T * .7) * .7;
+  if (tuk.wait > 0) { tuk.wait -= dt; if (tuk.wait <= 0) { tuk.dir = Math.random() < .5 ? 1 : -1; tuk.position.set(tuk.dir > 0 ? -9.2 : -10.8, -.24, -15 * tuk.dir); tuk.rotation.y = tuk.dir > 0 ? 0 : Math.PI; } } else { tuk.position.z += tuk.dir * 6.5 * dt; tuk.position.y = -.24 + Math.abs(Math.sin(T * 18)) * .025; if (Math.abs(tuk.position.z) > 15.5) tuk.wait = rand(5, 12); }
+  tuk.visible = Math.abs(tuk.position.z) < 6.6; stools.forEach(s => { const u = s.userData; if (u.tip > 0) { u.tip = Math.max(0, u.tip - dt * .5); s.rotation.z = Math.sin(Math.min(1, u.tip * 1.2) * Math.PI) * .9; } });
+  cam.shake = damp(cam.shake, 0, 6, dt); cam.yaw = damp(cam.yaw, cam.yawTo, 7, dt); cam.padL = damp(cam.padL, cam.padLTo, 5, dt);
+}
+function step(dt) {
+  T += dt; ambient(dt); const play = G.state === 'play'; let mv = 0;
+  if (play) {
+    G.t += dt; G.left -= dt; G.spawn -= dt; const active = G.custs.filter(c => c.state === 'wait' || c.state === 'in').length; if (active === 0 && G.t > 6) G.spawn = Math.min(G.spawn, .8);
+    if (G.spawn <= 0 && G.left > 14) { if (spawnCustomer()) G.spawn = G.first === 1 ? 11 : lerp(12, 6.5, G.t / SHIFT) + rand(0, 3); else G.spawn = 1.2; }
+    if (G.left < 45) Snd.tempo = 150; mv = moveChef(dt); findTarget(); if (spaceTap) { spaceTap = false; doSpace(); findTarget(); } actChef(dt); if (G.left <= 0) finish(false);
+  } else if (G.state === 'title') { // attract mode
+    demoT -= dt; if (demoT < 0) { demoT = .32; const w = woks[0]; if (!w.items.length) { w.items = [{ k: 'pork', c: 1 }, { k: 'chili', c: 1 }, { k: 'basil', c: 1 }]; wokBits(w); } if (T % 5 < 3.4) { w.air = 0; w.heat = 1; w.beat ^= 1; flameBurst(w.x, 1.35, w.z, w.beat ? 30 : 16, w.beat ? 1 : .75); chef.act = 'toss'; } else chef.act = null; if (G.custs.length < 3) spawnCustomer(); } chef.x = 1.35; chef.z = -2.6; chef.ang = Math.PI; target = woks[0];
+  } else { chef.vx = damp(chef.vx, 0, 10, dt); chef.vz = damp(chef.vz, 0, 10, dt); chef.act = null; }
+  animChef(dt, mv); for (const c of [...G.custs]) updateCust(c, dt); updateStations(dt); updateFires(dt); flames.update(dt); puffs.update(dt); bits.update(dt);
+  if (Snd.ctx) { const cook = woks.some(w => w.items.length && !w.carried && !w.burnt), heat = Math.max(woks[0].heat, woks[1].heat); Snd.set(Snd.roar, play ? .16 + (cook ? .2 : 0) + heat * .5 : 0); Snd.set(Snd.hiss, play ? .008 + heat * .05 : 0); Snd.set(Snd.siz, play ? (cook ? .2 : 0) + (PAN.egg !== null ? .1 : 0) + heat * .12 : 0); Snd.set(Snd.spr, play && chef.act === 'spray' ? .28 : 0); }
+}
+/* Draw about 60 frames a second at an even beat: every 2nd refresh on a 120/144 Hz screen, every 3rd on 180 Hz.
+   Drawing on every refresh of a fast screen fills the GPU and starves screen recorders such as OBS.
+   V (free) goes back to every refresh. */
+let last = performance.now(), free = false, hz = 60, beat = 0, tickAt = last; const gaps = [];
+function due(now) {
+  gaps.push(now - tickAt); tickAt = now;
+  if (gaps.length === 40) { gaps.sort((a, b) => a - b); hz = 1000 / Math.max(1, gaps[4]); gaps.length = 0; } // the short gaps are the true refresh period, busy moments only stretch them
+  if (!free && ++beat < Math.floor(hz / 58) && now - last < 15.6) return false; // the time test covers a move to a slower screen
+  beat = 0; return true;
+}
+function frame(now) {
+  requestAnimationFrame(frame); if (!due(now)) return; const dt = Math.min(.05, (now - last) / 1000); last = now; if (G.state !== 'pause') step(dt); Snd.tick(G.state === 'play'); fitCamera(); hud(dt); updateAnchors(G.state === 'pause' ? 0 : dt); renderer.render(scene, camera);
+}
+resetWorld(); showBest(); show('title'); resize(); cam.padL = cam.padLTo; fitCamera(); renderer.compile(scene, camera); hudHold(); requestAnimationFrame(frame); window.__ready = true; $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 450);
+if (location.search.includes('debug')) window.__k = { G, chef, keys, woks, boards, slots, stations, PAN, EXT, CRATE, coach, step, doSpace, cam, Snd, finish, ignite, chiliCloud, renderer, scene, tap: () => eTap++, space: () => spaceTap = true, dash: () => dashTap = true, get target() { return target; }, hud, fitCamera, camera, updateAnchors, serves };
+</script>
+</body>
+</html>

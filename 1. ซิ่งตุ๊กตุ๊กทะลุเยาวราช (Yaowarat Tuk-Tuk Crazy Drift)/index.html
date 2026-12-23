@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ซิ่งตุ๊กตุ๊กทะลุเยาวราช · Yaowarat Tuk-Tuk Crazy Drift</title>
+<!--
+  ซิ่งตุ๊กตุ๊กทะลุเยาวราช (Yaowarat Tuk-Tuk Crazy Drift)
+  ไฟล์เดียวจบ: Three.js ผ่าน ES module CDN, โมเดล/เท็กซ์เจอร์/เสียงทั้งหมดสร้างด้วยโค้ด ไม่มีไฟล์ประกอบภายนอก
+-->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{
+  --gold:#ffc233; --red:#ff2f3f; --mag:#ff3dbb; --cyan:#2fe0ff; --ink:#0d0820; --panel:rgba(13,8,32,.78);
+  --th:"Leelawadee UI","Noto Sans Thai","Sukhumvit Set",Thonburi,Tahoma,sans-serif;
+  --zh:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:#fff;font-family:var(--th);-webkit-user-select:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;font-weight:700}
+#hud>*{position:absolute}
+.box{background:var(--panel);border:2px solid rgba(255,194,51,.55);border-radius:10px}
+#meter{left:20px;top:20px;width:236px;padding:9px 12px 10px}
+#meter .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;line-height:1.35}
+#meter .row b{color:var(--gold)}
+#meter small,.en{font-size:12px;opacity:.72;font-weight:600}
+#cFare{width:208px;height:58px;display:block;margin:5px 0 4px;background:#1a0408;border-radius:5px}
+#clock{left:50%;top:16px;transform:translateX(-50%);text-align:center;padding:6px 16px 8px}
+#cTime{width:150px;height:66px;display:block}
+#clock .lbl{font-size:14px;line-height:1.3}
+#clock.low{border-color:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{background:rgba(150,10,30,.85)}}
+#job{right:20px;top:20px;width:292px;padding:11px 14px 12px;border-color:rgba(47,224,255,.55)}
+#jobHead{font-size:14px;line-height:1.35;color:var(--cyan)}
+#jobName{font-size:25px;line-height:1.35}
+#jobSub{display:flex;justify-content:space-between;font-size:15px;line-height:1.4;opacity:.92}
+#cMap{left:20px;bottom:20px;width:280px;height:122px;border-color:rgba(255,255,255,.28)}
+#cSpeed{right:14px;bottom:10px;width:232px;height:232px}
+#boost{left:50%;bottom:24px;transform:translateX(-50%);width:min(400px,38vw)}
+#boost .lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;line-height:1.5;text-shadow:0 2px 4px #000}
+#boost .bar{height:20px;border-radius:5px;background:rgba(10,8,30,.82);border:2px solid rgba(255,255,255,.45);overflow:hidden;transform:skewX(-14deg)}
+#bFill{height:100%;width:100%;transform-origin:0 50%;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(5,5,30,.65) 18px 21px),linear-gradient(90deg,#1c6bff,#2fe0ff 60%,#e8fdff)}
+#boost.on .bar{border-color:#bff4ff;box-shadow:0 0 22px #2f9dff}
+#combo{left:26px;top:38%;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.8);transition:opacity .2s}
+#combo .x{font-size:64px;line-height:1;color:var(--gold);font-style:italic;font-weight:800}
+#combo .t{font-size:19px;line-height:1.5}
+#combo .cb{width:150px;height:6px;background:rgba(0,0,0,.6);border-radius:3px;overflow:hidden}
+#cbFill{height:100%;background:var(--mag);transform-origin:0 50%}
+#toasts{left:50%;top:max(168px,21%);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:90vw}
+.toast{font-size:31px;line-height:1.45;font-weight:800;white-space:nowrap;text-shadow:0 3px 0 #000,0 0 16px rgba(0,0,0,.75);animation:pop 1.5s forwards}
+.toast.big{font-size:50px}
+.toast.gold{color:var(--gold)}.toast.cyan{color:var(--cyan)}.toast.mag{color:#ff7fd3}.toast.red{color:#ff6b72}
+@keyframes pop{0%{transform:scale(.4);opacity:0}10%{transform:scale(1.12);opacity:1}18%{transform:scale(1)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-26px)}}
+#say{left:50%;bottom:104px;transform:translateX(-50%);background:#fff;color:#1b1030;padding:7px 18px 8px;border-radius:18px;font-size:19px;line-height:1.5;white-space:nowrap;transition:opacity .2s}
+#say:after{content:"";position:absolute;left:50%;top:-9px;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:#fff}
+#hint{left:50%;top:122px;transform:translateX(-50%);font-size:24px;color:var(--gold);text-shadow:0 2px 0 #000,0 0 14px #000;white-space:nowrap}
+#count{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-weight:800;font-size:min(26vw,220px);line-height:1.3;color:var(--gold);text-shadow:0 8px 0 #7a1020,0 0 60px rgba(255,120,30,.7)}
+#count span{animation:cnt .8s both}
+@keyframes cnt{0%{transform:scale(1.9);opacity:0}20%{transform:scale(1);opacity:1}60%{opacity:1}100%{transform:scale(.85);opacity:0}}
+
+/* ---------- TITLE ---------- */
+#title{position:fixed;inset:0;display:flex;align-items:center;background:linear-gradient(90deg,rgba(10,5,28,.93) 0,rgba(10,5,28,.72) 36%,rgba(10,5,28,0) 66%)}
+#title .in{display:flex;gap:clamp(16px,2.4vw,38px);padding-left:clamp(20px,5.5vw,96px);align-items:stretch}
+.blade{writing-mode:vertical-rl;text-orientation:upright;font-family:var(--zh);font-weight:800;font-size:clamp(30px,4.4vh + 1vw,62px);letter-spacing:.12em;color:#ffd76a;background:#b30f22;border:3px solid #ffc233;border-radius:8px;padding:.45em .22em .35em;box-shadow:0 0 34px rgba(255,40,60,.65),inset 0 0 18px rgba(80,0,10,.8);text-shadow:0 0 12px rgba(255,190,60,.9);display:flex;align-items:center;justify-content:center}
+h1{font-weight:800;line-height:1.28;font-size:clamp(40px,6.3vw,104px);letter-spacing:-.01em}
+h1 span{display:block}
+h1 .a{color:#ffe08a;text-shadow:0 0 6px #ff9a1f,0 0 26px #ff7a00,0 0 60px rgba(255,90,0,.6)}
+h1 .b{color:#ffc4ea;text-shadow:0 0 6px #ff3dbb,0 0 28px #ff1fa8,0 0 66px rgba(255,20,150,.6)}
+.eng{font-size:clamp(14px,1.45vw,23px);font-weight:700;letter-spacing:.02em;color:#c9f5ff;margin-top:.3em}
+.pitch{font-size:clamp(15px,1.25vw,20px);line-height:1.65;margin-top:.9em;max-width:31em;color:#ece6ff}
+.go{margin-top:1.15em;display:inline-flex;align-items:baseline;gap:.6em;background:var(--gold);color:#2a0b12;font-weight:800;font-size:clamp(20px,2vw,32px);line-height:1.5;padding:.32em 1.1em .38em;border-radius:9px;box-shadow:0 6px 0 #a85a00;transition:transform .08s,box-shadow .08s,background .15s}
+.go:hover{background:#ffd566}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 #a85a00}
+.go kbd{font:700 .56em/1 var(--th);opacity:.75}
+.keys{display:grid;grid-template-columns:auto auto;gap:.5em 2em;margin-top:1.5em;font-size:clamp(13px,1.05vw,17px);width:max-content}
+.keys div{display:flex;align-items:center;gap:.6em}
+.keys kbd,.pk kbd{font:700 .86em/1 var(--th);background:#241a48;border:1px solid #6c5fae;border-bottom-width:3px;border-radius:5px;padding:.38em .6em .42em;min-width:2.1em;text-align:center}
+#best{margin-top:1.1em;font-size:clamp(13px,1.05vw,17px);color:var(--gold)}
+@media (max-height:640px){.keys,.pitch{margin-top:.6em}.go{margin-top:.6em}h1{font-size:clamp(34px,5vw,64px)}}
+@media (max-width:760px){.blade{display:none}#title{background:rgba(10,5,28,.72)}#job{width:210px}#jobName{font-size:19px}#cMap{display:none}#boost{width:46vw;left:20px;transform:none}#cSpeed{width:170px;height:170px}#meter{width:170px}#cFare{width:142px;height:40px}#cTime{width:104px;height:46px}}
+
+/* ---------- GAME OVER ---------- */
+#over{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,5,28,.66);overflow:auto;padding:16px}
+.slip{position:relative;width:min(430px,94vw);background:#fff6dd;color:#2a1a1f;padding:26px 30px 30px;transform:rotate(-1.2deg);box-shadow:0 24px 70px rgba(0,0,0,.65);animation:print .55s cubic-bezier(.2,.9,.3,1)}
+.slip:before,.slip:after{content:"";position:absolute;left:0;right:0;height:10px;background:linear-gradient(135deg,#fff6dd 50%,transparent 50%) 0 0/14px 10px repeat-x,linear-gradient(225deg,#fff6dd 50%,transparent 50%) 0 0/14px 10px repeat-x}
+.slip:before{top:-9px;transform:scaleY(-1)}.slip:after{bottom:-9px}
+@keyframes print{from{transform:translateY(-70px) rotate(2deg);opacity:0}}
+.slip h2{font-size:31px;line-height:1.4;font-weight:800;color:#b30f22}
+.slip .sub{font-size:14px;line-height:1.5;color:#6c5550;padding-bottom:11px;border-bottom:2px dashed #cdb78e}
+.slip dl{display:grid;grid-template-columns:1fr auto;gap:5px 16px;padding:12px 0;font-size:17px;line-height:1.5}
+.slip dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.slip .sum{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed #cdb78e;padding-top:8px;font-size:19px;font-weight:700}
+.slip .sum b{font-size:46px;line-height:1.3;font-variant-numeric:tabular-nums}
+.stamp{display:inline-block;margin:4px 0 2px;color:#c4182b;border:4px solid #c4182b;border-radius:8px;padding:1px 14px 3px;font-size:23px;line-height:1.5;font-weight:800;transform:rotate(-4deg)}
+#newBest{color:#0b7a4b;font-weight:800;font-size:17px;line-height:1.5}
+.slip .go{width:100%;justify-content:center;background:#b30f22;color:#fff;box-shadow:0 6px 0 #5e0510;font-size:23px;margin-top:14px}
+.slip .go:hover{background:#d01a30}
+
+#paused{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,5,28,.6);text-align:center}
+#paused h2{font-size:58px;line-height:1.4;color:var(--gold)}
+#paused p{font-size:19px;line-height:2}
+#load,#fail{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);font-size:22px;line-height:1.7;text-align:center;padding:24px}
+#load b{color:var(--gold);font-size:30px}
+@media (prefers-reduced-motion:reduce){.toast,.slip,#count span,#clock.low{animation-duration:.01s}.toast{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="meter" class="box">
+    <div class="row"><span>ค่าโดยสาร <span class="en">FARE</span></span><b>บาท</b></div>
+    <canvas id="cFare"></canvas>
+    <div class="row"><span>ส่งแล้ว <b id="nTrip">0</b> คน</span><small id="lastGain"></small></div>
+  </div>
+  <div id="clock" class="box"><canvas id="cTime"></canvas><div class="lbl">เวลา <span class="en">TIME</span></div></div>
+  <div id="job" class="box">
+    <div id="jobHead"></div><div id="jobName"></div>
+    <div id="jobSub"><span id="jobEn"></span><span id="jobDist"></span></div>
+  </div>
+  <div id="combo" style="opacity:0"><div class="x" id="cbX">×2</div><div class="t">คอมโบเฉียด <span class="en">COMBO</span></div><div class="cb"><div id="cbFill"></div></div></div>
+  <div id="toasts"></div>
+  <div id="hint" class="hidden"></div>
+  <div id="say" style="opacity:0"></div>
+  <canvas id="cMap" class="box"></canvas>
+  <div id="boost"><div class="lbl"><span>ซิ่งทะลุไมล์ <span class="en">NITRO</span></span><span class="en" id="bHint">กด SHIFT</span></div><div class="bar"><div id="bFill"></div></div></div>
+  <canvas id="cSpeed"></canvas>
+</div>
+
+<div id="title" class="hidden">
+  <div class="in">
+    <div class="blade" lang="zh-Hant" aria-hidden="true">耀華力路</div>
+    <div>
+      <h1><span class="a">ซิ่งตุ๊กตุ๊ก</span><span class="b">ทะลุเยาวราช</span></h1>
+      <div class="eng">Yaowarat Tuk-Tuk Crazy Drift</div>
+      <p class="pitch">รับผู้โดยสารริมทาง ดริฟต์เฉียดรถเมล์ แล้วไปส่งให้ทันก่อนเวลาหมด</p>
+      <button class="go" id="bStart">เริ่มซิ่ง <kbd>START · ENTER</kbd></button>
+      <div class="keys">
+        <div><kbd>W A S D</kbd> หรือลูกศร: ขับรถ</div>
+        <div><kbd>SPACE</kbd> ดริฟต์ ชาร์จไนโตร</div>
+        <div><kbd>SHIFT</kbd> ซิ่งทะลุไมล์</div>
+        <div><kbd>H</kbd> บีบแตร</div>
+        <div><kbd>P</kbd> พักเกม</div>
+        <div><kbd>M</kbd> เปิด/ปิดเพลง</div>
+        <div><kbd>V</kbd> <span class="capTx">ล็อก 60 fps: เปิด</span></div>
+      </div>
+      <div id="best"></div>
+    </div>
+  </div>
+</div>
+
+<div id="over" class="hidden">
+  <div class="slip">
+    <h2>หมดเวลา จอดรถ!</h2>
+    <div class="sub">ใบเสร็จค่าโดยสาร · Game Over</div>
+    <dl id="bill"></dl>
+    <div class="sum"><span>รวมรายได้</span><b id="total">0 ฿</b></div>
+    <div class="stamp" id="rank"></div>
+    <div id="newBest"></div>
+    <button class="go" id="bAgain">ซิ่งอีกรอบ <kbd>ENTER</kbd></button>
+  </div>
+</div>
+
+<div id="count" class="hidden"></div>
+<div id="paused" class="hidden"><div class="pk"><h2>พักรถก่อน</h2><p><kbd>P</kbd> ซิ่งต่อ &nbsp; <kbd>R</kbd> เริ่มใหม่ &nbsp; <kbd>M</kbd> เปิด/ปิดเพลง &nbsp; <kbd>V</kbd> <span class="capTx">ล็อก 60 fps: เปิด</span></p></div></div>
+<div id="load"><div><b>กำลังเปิดไฟเยาวราช</b><br>Loading…</div></div>
+<div id="fail" class="hidden"></div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+function fail(msg) { $('load').classList.add('hidden'); $('fail').classList.remove('hidden'); $('fail').innerHTML = msg; }
+
+let THREE, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, ShaderPass, Reflector, RoundedBoxGeometry;
+try {
+  THREE = await import('three');
+  const m = await Promise.all([
+    import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js'),
+    import('three/addons/postprocessing/ShaderPass.js'), import('three/addons/objects/Reflector.js'),
+    import('three/addons/geometries/RoundedBoxGeometry.js')]);
+  ({ EffectComposer } = m[0]); ({ RenderPass } = m[1]); ({ UnrealBloomPass } = m[2]); ({ OutputPass } = m[3]);
+  ({ ShaderPass } = m[4]); ({ Reflector } = m[5]); ({ RoundedBoxGeometry } = m[6]);
+} catch (e) {
+  fail('โหลด Three.js จาก CDN ไม่สำเร็จ<br>เกมนี้ต้องต่ออินเทอร์เน็ตตอนเปิดครั้งแรก ลองเช็กเน็ตแล้วรีเฟรชหน้านี้');
+  throw e;
+}
+
+/* =====================================================================
+   1. ตัวช่วยทั่วไป
+   ===================================================================== */
+const TAU = Math.PI * 2, PI = Math.PI;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+let _s = 88481;
+const rnd = () => { _s |= 0; _s = _s + 0x6D2B79F5 | 0; let t = Math.imul(_s ^ _s >>> 15, 1 | _s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const R = (a, b) => a + (b - a) * rnd();
+const RI = (a, b) => Math.floor(R(a, b + 1));
+const pick = a => a[Math.floor(rnd() * a.length)];
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const TH = '"Leelawadee UI","Noto Sans Thai","Sukhumvit Set",Thonburi,Tahoma,sans-serif';
+const ZH = '"Microsoft JhengHei","PingFang TC","Noto Sans TC","Microsoft YaHei",sans-serif';
+const DEBUG = location.hash === '#debug';
+
+/* =====================================================================
+   2. แผนที่เมือง — ถนนเยาวราชเป็นแกนกลาง (z = 0) ขนาบด้วยเจริญกรุงและสำเพ็ง
+   ===================================================================== */
+const XR = [-300, -180, -60, 60, 180, 300], ZR = [-100, 0, 100];   // กึ่งกลางถนน
+const HX = 7.5, HZ = [10, 12, 7], SW = 4.5;                         // ครึ่งความกว้างถนน / ความกว้างทางเท้า
+const LANES_H = [[2.1, 5.6], [2.2, 5.9], [2.4]], LANES_V = [2.5];
+const PLAZA = { x0: 307.5, x1: 356, z0: -34, z1: 34, cx: 331, cz: 0, r: 7.4 };   // วงเวียนโอเดียน
+const X0 = XR[0] - HX, X1 = XR[5] + HX, Z0 = ZR[0] - HZ[0], Z1 = ZR[2] + HZ[2];
+const START = { x: -34, z: -9.1, yaw: PI / 2 };
+
+const LANDMARKS = [
+  { th: 'วงเวียนโอเดียน', en: 'Odeon Circle', x: 331, z: -18, sign: 16 },
+  { th: 'ตลาดเก่า', en: 'Old Market', x: -120, z: 9, sign: 17 },
+  { th: 'สำเพ็ง', en: 'Sampheng Lane', x: 0, z: 96.2, sign: 18 },
+  { th: 'วัดมังกร', en: 'Wat Mangkon', x: 0, z: -106.8, sign: 19 },
+  { th: 'ทรงวาด', en: 'Song Wat Road', x: 240, z: 103.8, sign: 20 },
+  { th: 'ราชวงศ์', en: 'Ratchawong Pier', x: -184.4, z: -50, sign: 21 },
+  { th: 'ซอยนานา', en: 'Soi Nana', x: 184.4, z: 52, sign: 22 },
+  { th: 'เจริญกรุง', en: 'Charoen Krung', x: -240, z: -93.2, sign: 23 },
+];
+
+const inRoad = (x, z) => {
+  if (x >= X0 && x <= X1 && z >= Z0 && z <= Z1) {
+    for (let j = 0; j < 3; j++) if (Math.abs(z - ZR[j]) < HZ[j]) return true;
+    for (let i = 0; i < 6; i++) if (Math.abs(x - XR[i]) < HX) return true;
+  }
+  return x >= PLAZA.x0 - 1 && x <= PLAZA.x1 && z >= PLAZA.z0 && z <= PLAZA.z1;
+};
+const nearCross = (v, arr, half, pad) => arr.some((c, k) => Math.abs(v - c) < (Array.isArray(half) ? half[k] : half) + pad);
+
+// อาคารทึบ (AABB) และเสา/สิ่งกีดขวางแบบวงกลม
+const solids = [], posts = [];
+const addPost = (x, z, r, tag) => posts.push({ x, z, r, tag });
+
+/* =====================================================================
+   3. Renderer, ฉาก และแสง
+   ===================================================================== */
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+const MAXANI = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+const scene = new THREE.Scene();
+const FOG = new THREE.Color(0x1b1040), FOGD = 0.0064;
+scene.fog = new THREE.FogExp2(FOG, FOGD);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.3, 900);
+camera.layers.enable(1);           // layer 1 = ของที่ไม่ต้องสะท้อนบนถนนเปียก
+
+const U = { uTime: { value: 0 }, uHead: { value: new THREE.Vector3() }, uHeadDir: { value: new THREE.Vector2(0, 1) }, uHeadI: { value: 1 } };
+
+scene.add(new THREE.HemisphereLight(0x6a5cc0, 0x3a1c2c, 0.85));
+const moon = new THREE.DirectionalLight(0x93a4ff, 0.4); moon.position.set(-60, 120, 40); scene.add(moon);
+const headSpot = new THREE.SpotLight(0xffe3b0, 260, 60, 0.52, 0.7, 1.5); scene.add(headSpot, headSpot.target);
+
+// สนามแสงนีออนจำลอง: ให้ถนน ตึก รถ และคน ได้แสงสีเดียวกันตามตำแหน่ง โดยไม่ต้องใช้ไฟจริงหลายร้อยดวง
+const GLSL_NEON = `
+vec3 neonField(vec3 p){
+  float a=sin(p.x*.071+p.z*.053)+sin(p.x*.133-p.z*.097+1.7);
+  float b=sin(p.x*.047-p.z*.11+4.1)+sin(p.z*.083+p.x*.029);
+  vec3 c=mix(vec3(1.,.10,.46),vec3(.06,.55,1.),smoothstep(-1.1,1.1,a));
+  c=mix(c,vec3(1.,.50,.14),smoothstep(-.4,1.2,b));
+  float yw=exp(-p.z*p.z*.0016);
+  return c*(.5+.85*yw)*exp(-max(p.y-1.,0.)*.105);
+}`;
+
+function injectNeon(mat, key, gain, uber) {
+  mat.onBeforeCompile = s => {
+    s.uniforms.uTime = U.uTime;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vWP;
+        ${uber ? 'attribute vec4 aFx; attribute vec4 iTint; varying vec4 vFx; varying float vSt; uniform float uTime;' : ''}`)
+      .replace('#include <color_vertex>', `#include <color_vertex>
+        ${uber ? 'vFx=aFx; vSt=iTint.w; if(aFx.w>.5&&aFx.w<1.5) vColor.rgb*=iTint.rgb;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        ${uber ? `if(aFx.w>2.5&&aFx.w<4.5){ float sg=aFx.w<3.5?1.:-1.; transformed.z+=sg*sin(uTime*8.+iTint.w*6.283)*max(0.,.85-transformed.y)*.5; }` : ''}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 wpN=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+          wpN=instanceMatrix*wpN;
+        #endif
+        vWP=(modelMatrix*wpN).xyz;`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vWP; uniform float uTime; ${uber ? 'varying vec4 vFx; varying float vSt;' : ''} ${GLSL_NEON}`)
+      .replace('#include <roughnessmap_fragment>', uber ? 'float roughnessFactor=vFx.y;' : '#include <roughnessmap_fragment>')
+      .replace('#include <metalnessmap_fragment>', uber ? 'float metalnessFactor=vFx.z;' : '#include <metalnessmap_fragment>')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        ${key === 'walk' ? `vec3 wn=normalize(cross(dFdx(vWP),dFdy(vWP))); if(abs(wn.y)<.5){ float st=step(.5,fract((vWP.x+vWP.z)*.36)); diffuseColor.rgb=mix(vec3(.55,.02,.03),vec3(.62,.6,.55),st); }` : ''}
+        ${uber ? `vec3 glw=vColor.rgb*vFx.x;
+          if(vFx.w>1.5&&vFx.w<2.5) glw*=.22+vSt*1.7;
+          if(vFx.w>4.5) glw=(.55+.5*cos(6.283*(uTime*.35+vWP.x*.25+vWP.z*.25+vec3(0.,.33,.67))))*vFx.x;
+          totalEmissiveRadiance+=glw;` : ''}
+        ${uber ? 'vec3 wnU=inverseTransformDirection(normal,viewMatrix); totalEmissiveRadiance+=diffuseColor.rgb*neonField(vWP+wnU*vec3(16.,0.,16.))*(.62+.38*wnU.y)*(1.-.92*vFx.z)*' : 'totalEmissiveRadiance+=diffuseColor.rgb*neonField(vWP)*'}${gain.toFixed(2)};`);
+  };
+  mat.customProgramCacheKey = () => 'neon_' + key;
+  return mat;
+}
+
+const uberMat = injectNeon(new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.25 }), 'uber', 0.55, true);
+
+/* =====================================================================
+   4. ตัวต่อโมเดล (รวมรูปทรงย่อยเป็น geometry เดียว)
+      aFx = (เรืองแสง, ความด้าน, โลหะ, หน้ากาก)  หน้ากาก: 1 = ย้อมสีราย instance, 2 = ไฟเบรก, 3/4 = ขาเดิน, 5 = LED ไล่สี
+   ===================================================================== */
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _sc = new THREE.Vector3(), _nm = new THREE.Matrix3(), _c = new THREE.Color();
+class GB {
+  constructor() { this.p = []; this.n = []; this.c = []; this.f = []; this.i = []; this.base = null; }
+  at(x, y, z, ry = 0, s = 1) { this.base = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, s, s)); return this; }
+  add(geo, x, y, z, col, o = {}) {
+    const k = this.p.length / 3;
+    _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(o.rx || 0, o.ry || 0, o.rz || 0)), _sc.set(o.sx || 1, o.sy || 1, o.sz || 1));
+    if (this.base) _m.premultiply(this.base);
+    _nm.getNormalMatrix(_m); _c.set(col);
+    const P = geo.attributes.position, N = geo.attributes.normal, fx = [o.glow || 0, o.rough ?? .55, o.metal || 0, o.mask || 0];
+    for (let a = 0; a < P.count; a++) {
+      _v.fromBufferAttribute(P, a).applyMatrix4(_m); this.p.push(_v.x, _v.y, _v.z);
+      _v.fromBufferAttribute(N, a).applyMatrix3(_nm).normalize(); this.n.push(_v.x, _v.y, _v.z);
+      this.c.push(_c.r, _c.g, _c.b); this.f.push(...fx);
+    }
+    if (geo.index) for (let a = 0; a < geo.index.count; a++) this.i.push(k + geo.index.getX(a)); else for (let a = 0; a < P.count; a++) this.i.push(k + a);
+    geo.dispose(); return this;
+  }
+  box(w, h, d, x, y, z, col, o) { return this.add(new THREE.BoxGeometry(w, h, d), x, y, z, col, o); }
+  rbox(w, h, d, r, x, y, z, col, o) { return this.add(new RoundedBoxGeometry(w, h, d, 2, r), x, y, z, col, o); }
+  cyl(a, b, h, x, y, z, col, o = {}) { return this.add(new THREE.CylinderGeometry(a, b, h, o.seg || 12, 1, !!o.open), x, y, z, col, o); }
+  sph(r, x, y, z, col, o = {}) { return this.add(new THREE.SphereGeometry(r, o.seg || 12, o.segh || 8), x, y, z, col, o); }
+  tor(r, t, x, y, z, col, o = {}) { return this.add(new THREE.TorusGeometry(r, t, o.seg || 6, o.segh || 16, o.arc || TAU), x, y, z, col, o); }
+  tube(x0, y0, z0, x1, y1, z1, r, col, o = {}) {
+    const a = new THREE.Vector3(x0, y0, z0), b = new THREE.Vector3(x1, y1, z1), d = b.clone().sub(a), L = d.length();
+    const g = new THREE.CylinderGeometry(r, r, L, o.seg || 7, 1);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); a.add(b).multiplyScalar(.5);
+    return this.add(g, a.x, a.y, a.z, col, o);
+  }
+  ext(shape, depth, bevel, x, y, z, col, o = {}) {
+    return this.add(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 10 }), x, y, z, col, o);
+  }
+  build() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aFx', new THREE.Float32BufferAttribute(this.f, 4));
+    g.setIndex(this.i); return g;
+  }
+}
+const CHROME = { rough: .16, metal: 1 }, GLOSS = { rough: .22, metal: .1 };
+
+function instanced(geo, n, mat = uberMat) {
+  const g = geo.clone(), tint = new THREE.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4);
+  g.setAttribute('iTint', tint);
+  const m = new THREE.InstancedMesh(g, mat, n); m.frustumCulled = false; m.tint = tint; scene.add(m); return m;
+}
+// กระจายของนิ่งๆ เป็นก้อนตามแกน x เพื่อให้ตัดส่วนที่อยู่นอกจอทิ้งได้
+function scatter(geo, items, xOf, place) {
+  const by = new Map(); for (const it of items) { const k = Math.floor((xOf(it) + 420) / 80); by.has(k) ? by.get(k).push(it) : by.set(k, [it]); }
+  for (const list of by.values()) { const m = instanced(geo, list.length); list.forEach((it, i) => place(m, i, it)); m.frustumCulled = true; }
+}
+const _im = new THREE.Matrix4(), _ip = new THREE.Vector3(), _iq = new THREE.Quaternion(), _is = new THREE.Vector3(), _ie = new THREE.Euler();
+function setInst(mesh, i, x, y, z, ry = 0, s = 1, rx = 0, rz = 0) {
+  mesh.setMatrixAt(i, _im.compose(_ip.set(x, y, z), _iq.setFromEuler(_ie.set(rx, ry, rz, 'YXZ')), _is.set(s, s, s)));
+}
+
+/* =====================================================================
+   5. เท็กซ์เจอร์ที่วาดด้วย Canvas
+   ===================================================================== */
+function tex(c, srgb = true) { const t = new THREE.CanvasTexture(c); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = MAXANI; return t; }
+function fitText(g, s, font, size, maxW) { g.font = `700 ${size}px ${font}`; const w = g.measureText(s).width; if (w > maxW) g.font = `700 ${size = size * maxW / w}px ${font}`; return size; }
+
+// นอยส์แบบต่อขอบได้ ใช้ทำแอสฟัลต์และแอ่งน้ำ
+const noiseTex = (() => {
+  const S = 256, out = new Uint8Array(S * S * 4);
+  const layer = cells => { const g = Float32Array.from({ length: cells * cells }, rnd); return (x, y) => { x = x / S * cells; y = y / S * cells; const i = Math.floor(x), j = Math.floor(y), a = smooth(0, 1, x - i), b = smooth(0, 1, y - j), q = (p, r) => g[(r % cells) * cells + p % cells]; return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); }; };
+  const A = [layer(64), layer(128)], B = [layer(64), layer(128)], C = [layer(4), layer(9), layer(19), layer(40)], D = [layer(16), layer(32)];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const k = (y * S + x) * 4;
+    out[k] = 255 * (A[0](x, y) * .55 + A[1](x, y) * .45); out[k + 1] = 255 * (B[0](x, y) * .55 + B[1](x, y) * .45);
+    out[k + 2] = 255 * (C[0](x, y) * .45 + C[1](x, y) * .28 + C[2](x, y) * .17 + C[3](x, y) * .1); out[k + 3] = 255 * (D[0](x, y) * .6 + D[1](x, y) * .4);
+  }
+  const t = new THREE.DataTexture(out, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = MAXANI; t.needsUpdate = true; return t;
+})();
+
+/* ---- 5.1 แผ่นรวมหน้าตึกแถวและหน้าร้าน (ซ้าย 24 ช่อง = ชั้นบน, ขวา 24 ช่อง = ชั้นล่าง) ---- */
+const AW = 4096, AH = 2048;
+const cellRect = (i, right) => ({ x: (right ? 2048 : 0) + (i % 4) * 512, y: Math.floor(i / 4) * 340, w: 512, h: 340 });
+const cellUV = (i, right, pad = 3) => { const c = cellRect(i, right); return [(c.x + pad) / AW, 1 - (c.y + c.h - pad) / AH, (c.x + c.w - pad) / AW, 1 - (c.y + pad) / AH]; };
+const UV_WHITE = (() => { const c = cellRect(20); const u = (c.x + 256) / AW, v = 1 - (c.y + 170) / AH; return [u, v, u + .001, v + .001]; })();
+const UV_STRIPE = cellUV(21), UV_GRIME = cellUV(22), UV_TILE = cellUV(23);
+
+const SHOPS = [ // [ไทย, จีน, สีป้าย, สีอักษร, แบบภายใน]
+  ['ห้างทองแสงเจริญ', '金行', '#c40f1f', '#ffd35a', 'gold'], ['ร้านทองมังกรคู่', '雙龍金行', '#b80d1c', '#ffe07a', 'gold'], ['ทองเยาวราช', '黃金', '#d1121f', '#ffd35a', 'gold'], ['ห้างทองเฮงเฮง', '興興金行', '#a80a18', '#ffcf4a', 'gold'],
+  ['ก๋วยจั๊บน้ำใส', '粿汁', '#0f5e3a', '#fff3b0', 'food'], ['บะหมี่เกี๊ยวปู', '蟹肉雲吞麵', '#e2a400', '#8c0a14', 'food'], ['ข้าวต้มโต้รุ่ง', '潮州糜', '#1c3f9c', '#ffffff', 'food'], ['เป็ดย่างหมูกรอบ', '燒鴨', '#c2410c', '#fff2c2', 'food'],
+  ['หูฉลาม รังนก', '魚翅燕窩', '#7d0f2b', '#ffd35a', 'food'], ['ร้านยาจีนไท้เฮง', '藥行', '#14532d', '#ffe9a8', 'herb'], ['ใบชาเก่าแก่', '茶莊', '#3f2a14', '#f3d27a', 'herb'], ['มินิมาร์ท 24 ชม.', '便利店', '#f4f4f0', '#d1121f', 'mart'],
+  ['ผ้าเมตรสำเพ็ง', '布莊', '#6b1f7a', '#ffe9ff', 'cloth'], ['กิ๊ฟช็อปราคาส่ง', '批發', '#e0218a', '#ffffff', 'cloth'], ['ผลไม้ตามฤดู', '水果', '#2f7d1f', '#fff8c9', 'fruit'], ['ขนมมงคล', '糕餅', '#d9480f', '#fff3d6', 'fruit'],
+  ['โรงแรมหอมจันทร์', '酒店', '#1a1238', '#ffc0ee', 'lobby'], ['นวดแผนไทย', '按摩', '#0d5c63', '#d4fff7', 'lobby'], ['บาร์ลับตรอกจีน', '酒吧', '#130a26', '#5ff0ff', 'bar'], ['โกปี๊ยามดึก', '咖啡', '#4a2511', '#ffe2b8', 'bar'],
+  ['shut'], ['shut'], ['shut'], ['shut'],
+];
+
+const cityTex = (() => {
+  const [c, g] = cv(AW, AH), [ce, e] = cv(AW / 2, AH / 2); e.scale(.5, .5); e.fillStyle = '#000'; e.fillRect(0, 0, AW, AH);
+  const both = (f) => { f(g); f(e); };
+  const rect = (x, y, w, h, col, em) => { g.fillStyle = col; g.fillRect(x, y, w, h); if (em) { e.fillStyle = em === true ? col : em; e.fillRect(x, y, w, h); } };
+  const grime = (X, Y, W, H, n, a) => { for (let i = 0; i < n; i++) { const x = X + rnd() * W, y = Y + rnd() * H * .5, h = rnd() * H * .6, w = 3 + rnd() * 16; const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, `rgba(40,30,25,${a * rnd()})`); q.addColorStop(1, 'rgba(40,30,25,0)'); g.fillStyle = q; g.fillRect(x, y, w, Math.min(h, Y + H - y)); } };
+  const LIT = ['#ffc56e', '#ffd998', '#ffb14d', '#ffe6b8', '#bfe0ff', '#c9ffe4', '#ff9ed2'];
+  const pane = (x, y, w, h, lit) => {
+    if (!lit) { const q = g.createLinearGradient(x, y, x + w, y + h); q.addColorStop(0, '#1b2440'); q.addColorStop(.5, '#0f1428'); q.addColorStop(1, '#202a48'); g.fillStyle = q; g.fillRect(x, y, w, h); return; }
+    const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, lit); q.addColorStop(1, '#8a5a2c'); g.fillStyle = q; g.fillRect(x, y, w, h);
+    const q2 = e.createLinearGradient(0, y, 0, y + h); q2.addColorStop(0, lit); q2.addColorStop(1, '#5a3510'); e.fillStyle = q2; e.fillRect(x, y, w, h);
+    if (rnd() < .5) both(k => { k.fillStyle = 'rgba(70,25,20,.55)'; k.fillRect(x, y, w * .2, h); k.fillRect(x + w * .8, y, w * .2, h); });
+    if (rnd() < .35) both(k => { k.fillStyle = 'rgba(15,8,12,.85)'; const cx = x + w * R(.3, .7), r = w * .1; k.beginPath(); k.arc(cx, y + h * .5, r, 0, TAU); k.fill(); k.fillRect(cx - r * 1.7, y + h * .5 + r * .9, r * 3.4, h); });
+  };
+  const ac = (x, y) => { rect(x, y, 66, 42, '#cfd3d6'); rect(x + 5, y + 5, 40, 32, '#7e868c'); g.strokeStyle = '#4c5257'; g.lineWidth = 2; g.beginPath(); g.arc(x + 25, y + 21, 13, 0, TAU); g.stroke(); rect(x + 50, y + 8, 11, 4, '#8c9398'); };
+  for (let i = 0; i < 20; i++) {
+    const { x, y, w, h } = cellRect(i); rect(x, y, w, h, '#efe9dc'); grime(x, y, w, h, 34, .3);
+    rect(x, y, w, 14, '#d6cdb9'); rect(x, y + h - 10, w, 10, '#b9ae99');
+    const lit = () => rnd() < .55 ? pick(LIT) : null;
+    if (i < 7) { // ชิโน-โปรตุกีส บานเกล็ดไม้
+      const sh = pick(['#2d7a62', '#2b6f86', '#7a4a26', '#a3472f', '#3d6b3a']);
+      for (let k = 0; k < 3; k++) {
+        const wx = x + 40 + k * 152, ww = 128, wy = y + 66, wh = 206, L = lit();
+        g.fillStyle = '#fffaf0'; g.beginPath(); g.moveTo(wx - 8, wy + wh + 8); g.lineTo(wx - 8, wy); g.arc(wx + ww / 2, wy + 4, ww / 2 + 8, PI, 0); g.lineTo(wx + ww + 8, wy + wh + 8); g.fill();
+        both(q => { q.save(); q.beginPath(); q.arc(wx + ww / 2, wy + 4, ww / 2, PI, 0); q.closePath(); q.clip(); }); pane(wx, wy - 62, ww, 68, L); both(q => q.restore());
+        g.strokeStyle = '#fffaf0'; g.lineWidth = 4; for (let r = 1; r < 4; r++) { g.beginPath(); g.moveTo(wx + ww / 2, wy + 4); g.lineTo(wx + ww / 2 - Math.cos(r * PI / 4) * 64, wy + 4 - Math.sin(r * PI / 4) * 64); g.stroke(); }
+        const open = L && rnd() < .7;
+        if (open) pane(wx, wy + 6, ww, wh - 6, L);
+        const lw = open ? ww * .24 : ww / 2; for (const sx of [wx, wx + ww - lw]) { rect(sx, wy + 6, lw, wh - 6, sh); if (open) { e.fillStyle = '#000'; e.fillRect(sx, wy + 6, lw, wh - 6); } g.fillStyle = 'rgba(0,0,0,.32)'; for (let ly = wy + 16; ly < wy + wh - 8; ly += 11) g.fillRect(sx + 5, ly, lw - 10, 5); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.strokeRect(sx + 1, wy + 7, lw - 2, wh - 8); }
+      }
+    } else if (i < 13) { // ตึกแถวยุค 60 กระจกบานยาว เหล็กดัด
+      const n = i % 2 ? 4 : 5, ww = (w - 60) / n;
+      rect(x + 22, y + 66, w - 44, 196, '#6f675b');
+      for (let k = 0; k < n; k++) { pane(x + 30 + k * ww + 4, y + 74, ww - 8, 180, lit()); g.fillStyle = '#d9d4c6'; g.fillRect(x + 30 + k * ww + 4, y + 134, ww - 8, 6); }
+      g.strokeStyle = 'rgba(210,215,220,.5)'; g.lineWidth = 3; for (let bx = x + 34; bx < x + w - 30; bx += 19) { g.beginPath(); g.moveTo(bx, y + 140); g.lineTo(bx, y + 254); g.stroke(); }
+      for (let by of [168, 210]) { g.beginPath(); g.moveTo(x + 30, y + by); g.lineTo(x + w - 30, y + by); g.stroke(); }
+      if (rnd() < .8) ac(x + R(40, 380), y + 270);
+    } else if (i < 17) { // บล็อกช่องลม + แอร์
+      const L = lit(); for (let gy = 0; gy < 5; gy++) for (let gx = 0; gx < 5; gx++) { const bx = x + 26 + gx * 40, by = y + 62 + gy * 42; rect(bx, by, 36, 38, '#c9bfa9'); rect(bx + 6, by + 6, 24, 26, L ? '#c98b40' : '#2a2430', L ? '#7a4a18' : null); g.strokeStyle = '#d8cfba'; g.lineWidth = 5; g.beginPath(); g.moveTo(bx + 6, by + 6); g.lineTo(bx + 30, by + 32); g.moveTo(bx + 30, by + 6); g.lineTo(bx + 6, by + 32); g.stroke(); }
+      pane(x + 256, y + 70, 104, 190, lit()); pane(x + 376, y + 70, 104, 190, lit()); g.strokeStyle = '#e8e2d2'; g.lineWidth = 7; g.strokeRect(x + 256, y + 70, 104, 190); g.strokeRect(x + 376, y + 70, 104, 190);
+      ac(x + 270, y + 276); ac(x + 396, y + 276);
+    } else { // ระเบียง ต้นไม้ ผ้าตาก
+      rect(x + 24, y + 40, w - 48, 240, '#4a4038'); const L = lit(); pane(x + 60, y + 60, 180, 220, L); pane(x + 270, y + 60, 180, 220, lit());
+      const cl = ['#e84855', '#f6c445', '#3fa7d6', '#eeeeee', '#59b37a', '#d46bd0']; g.strokeStyle = '#ddd'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 30, y + 96); g.lineTo(x + w - 30, y + 100); g.stroke();
+      for (let k = 0; k < 8; k++) if (rnd() < .8) { const kx = x + 44 + k * 54, kh = R(44, 84); rect(kx, y + 98, 38, kh, pick(cl)); e.fillStyle = 'rgba(0,0,0,.75)'; e.fillRect(kx, y + 98, 38, kh); }
+      rect(x + 14, y + 214, w - 28, 12, '#d8cfbc'); for (let bx = x + 20; bx < x + w - 20; bx += 22) { g.fillStyle = '#cfc5b0'; g.beginPath(); g.ellipse(bx + 7, y + 262, 7, 36, 0, 0, TAU); g.fill(); } rect(x + 14, y + 298, w - 28, 14, '#d8cfbc');
+      for (let k = 0; k < 3; k++) { const px = x + R(40, 460); g.fillStyle = '#2f7a3a'; for (let q = 0; q < 14; q++) { g.beginPath(); g.ellipse(px + R(-26, 26), y + 200 + R(-34, 6), 11, 5, R(0, 3), 0, TAU); g.fill(); } }
+    }
+  }
+  { const c0 = cellRect(20); rect(c0.x, c0.y, 512, 340, '#fff'); }
+  { const c0 = cellRect(21); for (let k = 0; k < 16; k++) rect(c0.x + k * 32, c0.y, 32, 340, k % 2 ? '#ffffff' : '#c63a30'); }
+  { const c0 = cellRect(22); rect(c0.x, c0.y, 512, 340, '#b8b0a4'); grime(c0.x, c0.y, 512, 340, 90, .55); }
+  { const c0 = cellRect(23); rect(c0.x, c0.y, 512, 340, '#a5502c'); for (let r = 0; r < 12; r++) for (let k = 0; k < 17; k++) { g.fillStyle = `rgba(${pick(['60,20,10', '200,110,60', '90,35,18'])},.5)`; g.beginPath(); g.arc(c0.x + k * 32 + (r % 2) * 16 - 8, c0.y + r * 29, 15, 0, PI); g.fill(); } }
+
+  // --- หน้าร้านชั้นล่าง ---
+  SHOPS.forEach((s, i) => {
+    const { x, y, w, h } = cellRect(i, true);
+    both(q => { q.save(); q.beginPath(); q.rect(x, y, w, h); q.clip(); });
+    if (s[0] === 'shut') {
+      rect(x, y, w, h, '#77706a'); const col = pick(['#7f8a92', '#5f7a86', '#8a7f6c', '#6d7f70']);
+      for (let k = 0; k < 2; k++) { const sx = x + 16 + k * 246, sw = 234; rect(sx, y + 74, sw, 266, col); for (let ly = y + 78; ly < y + h; ly += 13) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(sx, ly, sw, 4); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(sx, ly + 5, sw, 2); } }
+      const gf = ['เยาวราช', '888', 'รวย รวย', 'BKK'][i - 20]; g.save(); g.translate(x + 150 + (i % 2) * 180, y + 214); g.rotate(-.1); g.font = `800 84px ${TH}`; g.textAlign = 'center'; g.lineWidth = 12; g.strokeStyle = '#17122a'; g.strokeText(gf, 0, 0); g.fillStyle = pick(['#ff4fa3', '#3fe0ff', '#ffd23f', '#8cff66']); g.fillText(gf, 0, 0); g.restore();
+      rect(x + 16, y + 14, 480, 50, '#4a433d'); g.fillStyle = '#b3aa98'; g.font = `700 32px ${TH}`; g.textAlign = 'center'; g.fillText(['ให้เช่า โทรถามได้', 'หยุดวันพระจีน', 'เปิดพรุ่งนี้ 8 โมง', 'ย้ายไปฝั่งตรงข้าม'][i - 20], x + 256, y + 50);
+      rect(x + 226, y + 78, 60, 12, '#fff1c8', '#fff1c8');
+    } else {
+      const [th, zh, hd, fg, kind] = s;
+      const inner = { gold: ['#ffdf8a', '#a3101c'], food: ['#ffd9a0', '#7a4a26'], herb: ['#ffd08a', '#4e2c12'], mart: ['#f4fbff', '#a9c0cc'], cloth: ['#fff0dc', '#7c5a78'], fruit: ['#fff0bc', '#7c5a26'], lobby: ['#ffd2a0', '#54263a'], bar: ['#7a2fd0', '#160a30'] }[kind];
+      const q = g.createLinearGradient(0, y + 80, 0, y + h); q.addColorStop(0, inner[0]); q.addColorStop(1, inner[1]); g.fillStyle = q; g.fillRect(x, y + 78, w, h);
+      const qe = e.createLinearGradient(0, y + 80, 0, y + h); qe.addColorStop(0, inner[0]); qe.addColorStop(1, inner[1]); e.fillStyle = qe; e.globalAlpha = .85; e.fillRect(x, y + 78, w, h); e.globalAlpha = 1;
+      const item = (px, py, pw, ph, col, em = .7) => { g.fillStyle = col; g.fillRect(px, py, pw, ph); e.globalAlpha = em; e.fillStyle = col; e.fillRect(px, py, pw, ph); e.globalAlpha = 1; };
+      if (kind === 'gold') { for (let r = 0; r < 3; r++) { item(x + 24, y + 96 + r * 48, w - 48, 42, '#8f0c18'); for (let k = 0; k < 22; k++) { both(z => { z.strokeStyle = pick(['#ffe27a', '#ffc72e', '#fff3b8']); z.lineWidth = 4; z.beginPath(); z.arc(x + 42 + k * 20.4, y + 100 + r * 48, 7 + (k % 3), .1, PI - .1); z.lineTo(x + 42 + k * 20.4, y + 128 + r * 48); z.stroke(); }); } } item(x + 12, y + 256, w - 24, 14, '#fff6cf', 1); item(x + 12, y + 270, w - 24, 70, '#c11222'); for (let k = 0; k < 24; k++) item(x + 24 + k * 19.6, y + 278, 12, 9, '#ffd94a', 1); }
+      else if (kind === 'food') { for (let k = 0; k < 9; k++) item(x + 24 + k * 54, y + 92, 44, 58, pick(['#fff4d8', '#ffd4a0', '#e8483a', '#fff']), .8); for (let k = 0; k < 5; k++) item(x + 60 + k * 92, y + 84, 22, 8, '#ffffff', 1); }
+      else if (kind === 'herb') { for (let r = 0; r < 5; r++) for (let k = 0; k < 13; k++) { item(x + 20 + k * 36.6, y + 92 + r * 32, 32, 27, pick(['#6b3a16', '#7d4a1f', '#5a2f10']), .6); item(x + 33 + k * 36.6, y + 104 + r * 32, 6, 5, '#e9b84a', 1); } item(x + 12, y + 264, w - 24, 76, '#4a2810', .5); for (let k = 0; k < 8; k++) item(x + 30 + k * 60, y + 236, 32, 30, pick(['#c7e0c4', '#f0dcae', '#d98d57']), .7); }
+      else if (kind === 'mart') { for (let r = 0; r < 4; r++) for (let k = 0; k < 26; k++) item(x + 18 + k * 18.4, y + 98 + r * 50, 15, 36, pick(['#e8374a', '#2f9be0', '#ffd23f', '#38b26a', '#ffffff', '#ff8a2f', '#7a4fd0']), .75); for (let k = 0; k < 3; k++) item(x + 40 + k * 160, y + 82, 110, 7, '#ffffff', 1); }
+      else if (kind === 'cloth') { for (let r = 0; r < 2; r++) for (let k = 0; k < 15; k++) item(x + 16 + k * 32, y + 94 + r * 92, 29, 84, `hsl(${Math.floor(R(0, 360))} 75% ${Math.floor(R(45, 70))}%)`, .7); item(x + 12, y + 284, w - 24, 56, '#f3e2cf', .6); }
+      else if (kind === 'fruit') { for (let r = 0; r < 4; r++) for (let k = 0; k < 20; k++) both(z => { z.fillStyle = pick(['#ff8a1f', '#ffd21f', '#e8303a', '#7ac943', '#ffb84d', '#c94fb0']); z.globalAlpha = z === e ? .7 : 1; z.beginPath(); z.arc(x + 24 + k * 24.5, y + 180 + r * 36, 13, 0, TAU); z.fill(); z.globalAlpha = 1; }); }
+      else if (kind === 'lobby') { item(x + 150, y + 120, 212, 220, '#ffe6bf', .9); item(x + 180, y + 140, 152, 200, '#b06a3a', .7); for (const k of [60, 440]) item(x + k, y + 130, 24, 70, '#fff0c0', 1); }
+      else { for (let k = 0; k < 24; k++) item(x + 24 + k * 19.6, y + 120, 11, 38, pick(['#ff4fc8', '#39e6ff', '#ffb03a', '#7dff8a']), 1); item(x + 20, y + 160, w - 40, 6, '#ff66d9', 1); item(x + 20, y + 252, w - 40, 88, '#28104a', .5); }
+      const crowd = kind === 'food' ? 7 : kind === 'bar' ? 5 : 3; both(z => { z.fillStyle = z === e ? '#150a10' : '#2a1820'; }); for (let k = 0; k < crowd; k++) { const px = x + R(50, 460), s2 = R(.9, 1.15), py = y + h - 104 * s2; both(z => { z.beginPath(); z.arc(px, py, 17 * s2, 0, TAU); z.fill(); z.beginPath(); z.ellipse(px, py + 74 * s2, 31 * s2, 58 * s2, 0, 0, TAU); z.fill(); }); }
+      g.fillStyle = '#3a2f2c'; for (const fx of [0, 168, 336, 500]) { g.fillRect(x + fx, y + 78, 12, h); e.fillStyle = '#000'; e.fillRect(x + fx, y + 78, 12, h); }
+      rect(x, y, w, 80, hd, hd); e.fillStyle = 'rgba(0,0,0,.35)'; e.fillRect(x, y, w, 80); g.strokeStyle = fg; g.lineWidth = 3; g.strokeRect(x + 6, y + 6, w - 12, 68);
+      both(z => { z.fillStyle = fg; z.textBaseline = 'middle'; z.textAlign = 'left'; fitText(z, zh, ZH, 46, 150); const zw = z.measureText(zh).width; z.fillText(zh, x + 20, y + 41); z.textAlign = 'center'; fitText(z, th, TH, 46, w - zw - 60); z.fillText(th, x + 20 + zw + (w - zw - 30) / 2, y + 45); z.textBaseline = 'alphabetic'; });
+    }
+    both(q => q.restore());
+  });
+  return { map: tex(c), emi: tex(ce) };
+})();
+const cityMat = injectNeon(new THREE.MeshLambertMaterial({ map: cityTex.map, emissiveMap: cityTex.emi, emissive: 0xffffff, emissiveIntensity: 1.15, vertexColors: true }), 'city', 0.62, false);
+
+/* ---- 5.2 แผ่นรวมป้ายนีออน: 24 ป้ายตั้ง + 24 ป้ายนอน ---- */
+const nM = '#ff2fb4', nC = '#1fdcff', nG = '#ffc021', RD = '#ff2a33', GR = '#38ff8f', nW = '#fff1d0';
+const VSIGNS = [ // [พยางค์ไทย, จีน, พื้น (null = หลอดนีออนล้วน), สีไทย, สีจีน]
+  [['เยา', 'ว', 'ราช'], '耀華力', '#a50a1c', nG, nG], [['ก๋วย', 'จั๊บ'], '粿汁', null, nM, nC], [['หู', 'ฉลาม'], '魚翅', '#0a2f8f', '#fff', nG], [['ร้าน', 'ทอง'], '金行', '#c00d1e', nG, nG],
+  [['ผัด', 'ไทย'], '炒粉', null, nG, nM], [['บะ', 'หมี่', 'เกี๊ยว'], '雲吞麵', '#e8a900', '#a00616', '#a00616'], [['รัง', 'นก'], '燕窩', null, nC, nG], [['เป็ด', 'ย่าง'], '燒鴨', '#b5330a', '#fff3c4', nG],
+  [['ติ่ม', 'ซำ'], '點心', null, GR, nM], [['ซี', 'ฟู้ด'], '海鮮', '#06477a', '#7df4ff', '#fff'], [['ข้าว', 'ต้ม'], '潮州糜', null, RD, nG], [['ห้าง', 'ทอง'], '大金行', '#8f0714', nG, nG],
+  [['โรง', 'แรม'], '大酒店', null, nC, nM], [['นวด', 'ไทย'], '按摩', '#0b5a55', '#c9fff0', '#ffd6f2'], [['ร้าน', 'ยา'], '藥行', '#0f5a2a', '#fff', nG], [['ชา', 'จีน'], '茶莊', null, GR, nG],
+  [['กระ', 'เพาะ', 'ปลา'], '魚鰾', '#c2142b', '#fff', nG], [['หมู', 'กรอบ'], '脆皮肉', null, nG, RD], [['เกา', 'ลัด'], '栗子', '#5b2a0b', nG, '#fff'], [['บัว', 'ลอย'], '湯圓', null, nM, nW],
+  [['น้ำ', 'เต้า', 'หู้'], '豆漿', '#f3efe2', '#b3111f', '#0f6b3a'], [['เฮง', 'เฮง'], '興旺發', null, RD, nG], [['โรง', 'จำ', 'นำ'], '當', '#0a3d91', '#fff', nG], [['บาร์', 'ลับ'], '夜上海', null, nM, nC],
+];
+const HSIGNS = [
+  ['เยาวราช', '唐人街', null, nM, nG], ['ก๋วยจั๊บ', '粿汁', '#0f6b3d', '#fff2a8', nG], ['หูฉลาม รังนก', '魚翅燕窩', '#0b2d86', nG, '#fff'], ['ร้านทอง', '金行', '#c00d1e', nG, nG],
+  ['ผัดไทยไฟลุก', '炒粉', null, nG, RD], ['บะหมี่เกี๊ยว', '雲吞麵', '#eeb000', '#a00616', '#a00616'], ['ซีฟู้ดเผา', '海鮮', null, nC, nM], ['ติ่มซำโต้รุ่ง', '點心', '#7a0f5a', '#ffd9f5', nG],
+  ['ห้างทองเยาวราช', '黃金', '#a80a18', nG, nG], ['ข้าวต้มปลา', '魚粥', null, GR, nC], ['ขนมจีบ ซาลาเปา', '燒賣', '#c8400c', '#fff2c8', nG], ['ปาท่องโก๋', '油條', null, nG, nM],
+  ['โรงแรมมังกรทอง', '金龍酒店', null, RD, nG], ['นวดแผนไทย', '按摩', '#0c5d58', '#d6fff4', '#fff'], ['ลอดช่องสิงคโปร์', '珍多冰', '#1c7a2e', '#fff', nG], ['ชานมไข่มุก', '珍珠奶茶', null, nM, nW],
+  ['วงเวียนโอเดียน', '中華門', '#a50a1c', nG, nG], ['ตลาดเก่า', '老市場', '#a50a1c', nG, nG], ['สำเพ็ง', '三聘街', '#a50a1c', nG, nG], ['วัดมังกร', '龍蓮寺', '#a50a1c', nG, nG],
+  ['ทรงวาด', '頌越路', '#a50a1c', nG, nG], ['ราชวงศ์', '叻差旺', '#a50a1c', nG, nG], ['ซอยนานา', '娜娜巷', '#a50a1c', nG, nG], ['เจริญกรุง', '石龍軍路', '#a50a1c', nG, nG],
+];
+const vUV = i => { const w = 2048 / 12, x = (i % 12) * w, y = Math.floor(i / 12) * 512; return [(x + 2) / 2048, 1 - (y + 510) / 2048, (x + w - 2) / 2048, 1 - (y + 2) / 2048]; };
+const hUV = i => { const x = (i % 4) * 512, h = 1024 / 6, y = 1024 + Math.floor(i / 4) * h; return [(x + 2) / 2048, 1 - (y + h - 2) / 2048, (x + 510) / 2048, 1 - (y + 2) / 2048]; };
+const signTex = (() => {
+  const [c, g] = cv(2048, 2048); g.fillStyle = '#05030c'; g.fillRect(0, 0, 2048, 2048); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const mixW = (hex, t) => { const a = new THREE.Color(hex); const s = a.getHexString(); const n = [0, 2, 4].map(k => parseInt(s.slice(k, k + 2), 16)); return `rgb(${n.map(v => Math.round(lerp(v, 255, t))).join(',')})`; };
+  const glyph = (s, font, size, maxW, x, y, col, neon) => {
+    size = fitText(g, s, font, size, maxW);
+    if (neon) { g.save(); g.shadowColor = col; g.shadowBlur = size * .3; g.strokeStyle = col; g.lineWidth = size * .11; g.strokeText(s, x, y); g.globalAlpha = .6; g.strokeText(s, x, y); g.restore(); g.fillStyle = mixW(col, .62); g.fillText(s, x, y); }
+    else { g.lineWidth = size * .1; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }
+  };
+  const panel = (x, y, w, h, bg, border) => {
+    if (bg) { const q = g.createLinearGradient(x, y, x, y + h); q.addColorStop(0, bg); q.addColorStop(1, mixW(bg, .12)); g.fillStyle = q; g.fillRect(x, y, w, h); g.strokeStyle = border; g.lineWidth = 5; g.strokeRect(x + 14, y + 14, w - 28, h - 28); }
+    else { g.fillStyle = '#0b0618'; g.fillRect(x, y, w, h); g.save(); g.shadowColor = border; g.shadowBlur = 16; g.strokeStyle = border; g.lineWidth = 6; g.beginPath(); g.roundRect(x + 14, y + 14, w - 28, h - 28, 16); g.stroke(); g.restore(); g.strokeStyle = mixW(border, .5); g.lineWidth = 2; g.stroke(); }
+  };
+  VSIGNS.forEach(([th, zh, bg, ct, cz], i) => {
+    const w = 2048 / 12, h = 512, x = (i % 12) * w, y = Math.floor(i / 12) * h;
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); panel(x, y, w, h, bg, cz);
+    const zs = [...zh], unit = (h - 60) / (zs.length + th.length * .86); let cy = y + 30;
+    zs.forEach(s => { glyph(s, ZH, Math.min(unit * .94, 118), w - 46, x + w / 2, cy + unit * .5, cz, !bg); cy += unit; });
+    th.forEach(s => { glyph(s, TH, Math.min(unit * .8, 86), w - 44, x + w / 2, cy + unit * .5, ct, !bg); cy += unit * .86; });
+    g.restore();
+  });
+  HSIGNS.forEach(([th, zh, bg, ct, cz], i) => {
+    const w = 512, h = 1024 / 6, x = (i % 4) * 512, y = 1024 + Math.floor(i / 4) * h;
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); panel(x, y, w, h, bg, bg ? cz : ct);
+    glyph(th, TH, 82, w - 64, x + w / 2, y + h * .39, ct, !bg); glyph([...zh].join(' '), ZH, 44, w - 90, x + w / 2, y + h * .76, cz, !bg);
+    g.restore();
+  });
+  return tex(c);
+})();
+const signMat = new THREE.ShaderMaterial({
+  uniforms: { map: { value: signTex }, uTime: U.uTime, uFogC: { value: FOG }, uDen: { value: FOGD } },
+  vertexShader: `attribute vec2 aL; attribute vec4 aS; varying vec2 vUv,vL; varying vec4 vS; varying float vD;
+    void main(){ vUv=uv; vL=aL; vS=aS; vec4 mv=modelViewMatrix*vec4(position,1.); vD=length(mv.xyz); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `uniform sampler2D map; uniform float uTime,uDen; uniform vec3 uFogC; varying vec2 vUv,vL; varying vec4 vS; varying float vD;
+    float h1(float n){ return fract(sin(n*91.7)*43758.5); }
+    void main(){
+      vec3 t=texture2D(map,vUv).rgb; float ph=vS.x, ty=vS.y; float k=1.;
+      if(ty<.07){ k=.35+.65*step(.35,h1(floor(uTime*14.)+ph*77.))*step(.2,fract(uTime*.13+ph)); }   // หลอดใกล้เสีย
+      else if(ty<.3) k=.62+.38*step(.5,fract(uTime*.8+ph));                                         // กะพริบ
+      else if(ty<.5) k=.75+.25*sin(uTime*3.+ph*6.28);                                               // หายใจ
+      vec3 col=t*(t*1.35+.62)*k*1.3;
+      if(ty>.62){                                                                                  // หลอดไฟวิ่งรอบขอบป้าย
+        vec2 m=vL*vS.zw; float dx=min(m.x,vS.z-m.x), dy=min(m.y,vS.w-m.y), s=dx<dy?m.y:m.x, e=min(dx,dy);
+        float aa=1.-smoothstep(.04,.16,fwidth(m.x)+fwidth(m.y));
+        float b=smoothstep(.085,.04,length(vec2(e-.1,(fract(s/.27)-.5)*.27)));
+        float on=step(.5,fract(floor(s/.27)*.25-uTime*1.6+ph));
+        col=mix(col,vec3(3.2,2.2,.8)*mix(.12,1.,on),b*aa); col+=vec3(.5,.33,.1)*(1.-aa)*smoothstep(.3,.0,e)*.7;
+      }
+      float f=1.-exp(-uDen*uDen*vD*vD*.72);
+      gl_FragColor=vec4(mix(col,uFogC,f),1.);
+    }`
+});
+
+/* =====================================================================
+   6. สร้างเมือง
+   ===================================================================== */
+const lin = (hex, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
+class QB { // ตัวต่อผนัง/กล่องแบบมี UV
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
+  quad(a, b, c, d, uv, col, n) {
+    const k = this.p.length / 3; this.p.push(...a, ...b, ...c, ...d); this.u.push(uv[0], uv[1], uv[2], uv[1], uv[2], uv[3], uv[0], uv[3]);
+    for (let q = 0; q < 4; q++) { this.n.push(...n); this.c.push(...col); } this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  // F = กรอบอ้างอิง {x,z,nx,nz}: u ไปทางขวาของคนมอง, d ยื่นออกมาหาถนน
+  box(F, u0, u1, y0, y1, d0, d1, uv, col, faces = 'flrtb') {
+    const ax = F.nz, az = -F.nx, P = (u, y, d) => [F.x + ax * u + F.nx * d, y, F.z + az * u + F.nz * d];
+    if (faces.includes('f')) this.quad(P(u0, y0, d1), P(u1, y0, d1), P(u1, y1, d1), P(u0, y1, d1), uv, col, [F.nx, 0, F.nz]);
+    if (faces.includes('r')) this.quad(P(u1, y0, d1), P(u1, y0, d0), P(u1, y1, d0), P(u1, y1, d1), uv, col, [ax, 0, az]);
+    if (faces.includes('l')) this.quad(P(u0, y0, d0), P(u0, y0, d1), P(u0, y1, d1), P(u0, y1, d0), uv, col, [-ax, 0, -az]);
+    if (faces.includes('t')) this.quad(P(u0, y1, d1), P(u1, y1, d1), P(u1, y1, d0), P(u0, y1, d0), uv, col, [0, 1, 0]);
+    if (faces.includes('b')) this.quad(P(u0, y0, d0), P(u1, y0, d0), P(u1, y0, d1), P(u0, y0, d1), uv, col, [0, -1, 0]);
+  }
+  build() {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); return g;
+  }
+}
+class SB { // ตัวต่อหน้าป้ายนีออน
+  constructor() { this.p = []; this.u = []; this.l = []; this.s = []; this.i = []; }
+  quad(a, b, c, d, uv, w, h, type = rnd()) {
+    const k = this.p.length / 3, ph = rnd(); this.p.push(...a, ...b, ...c, ...d); this.u.push(uv[0], uv[1], uv[2], uv[1], uv[2], uv[3], uv[0], uv[3]);
+    this.l.push(0, 0, 1, 0, 1, 1, 0, 1); for (let q = 0; q < 4; q++) this.s.push(ph, type, w, h); this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  build() {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2));
+    g.setAttribute('aL', new THREE.Float32BufferAttribute(this.l, 2)); g.setAttribute('aS', new THREE.Float32BufferAttribute(this.s, 4)); g.setIndex(this.i); return g;
+  }
+}
+const chunks = new Map();
+const chunk = (x, z) => { const k = Math.floor((x + 420) / 60) + '_' + Math.floor((z + 150) / 60); if (!chunks.has(k)) chunks.set(k, { city: new QB(), sign: new SB(), prop: new GB() }); return chunks.get(k); };
+
+const GF = 4.2, FL = 3.3;
+const WALLS = [0xf0dfbd, 0xe2c98f, 0xbfd8cf, 0xe3b7a2, 0xb7c6de, 0xefd9ba, 0xd6c8b8, 0xdcd49c, 0xb4cdab, 0xe6b9ae, 0xcfa7b8];
+const AWN = [0xff4a3a, 0x2f8f5a, 0x2f6fc0, 0xffa01f, 0xd03a7a, 0x22a0a0];
+const FACADES = [[0, 6], [7, 12], [13, 16], [17, 19]];
+const DARK = lin(0x1a1622), STEEL = lin(0x54505e);
+
+// ป้ายแบบยื่นตั้งฉากกับตึก อ่านได้สองด้าน
+function bladeSign(F, u, y, w, h, d0, uv, type) {
+  const ch = chunk(F.x, F.z), t = .13, ax = F.nz, az = -F.nx, P = (uu, yy, d) => [F.x + ax * uu + F.nx * d, yy, F.z + az * uu + F.nz * d];
+  ch.city.box(F, u - t, u + t, y, y + h, d0, d0 + w, UV_WHITE, DARK);
+  const a = u + t + .02, b = u - t - .02, d1 = d0 + w;
+  ch.sign.quad(P(a, y, d1), P(a, y, d0), P(a, y + h, d0), P(a, y + h, d1), uv, w, h, type);
+  ch.sign.quad(P(b, y, d0), P(b, y, d1), P(b, y + h, d1), P(b, y + h, d0), uv, w, h, type);
+  for (const yy of [y + h * .15, y + h * .85]) ch.city.box(F, u - .04, u + .04, yy, yy + .08, -.1, d0, UV_WHITE, STEEL);
+}
+function wallSign(F, u, y, w, h, d, uv, type, depth = .22) {
+  const ch = chunk(F.x, F.z), ax = F.nz, az = -F.nx, P = (uu, yy, dd) => [F.x + ax * uu + F.nx * dd, yy, F.z + az * uu + F.nz * dd];
+  ch.city.box(F, u - w / 2, u + w / 2, y, y + h, d - depth, d, UV_WHITE, DARK);
+  const e = d + .02; ch.sign.quad(P(u - w / 2, y, e), P(u + w / 2, y, e), P(u + w / 2, y + h, e), P(u - w / 2, y + h, e), uv, w, h, type);
+}
+
+function shophouse(F, w, fl, st, end) {
+  const q = chunk(F.x, F.z).city, y0 = .16, H = GF + fl * FL, hw = w / 2, col = lin(pick(WALLS), R(.62, .95)), trim = lin(pick(WALLS), R(.7, 1));
+  const shut = rnd() < st.shut; q.box(F, -hw, hw, y0, GF, -1, 0, cellUV(shut ? RI(20, 23) : RI(0, 19), true), lin(0xffffff), 'f');
+  const fam = pick(FACADES);
+  for (let k = 0; k < fl; k++) q.box(F, -hw, hw, GF + k * FL, GF + (k + 1) * FL, -1, 0, cellUV(RI(fam[0], fam[1])), col, 'f');
+  const s0 = end & 1 ? .06 : 0, s1 = end & 2 ? .06 : 0;
+  q.box(F, -hw + s0, hw - s1, GF, H, -10, 0, UV_GRIME, col, 'lr');
+  q.box(F, -hw - .02, -hw + .26, y0, H, -.02, .3, UV_WHITE, trim, 'flr'); q.box(F, hw - .26, hw + .02, y0, H, -.02, .3, UV_WHITE, trim, 'flr');
+  for (let k = 0; k <= fl; k++) q.box(F, -hw, hw, GF + k * FL - .1, GF + k * FL + .1, 0, k ? .24 : .4, UV_WHITE, trim, 'ftb');
+  const ph = R(.5, 1.3); q.box(F, -hw, hw, H, H + ph, -.3, .16, UV_WHITE, col, 'flrt');
+  if (fam[0] === 0 || rnd() < .25) { q.box(F, -hw * .55, hw * .55, H + ph, H + ph + .5, -.25, .14, UV_WHITE, trim, 'flrt'); q.box(F, -hw * .28, hw * .28, H + ph + .5, H + ph + .95, -.2, .12, UV_WHITE, trim, 'flrt'); }
+  if (rnd() < .4) q.box(F, R(-hw, 0), R(.4, hw), H, H + R(1.6, 3), -6, -3, UV_GRIME, trim, 'flr');
+  // กันสาดผ้าใบ
+  if (rnd() < .62) {
+    const c = lin(pick(AWN), 1.15), ax = F.nz, az = -F.nx, P = (u, y, d) => [F.x + ax * u + F.nx * d, y, F.z + az * u + F.nz * d], u = hw - .3, ya = GF - .2, yb = GF - .85, d1 = R(1.4, 2);
+    q.quad(P(-u, yb, d1), P(u, yb, d1), P(u, ya, .2), P(-u, ya, .2), UV_STRIPE, c, [F.nx * .4, .9, F.nz * .4]);
+    q.quad(P(-u, ya, .2), P(u, ya, .2), P(u, yb, d1), P(-u, yb, d1), UV_STRIPE, c.map(v => v * .8), [0, -1, 0]);
+    q.box(F, -u, u, yb - .22, yb, d1 - .03, d1, UV_STRIPE, c, 'f');
+  }
+  // ป้ายนีออน
+  const N = st.neon; let y = GF + .3;
+  if (rnd() < N * .75) { const sw = w * R(.74, .92), sh = sw / 3; wallSign(F, 0, y, sw, sh, .55, hUV(RI(0, 15)), rnd()); }
+  let by = R(4.9, 6.2); const top = H + 3;
+  for (let k = 0; k < 3 && by < top; k++) {
+    if (rnd() > N * (k ? .55 : .9)) break;
+    const u = R(-hw * .7, hw * .7);
+    if (rnd() < .3 * N) { const bw = R(3, 4.6), bh = bw / 3; bladeSign(F, u, by, bw, bh, .55, hUV(RI(0, 15)), rnd()); by += bh + R(.3, .8); }
+    else { const big = st.giant && rnd() < st.giant, bw = big ? R(2.5, 3.3) : R(1.1, 1.9), bh = bw * 3; bladeSign(F, u, by, bw, bh, .5, vUV(RI(0, 23)), rnd()); by += bh + R(.3, .9); }
+  }
+  if (rnd() < N * .16) { const sw = w * 1.15; wallSign(F, 0, H + ph + .7, sw, sw / 3, -.6, hUV(RI(0, 15)), rnd()); q.box(F, -sw * .35, -sw * .35 + .12, H, H + ph + .8, -.9, -.78, UV_WHITE, STEEL); q.box(F, sw * .35 - .12, sw * .35, H, H + ph + .8, -.9, -.78, UV_WHITE, STEEL); }
+}
+const STY = {
+  yao: { neon: 1, fl: [2, 5], giant: .34, shut: .08 }, ck: { neon: .56, fl: [2, 5], giant: .1, shut: .3 }, sam: { neon: .62, fl: [1, 3], giant: .05, shut: .22 }, ver: { neon: .42, fl: [2, 4], giant: .06, shut: .42 }
+};
+function frontage(xa, za, xb, zb, nx, nz, st) { // จาก a ไป b ตามแนวขวามือของคนมอง
+  const L = Math.hypot(xb - xa, zb - za), dx = (xb - xa) / L, dz = (zb - za) / L, n = Math.round(L / 5.4), ws = Array.from({ length: n }, () => R(.85, 1.15)), sum = ws.reduce((a, b) => a + b, 0); let u = 0;
+  ws.forEach((k, i) => { const w = k / sum * L, c = u + w / 2; u += w; shophouse({ x: xa + dx * c, z: za + dz * c, nx, nz }, w, RI(st.fl[0], st.fl[1]), st, (i === 0 ? 1 : 0) | (i === n - 1 ? 2 : 0)); });
+}
+const walk = new QB();
+function pave(x0, x1, z0, z1) {
+  const F = { x: 0, z: 0, nx: 0, nz: 1 }, s = 1 / 2.4, w = lin(0xffffff), h = .16;
+  walk.quad([x0, h, z1], [x1, h, z1], [x1, h, z0], [x0, h, z0], [x0 * s, -z1 * s, x1 * s, -z0 * s], w, [0, 1, 0]);
+  walk.box(F, x0, x1, 0, h, z0, z1, [0, 0, .1, .1], w, 'flr'); walk.quad([x1, 0, z0], [x0, 0, z0], [x0, h, z0], [x1, h, z0], [0, 0, .1, .1], w, [0, 0, -1]);
+}
+const RST = [STY.ck, STY.yao, STY.sam];
+for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) {
+  const x0 = XR[i] + HX, x1 = XR[i + 1] - HX, z0 = ZR[j] + HZ[j], z1 = ZR[j + 1] - HZ[j + 1];
+  pave(x0, x1, z0, z1); const a = x0 + SW, b = x1 - SW, c = z0 + SW, d = z1 - SW; solids.push({ x0: a, x1: b, z0: c, z1: d });
+  frontage(b, c, a, c, 0, -1, RST[j]); frontage(a, d, b, d, 0, 1, RST[j + 1]); frontage(a, c, a, d, -1, 0, STY.ver); frontage(b, d, b, c, 1, 0, STY.ver);
+}
+{ // แนวตึกล้อมรอบแผนที่ + ลานวงเวียนโอเดียน
+  const N = Z0 - SW, S = Z1 + SW, WX = X0 - SW, E = X1 + SW, pN = PLAZA.z0 - SW, pS = PLAZA.z1 + SW, pE = PLAZA.x1 + SW;
+  pave(WX, E, N, Z0); pave(WX, E, Z1, S); pave(WX, X0, Z0, Z1); pave(X1, E, Z0, pN); pave(X1, E, pS, Z1); pave(X1, pE, pN, PLAZA.z0); pave(X1, pE, PLAZA.z1, pS); pave(PLAZA.x1, pE, PLAZA.z0, PLAZA.z1);
+  frontage(WX, N, E, N, 0, 1, STY.ck); frontage(E, S, WX, S, 0, -1, STY.sam); frontage(WX, S, WX, N, 1, 0, STY.ver);
+  frontage(E, N, E, pN, -1, 0, STY.ver); frontage(E, pS, E, S, -1, 0, STY.ver); frontage(E, pN, pE, pN, 0, 1, STY.yao); frontage(pE, pS, E, pS, 0, -1, STY.yao); frontage(pE, pN, pE, pS, -1, 0, STY.yao);
+  solids.push({ x0: -500, x1: 500, z0: N - 60, z1: N }, { x0: -500, x1: 500, z0: S, z1: S + 60 }, { x0: WX - 60, x1: WX, z0: -300, z1: 300 }, { x0: E, x1: 500, z0: -300, z1: pN }, { x0: E, x1: 500, z0: pS, z1: 300 }, { x0: pE, x1: 500, z0: -300, z1: 300 });
+  wallSign({ x: WX, z: 0, nx: 1, nz: 0 }, 0, 6.5, 21, 7, 1.6, hUV(0), .9, 1); wallSign({ x: pE, z: 0, nx: -1, nz: 0 }, 0, 9, 18, 6, 1.6, hUV(8), .9, 1);
+}
+const walkMat = (() => {
+  const [c, g] = cv(256, 256); g.fillStyle = '#6d6675'; g.fillRect(0, 0, 256, 256);
+  for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const v = RI(88, 128); g.fillStyle = `rgb(${v},${v - 6},${v + 6})`; g.fillRect(a * 64 + 2, b * 64 + 2, 60, 60); g.fillStyle = 'rgba(30,22,40,.25)'; for (let k = 0; k < 9; k++) g.fillRect(a * 64 + R(2, 58), b * 64 + R(2, 58), R(1, 5), R(1, 5)); g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = 2; g.strokeRect(a * 64 + 16, b * 64 + 16, 32, 32); }
+  const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return injectNeon(new THREE.MeshStandardMaterial({ map: t, roughness: .42, metalness: 0, vertexColors: true, envMapIntensity: .55 }), 'walk', .8, false);
+})();
+{ const m = new THREE.Mesh(walk.build(), walkMat); m.layers.set(1); scene.add(m); }
+
+/* ---- ซุ้มประตูจีน และซุ้มป้ายของแต่ละจุดส่ง ---- */
+function roofGeo(w, h, d, lift = .9) {
+  const g = new THREE.BoxGeometry(w, h, d, 18, 1, 6), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, p.getY(i) + lift * Math.pow(Math.abs(x) / (w / 2), 3) - Math.abs(z) * .5 + lift * .4 * Math.pow(Math.abs(z) / (d / 2), 4)); }
+  g.computeVertexNormals(); return g;
+}
+const GOLD = 0xffb52e, JADE = 0x0f7a55, REDP = 0xc4101c;
+function paifang(g) { // กว้าง ~15 สูง ~14 หันหน้าไปทาง ±z
+  for (const [x, h] of [[-6.2, 7.2], [-2.7, 9.6], [2.7, 9.6], [6.2, 7.2]]) {
+    g.cyl(.42, .46, h, x, h / 2 + .5, 0, REDP, { rough: .3, seg: 14, glow: .1 }).box(1.3, .9, 1.7, x, .9, 0, 0xb9b3aa).cyl(.52, .52, .35, x, h + .3, 0, GOLD, { metal: .8, rough: .3, glow: .25 });
+    g.cyl(.5, .5, .16, x, 1.55, 0, GOLD, { metal: .8, rough: .3 });
+  }
+  const beam = (w, y, h, x) => { g.box(w, h, .6, x, y, 0, 0x0d5f8a, { glow: .2 }).box(w, .14, .7, x, y + h / 2, 0, GOLD, { glow: .5 }).box(w, .14, .7, x, y - h / 2, 0, GOLD, { glow: .5 }); for (let k = -w / 2 + .4; k < w / 2; k += .62) g.box(.24, h * .5, .66, x + k, y, 0, k % 1.24 < .62 ? 0xff3b2e : 0x1ec98a, { glow: .35 }); };
+  beam(5.4, 6.6, .7, 0); beam(5.4, 9.5, .7, 0); beam(3.4, 5.4, .6, -4.5); beam(3.4, 5.4, .6, 4.5); beam(3.4, 7.1, .5, -4.5); beam(3.4, 7.1, .5, 4.5);
+  const roof = (w, x, y, d, l) => { g.add(roofGeo(w, .3, d, l), x, y, 0, JADE, { rough: .28, glow: .16 }); g.add(roofGeo(w * 1.02, .09, d * 1.04, l), x, y - .2, 0, GOLD, { glow: 1.1 }); g.box(w * .72, .24, .3, x, y + .28, 0, GOLD, { glow: .5 }); };
+  roof(8.2, 0, 11.4, 3.6, 1.1); roof(6.4, 0, 12.9, 2.8, 1); roof(5.4, -5.3, 8.9, 3, .9); roof(5.4, 5.3, 8.9, 3, .9);
+  g.sph(.38, 0, 13.7, 0, 0xff5a1e, { glow: 2.4 }); for (const s of [-1, 1]) { g.tor(.7, .12, s * 1.6, 13.55, 0, GOLD, { arc: PI * 1.3, rz: s < 0 ? 0 : PI * .7, glow: .9 }); g.sph(.2, s * 2.35, 13.75, 0, GOLD, { glow: .9 }); }
+}
+{
+  const g = chunk(PLAZA.cx, 0).prop; g.at(PLAZA.cx, 0, 0, PI / 2, 1.12); paifang(g);
+  g.at(PLAZA.cx, 0, 0); g.cyl(PLAZA.r, PLAZA.r, .5, 0, .25, 0, 0x8d8894, { seg: 40 }).cyl(PLAZA.r - .5, PLAZA.r - .5, .3, 0, .62, 0, 0x1d5b34, { seg: 40 });
+  for (let k = 0; k < 40; k++) { const a = k / 40 * TAU; g.box(1.14, .42, .12, Math.cos(a) * PLAZA.r, .24, Math.sin(a) * PLAZA.r, k % 2 ? 0xe8e2d2 : 0xc4101c, { ry: PI / 2 - a }); if (k % 2) g.sph(.3, Math.cos(a) * 6.3, .95, Math.sin(a) * 6.3, pick([0xff4fa8, 0xffb21f, 0xffffff, 0xff3a2a]), { seg: 7, segh: 5, glow: .25 }); }
+  g.base = null; for (const s of [-1, 1]) wallSign({ x: PLAZA.cx + s * .4, z: 0, nx: s, nz: 0 }, 0, 8.05, 5.4, 1.8, .16, hUV(16), .9);
+  addPost(PLAZA.cx, 0, PLAZA.r, 'island');
+  const h = chunk(0, -114).prop; h.at(0, 0, Z0 - SW + .9, 0, .86); paifang(h); h.base = null; wallSign({ x: 0, z: Z0 - SW + 1.2, nx: 0, nz: 1 }, 0, 6.2, 4.4, 1.47, .16, hUV(19), .9);
+}
+LANDMARKS.forEach((L, k) => {
+  if (k === 0) return;
+  const j = ZR.findIndex((z, q) => Math.abs(L.z - z) < HZ[q]), hor = j >= 0 && !XR.some(x => Math.abs(L.x - x) < HX);
+  const cx = hor ? L.x : XR.reduce((a, x) => Math.abs(x - L.x) < Math.abs(a - L.x) ? x : a), cz = hor ? ZR[j] : L.z, half = (hor ? HZ[j] : HX) + .7;
+  const g = chunk(cx, cz).prop; g.at(cx, 0, cz, hor ? PI / 2 : 0);
+  for (const s of [-1, 1]) { g.cyl(.24, .28, 8.4, s * half, 4.2, 0, REDP, { rough: .3, glow: .12 }).box(1, 1, 1, s * half, .6, 0, 0xa49a90).cyl(.32, .32, .2, s * half, 8.5, 0, GOLD, { glow: .6 }); addPost(cx + (hor ? 0 : s * half), cz + (hor ? s * half : 0), .5, 'post'); }
+  g.box(half * 2, .3, .3, 0, 8.2, 0, REDP, { glow: .2 }).box(half * 2, .12, .36, 0, 8.4, 0, GOLD, { glow: .9 }).box(half * 2, .22, .24, 0, 5.3, 0, REDP, { glow: .2 }); g.add(roofGeo(10.6, .24, 2.2, .7), 0, 8.95, 0, JADE, { glow: .18, rough: .3 }); g.add(roofGeo(10.8, .08, 2.3, .7), 0, 8.78, 0, GOLD, { glow: 1.1 }); g.base = null;
+  for (const s of [-1, 1]) wallSign(hor ? { x: cx, z: cz, nx: s, nz: 0 } : { x: cx, z: cz, nx: 0, nz: s }, 0, 5.45, 7.9, 2.63, .24, hUV(L.sign), .9);
+});
+
+/* ---- จุดยืนรอรถของผู้โดยสาร ---- */
+const SPOTS = [];
+for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) for (const s of [-1, 1]) for (const o of [36, 84]) { const x = XR[i] + o + R(-6, 6), cz = ZR[j] + s * HZ[j]; SPOTS.push({ x, z: cz - s * 2.5, sx: x, sz: cz + s * .9, face: s > 0 ? PI : 0 }); }
+for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) for (const s of [-1, 1]) { if (i === 5 && s > 0) continue; const z = ZR[j] + 50 + R(-10, 10), cx = XR[i] + s * HX; SPOTS.push({ x: cx - s * 2.3, z, sx: cx + s * .9, sz: z, face: s > 0 ? -PI / 2 : PI / 2 }); }
+const clearOf = (x, z, r) => !SPOTS.some(s => Math.hypot(s.x - x, s.z - z) < r) && !LANDMARKS.some(s => Math.hypot(s.x - x, s.z - z) < r + 2) && Math.hypot(START.x - x, START.z - z) > 11;
+
+/* ---- รถเข็นสตรีทฟู้ด: ร่มส้ม ไฟอุ่น ---- */
+const SKIN = [0xe8b48a, 0xd79b70, 0xc4875c, 0xf0c5a0];
+function personParts(g, x, y, z, ry, o = {}) { // ตัวคนโลว์โพลี สูง ~1.65
+  const s = g.base; const b = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(o.s || 1, o.s || 1, o.s || 1)); if (s) b.premultiply(s); g.base = b;
+  const sk = o.skin || pick(SKIN), leg = o.walk ? [3, 4] : [0, 0], pants = o.pants || 0x2b3350, sh = o.shirt || 0xffffff, mk = o.tint ? 1 : 0;
+  if (!o.sit) { g.box(.14, .82, .16, -.1, .42, 0, pants, { mask: leg[0] }).box(.14, .82, .16, .1, .42, 0, pants, { mask: leg[1] }).box(.15, .08, .27, -.1, .04, .04, 0x1a1a22, { mask: leg[0] }).box(.15, .08, .27, .1, .04, .04, 0x1a1a22, { mask: leg[1] }); }
+  else { g.box(.36, .15, .44, 0, .5, .2, pants).box(.13, .42, .13, -.1, .24, .38, pants).box(.13, .42, .13, .1, .24, .38, pants); }
+  const ty = o.sit ? .82 : 1.12;
+  g.rbox(.42, .58, .25, .09, 0, ty, 0, sh, { mask: mk }).cyl(.055, .06, .12, 0, ty + .33, 0, sk).sph(.135, 0, ty + .48, 0, sk, { seg: 10, segh: 8, sy: 1.12 }).add(new THREE.SphereGeometry(.15, 10, 6, 0, TAU, 0, PI * .56), 0, ty + .5, -.02, o.hair || 0x15121c);
+  if (!o.noArm) for (const q of [-1, 1]) g.tube(q * .25, ty + .22, 0, q * .3, ty - .2, o.sit ? .22 : .05, .055, sh, { mask: mk }).sph(.06, q * .3, ty - .24, o.sit ? .26 : .06, sk, { seg: 6, segh: 5 });
+  if (o.hat === 'straw') g.cyl(.3, .32, .03, 0, ty + .56, 0, 0xe8cf8e).cyl(.14, .16, .14, 0, ty + .63, 0, 0xe8cf8e).cyl(.165, .165, .04, 0, ty + .59, 0, 0xd1121f);
+  if (o.hat === 'cap') g.add(new THREE.SphereGeometry(.16, 10, 5, 0, TAU, 0, PI * .5), 0, ty + .51, 0, o.hatC || 0xff3a4a).box(.2, .025, .16, 0, ty + .53, .17, o.hatC || 0xff3a4a);
+  if (o.hat === 'cone') g.cyl(.02, .36, .2, 0, ty + .63, 0, 0xdcb870, { seg: 14 });
+  if (o.hat === 'bun') g.sph(.09, 0, ty + .68, -.05, o.hair || 0x15121c, { seg: 8, segh: 6 });
+  if (o.hat === 'chef') g.cyl(.17, .14, .2, 0, ty + .66, 0, 0xffffff);
+  if (o.pack) g.rbox(.34, .46, .2, .06, 0, ty + .02, -.22, o.pack).rbox(.24, .18, .08, .03, 0, ty - .06, -.34, 0x222736);
+  if (o.cam) g.box(.16, .11, .1, 0, ty + .02, .18, 0x15151c).cyl(.045, .045, .08, 0, ty + .02, .26, 0x333344, { rx: PI / 2, glow: 0 });
+  g.base = s; return g;
+}
+const carts = [];
+for (const s of [-1, 1]) for (let x = -288; x < 296; x += R(8.5, 13)) if (!nearCross(x, XR, HX, 9) && clearOf(x, s * 10.2, 12)) carts.push({ x, z: s * 10.3, ry: s > 0 ? 0 : PI, s });
+for (const s of [-1, 1]) for (let x = -280; x < 290; x += R(20, 34)) { if (!nearCross(x, XR, HX, 9) && clearOf(x, 100 + s * 6, 11)) carts.push({ x, z: 100 + s * 6.4, ry: s > 0 ? 0 : PI, s }); }
+carts.forEach(c => addPost(c.x, c.z, 1.15, 'cart'));
+{
+  const g = new GB(), ste = { rough: .25, metal: .85 };
+  g.box(2, .1, .84, 0, .96, 0, 0xcfd6dd, ste).box(1.94, .5, .78, 0, .66, 0, 0xffffff, { mask: 1, rough: .4 }).box(1.98, .07, .82, 0, .44, 0, 0xcfd6dd, ste);
+  for (const s of [-1, 1]) for (const d of [-1, 1]) g.cyl(.2, .2, .07, s * .72, .2, d * .34, 0x15151b, { rx: PI / 2 }).cyl(.08, .08, .08, s * .72, .2, d * .34, 0xaab0b8, { rx: PI / 2 });
+  g.box(1, .05, .7, -.45, 1.72, 0, 0xcfd6dd, ste).box(.94, .6, .02, -.45, 1.38, -.3, 0xffb14a, { glow: 1.5 }); for (const s of [-.94, .04]) for (const d of [-.33, .33]) g.box(.035, .72, .035, s, 1.36, d, 0xe8edf2, ste);
+  for (let k = 0; k < 5; k++) g.sph(.085, -.82 + k * .18, 1.42, 0, k % 2 ? 0xa03e12 : 0xc25a1c, { sy: 1.9, seg: 8, segh: 6, glow: .4, rough: .25 }).cyl(.008, .008, .14, -.82 + k * .18, 1.64, 0, 0x333333, { seg: 4 });
+  g.cyl(.3, .18, .14, .5, 1.07, .02, 0x22222a, { metal: .7, rough: .4, seg: 16 }).cyl(.27, .27, .02, .5, 1.13, .02, 0xffa63a, { glow: .8, seg: 16 }).cyl(.2, .2, .3, .82, 1.15, -.16, 0xd5dbe0, { ...ste, seg: 14 });
+  for (let k = 0; k < 6; k++) g.cyl(.07, .05, .06, .1 + (k % 3) * .16, 1.04 + Math.floor(k / 3) * .05, .3, 0xffffff, { seg: 10, glow: .15 });
+  g.cyl(.03, .03, 2.1, 0, 1.9, -.36, 0xe8edf2, ste);                                              // ร่มส้ม
+  g.cyl(.04, 1.75, .62, 0, 2.95, -.1, 0xff7a12, { seg: 10, open: true, glow: .5 }); g.add(new THREE.CylinderGeometry(.03, 1.7, .58, 10, 1, true).scale(-1, 1, 1), 0, 2.93, -.1, 0xff8a26, { glow: 1.35 });
+  for (let k = 0; k < 10; k++) { const a = (k + .5) / 10 * TAU; g.box(1.05, .17, .02, Math.sin(a) * 1.65, 2.57, Math.cos(a) * 1.65 - .1, k % 2 ? 0xffffff : 0xff7a12, { ry: a, glow: .45 }); }
+  g.sph(.12, .35, 2.28, .05, 0xffd79a, { glow: 7, seg: 10 }).sph(.12, -.45, 2.28, .05, 0xffd79a, { glow: 7, seg: 10 });        // หลอดไฟอุ่น
+  g.sph(.2, 1.02, 2.2, .3, 0xff2a18, { glow: 2.2, sy: .85 }).cyl(.08, .08, .05, 1.02, 2.38, .3, GOLD, { glow: 1 }).cyl(.06, .02, .2, 1.02, 1.95, .3, GOLD, { glow: .6 });
+  personParts(g, .45, 0, -.72, 0, { shirt: 0xffffff, hat: 'chef', skin: 0xd79b70 });
+  const cc = [0xe0182d, 0xffc21f, 0x1f8f58, 0x2c6fd0, 0xff6a1a];
+  scatter(g.build(), carts, c => c.x, (m, i, c) => { setInst(m, i, c.x, 0, c.z, c.ry); const k = lin(pick(cc)); m.tint.setXYZW(i, k[0], k[1], k[2], 1); });
+}
+{ // โต๊ะพับ เก้าอี้พลาสติกแดง และลูกค้า
+  const g = new GB(); g.cyl(.46, .46, .04, 0, .74, 0, 0xffd9e4, { seg: 18, rough: .3 }).cyl(.03, .03, .72, 0, .37, 0, 0xc0c6cc, { metal: .8, rough: .3 }).cyl(.26, .3, .03, 0, .02, 0, 0x9aa0a8);
+  for (const [x, z] of [[.8, 0], [-.8, 0], [0, .72]]) g.cyl(.14, .2, .44, x, .22, z, 0xf01c2c, { seg: 8, rough: .35, glow: .08 }).cyl(.17, .17, .04, x, .45, z, 0xff2e3c, { seg: 8, glow: .1 });
+  for (let k = 0; k < 4; k++) g.cyl(.09, .06, .07, Math.cos(k * 1.7) * .25, .8, Math.sin(k * 1.7) * .25, 0xffffff, { seg: 10 }); g.cyl(.04, .04, .22, .02, .86, .02, 0xc8501a, { seg: 8, glow: .3 });
+  personParts(g, .8, 0, 0, -PI / 2, { sit: 1, tint: 1 }); personParts(g, -.8, 0, 0, PI / 2, { sit: 1, shirt: 0xf6e6d0, hair: 0x3a2417, tint: 1 });
+  const list = []; carts.forEach(c => { for (const o of [-2.1, .4, 2.7]) if (rnd() < .72) list.push([c.x + o + R(-.3, .3), c.z + c.s * R(3, 3.5)]); });
+  scatter(g.build(), list, p => p[0], (m, i, p) => { setInst(m, i, p[0], .16, p[1], R(0, TAU)); const k = lin(new THREE.Color().setHSL(rnd(), .65, .6)); m.tint.setXYZW(i, k[0], k[1], k[2], 1); });
+}
+
+/* ---- เสาไฟ, สายไฟระโยงระยาง, โคมแดงข้ามถนน ---- */
+const lampPts = [], wires = [];
+{
+  const add = (x, z, dx, dz) => { if (LANDMARKS.every(L => Math.hypot(L.x - x, L.z - z) > 6) && !SPOTS.some(s => Math.hypot(s.sx - x, s.sz - z) < 2.5)) { lampPts.push({ x, z, dx, dz }); addPost(x, z, .22, 'lamp'); } };
+  for (let j = 0; j < 3; j++) for (let x = X0 + 22; x < X1 - 10; x += 30) if (!nearCross(x, XR, HX, 5)) for (const s of [-1, 1]) if ((Math.round((x - X0) / 30) + (s > 0 ? 1 : 0)) % 2 === 0) add(x, ZR[j] + s * (HZ[j] + .55), 0, -s);
+  for (let i = 0; i < 6; i++) for (let z = Z0 + 34; z < Z1 - 10; z += 27) if (!nearCross(z, ZR, HZ, 5)) for (const s of [-1, 1]) if ((Math.round(z / 27) + (s > 0 ? 1 : 0)) % 2 === 0 && !(i === 5 && s > 0 && Math.abs(z) < 42)) add(XR[i] + s * (HX + .55), z, -s, 0);
+  for (const a of [.7, 2.4, 3.9, 5.5]) add(PLAZA.cx + Math.cos(a) * 21, Math.sin(a) * 26, 0, 1);
+  const g = new GB(); g.cyl(.07, .11, 7, 0, 3.5, 0, 0x2f5a48, { rough: .4, metal: .3 }).cyl(.2, .26, .5, 0, .3, 0, 0x2f5a48).tube(0, 6.9, 0, 0, 7.3, 1.7, .05, 0x2f5a48).rbox(.3, .14, .7, .06, 0, 7.28, 1.9, 0x39443f).box(.22, .04, .56, 0, 7.19, 1.9, 0xffe2ae, { glow: 7 }).tor(.35, .03, 0, 6.35, .35, GOLD, { ry: PI / 2, glow: .4 }).sph(.1, 0, 7.05, 0, GOLD, { glow: .5 });
+  scatter(g.build(), lampPts, p => p.x, (m, i, p) => setInst(m, i, p.x, .1, p.z, Math.atan2(p.dx, p.dz)));
+
+  const pole = new GB(), P = []; pole.box(.26, 8.4, .26, 0, 4.2, 0, 0x7a766e).box(1.7, .1, .1, 0, 7.6, 0, 0x4e4a44).box(1.4, .1, .1, 0, 6.8, 0, 0x4e4a44).cyl(.28, .28, .7, .42, 6.1, 0, 0x5c6066, { seg: 10 });
+  const line = (a, b, sag) => { let p = a; for (let k = 1; k <= 7; k++) { const t = k / 7, q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - sag * 4 * t * (1 - t), lerp(a[2], b[2], t)]; wires.push(...p, ...q); p = q; } };
+  const run = (pts, ry) => pts.forEach((p, k) => { P.push([p[0], p[1], ry]); const n = pts[k + 1]; if (n) for (let q = 0; q < 8; q++) { const o = -.75 + q * .2, y = q < 4 ? 7.65 : 6.85 - q * .1, c = Math.cos(ry), s = Math.sin(ry); line([p[0] + c * o, y, p[1] - s * o], [n[0] + c * o, y, n[1] - s * o], R(.3, 1)); } });
+  const seq = (a, b, st) => { const r = []; for (let v = a; v <= b; v += st) r.push(v); return r; };
+  run(seq(-300, 300, 30).map(x => [x + 6, Z0 - 3.6]), PI / 2); for (const i of [0, 1, 2, 3, 4]) run(seq(Z0 + 26, -18, 24).map(z => [XR[i] + HX + 3.7, z]), 0), run(seq(20, Z1 - 14, 24).map(z => [XR[i] + HX + 3.7, z]), 0);
+  scatter(pole.build(), P, p => p[0], (m, i, p) => setInst(m, i, p[0], .1, p[1], p[2]));
+
+  const L = []; // โคมแดง
+  const str = (x0, z0, x1, z1, y, sag, n) => { line([x0, y, z0], [x1, y, z1], sag); for (let k = 1; k < n; k++) { const t = k / n; L.push([lerp(x0, x1, t), y - sag * 4 * t * (1 - t) - .42, lerp(z0, z1, t)]); } };
+  for (let x = X0 + 14; x < X1 - 6; x += 12.5) if (!nearCross(x, XR, HX, 2)) str(x, -HZ[1] - SW + .3, x + R(-2, 2), HZ[1] + SW - .3, R(10.5, 12.5), R(1.4, 2.4), 11);
+  for (let x = X0 + 12; x < X1 - 6; x += 9) if (!nearCross(x, XR, HX, 2)) str(x, 100 - HZ[2] - SW + .3, x + R(-1, 1), 100 + HZ[2] + SW - .3, R(6.6, 7.4), R(.9, 1.4), 8);
+  for (const i of [1, 3, 4]) for (let z = Z0 + 40; z < Z1 - 12; z += 15) if (!nearCross(z, ZR, HZ, 5)) str(XR[i] - HX - SW + .3, z, XR[i] + HX + SW - .3, z, R(8, 9), 1.4, 7);
+  const lg = new GB(); lg.sph(.38, 0, 0, 0, 0xffffff, { sy: .82, seg: 10, segh: 7, glow: 1.75, mask: 1 }).cyl(.16, .16, .07, 0, .32, 0, GOLD, { glow: .8, seg: 8 }).cyl(.16, .16, .07, 0, -.32, 0, GOLD, { glow: .8, seg: 8 }).cyl(.05, .015, .34, 0, -.52, 0, GOLD, { glow: .6, seg: 5 });
+  scatter(lg.build(), L, p => p[0], (lm, i, p) => { setInst(lm, i, p[0], p[1], p[2], R(0, 3), R(.85, 1.15), R(-.08, .08)); const k = lin(rnd() < .86 ? 0xff1c10 : 0xff8a14); lm.tint.setXYZW(i, k[0], k[1], k[2], 1); });
+  const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); const wl = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x07050f })); wl.layers.set(1); scene.add(wl);
+}
+
+/* ---- รวม chunk ของเมืองเข้าฉาก ---- */
+for (const ch of chunks.values()) {
+  if (ch.city.i.length) scene.add(new THREE.Mesh(ch.city.build(), cityMat));
+  if (ch.sign.i.length) scene.add(new THREE.Mesh(ch.sign.build(), signMat));
+  if (ch.prop.i.length) scene.add(new THREE.Mesh(ch.prop.build(), uberMat));
+}
+
+/* ---- ท้องฟ้า พระจันทร์ และตึกสูงไกลๆ ---- */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: { uFogC: { value: FOG } },
+  vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `varying vec3 vD; uniform vec3 uFogC; float h2(vec3 p){ return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5); }
+    void main(){ vec3 d=normalize(vD); float y=max(d.y,0.);
+      vec3 c=mix(uFogC*1.12,vec3(.013,.012,.062),smoothstep(0.,.5,y)); c+=vec3(.10,.018,.075)*exp(-y*7.);
+      vec3 q=d*150., g=floor(q); float s=h2(g); c+=step(.9955,s)*smoothstep(.22,.05,length(fract(q)-.5))*smoothstep(.12,.4,y)*(.3+1.2*h2(g+3.))*vec3(.8,.85,1.);
+      float m=dot(d,normalize(vec3(.62,.42,-.5))); c+=vec3(1.5,1.35,1.05)*smoothstep(.9991,.9994,m)+vec3(.12,.1,.13)*pow(max(m,0.),180.);
+      gl_FragColor=vec4(c,1.); }`
+})); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
+{
+  const [c, g] = cv(128, 256); g.fillStyle = '#0c0a1c'; g.fillRect(0, 0, 128, 256); for (let y = 0; y < 32; y++) for (let x = 0; x < 16; x++) if (rnd() < .34) { g.fillStyle = pick(['#ffd08a', '#ffe9c4', '#a8c8ff', '#ff9a5a']); g.globalAlpha = R(.3, 1); g.fillRect(x * 8 + 2, y * 8 + 2, 5, 4); } g.globalAlpha = 1;
+  const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; const q = new QB(), b = new GB();
+  for (let k = 0; k < 64; k++) { const a = k / 64 * TAU + R(-.04, .04), r = R(1.18, 1.7), x = Math.cos(a) * 390 * r, z = Math.sin(a) * 200 * r, w = R(14, 30), h = R(38, 120), F = { x, z, nx: 0, nz: 1 }; q.box(F, -w / 2, w / 2, 0, h, -w / 2, w / 2, [0, 0, w / 52, h / 104], [1, 1, 1], 'flr'); q.quad([x + w / 2, 0, z - w / 2], [x - w / 2, 0, z - w / 2], [x - w / 2, h, z - w / 2], [x + w / 2, h, z - w / 2], [0, 0, w / 52, h / 104], [1, 1, 1], [0, 0, -1]); if (rnd() < .6) b.sph(1, x, h + 2, z, 0xff2a1a, { glow: 2, seg: 6, segh: 4 }); }
+  scene.add(new THREE.Mesh(q.build(), new THREE.ShaderMaterial({ uniforms: { map: { value: t }, uFogC: { value: FOG } }, vertexShader: 'varying vec2 vUv; varying float vY; void main(){ vUv=uv; vY=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D map; uniform vec3 uFogC; varying vec2 vUv; varying float vY; void main(){ gl_FragColor=vec4(mix(uFogC,texture2D(map,vUv).rgb*.75+uFogC*.25,smoothstep(12.,75.,vY)*.75),1.); }' })));
+}
+
+/* ---- ถนนยางมะตอยเปียก: สะท้อนภาพจริง + แอ่งน้ำ + เส้นจราจร วาดในเชดเดอร์ ---- */
+const ground = new Reflector(new THREE.PlaneGeometry(1000, 700), {
+  textureWidth: 960, textureHeight: 540, multisample: 0, clipBias: .003,
+  shader: {
+    name: 'WetRoad', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
+    vertexShader: 'uniform mat4 textureMatrix; varying vec4 vR; varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vR=textureMatrix*vec4(position,1.); gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader: `
+      uniform sampler2D tDiffuse,tNoise; uniform float uTime,uDen,uHeadI; uniform vec3 uHead,uFogC; uniform vec2 uHeadDir; varying vec4 vR; varying vec3 vW;
+      ${GLSL_NEON}
+      float ln(float v,float c,float hw,float aa){ return clamp(.5-(abs(v-c)-hw)/aa,0.,1.)*clamp(hw*2.5/aa,0.,1.); }
+      float bar(float v,float per,float duty,float aa){ float f=abs(fract(v/per)-.5)*per-duty*per*.5; return mix(clamp(.5-f/aa,0.,1.),duty,clamp(aa/per*1.5-.25,0.,1.)); }
+      void main(){
+        vec2 p=vW.xz, fw=fwidth(p)+.004;
+        vec4 n1=texture2D(tNoise,p*.23), n2=texture2D(tNoise,p*.017+.13), n3=texture2D(tNoise,p*.061);
+        float wet=smoothstep(.47,.6,n2.b*.68+n3.b*.32);
+        // ---- เส้นจราจร ----
+        float ix=floor((p.x+360.)/120.), dx=p.x+300.-120.*ix, jz=floor((p.y+150.)/100.), dz=p.y+100.-100.*jz, hz=jz<.5?10.:(jz<1.5?12.:7.);
+        bool onH=abs(dz)<hz, onV=abs(dx)<7.5; float wp=0., yp=0.;
+        if(onH&&!onV&&abs(p.x)<307.5){
+          float ad=abs(dz), ax=abs(dx)-7.5;
+          if(ax>5.8){ yp=max(ln(ad,.17,.07,fw.y),0.); wp=ln(ad,hz-.3,.07,fw.y);
+            float da=bar(p.x,6.,.5,fw.x); if(jz<1.5) wp=max(wp,ln(ad,4.02,.075,fw.y)*da); if(jz>.5&&jz<1.5) wp=max(wp,ln(ad,7.9,.075,fw.y)*da); if(jz>1.5) wp=max(wp,ln(ad,4.6,.06,fw.y)*da); }
+          else if(ax>.9&&ax<4.3) wp=bar(p.y,1.15,.5,fw.y); else if(ax>4.95&&ax<5.5&&dx*dz>0.) wp=1.;
+        } else if(onV&&!onH&&abs(p.y)<110.){
+          float ad=abs(dx), az=abs(dz)-hz;
+          if(az>5.8){ yp=ln(ad,.17,.07,fw.x); wp=max(ln(ad,7.2,.07,fw.x),ln(ad,4.7,.06,fw.x)*bar(p.y,6.,.5,fw.y)); }
+          else if(az>.9&&az<4.3) wp=bar(p.x,1.15,.5,fw.x); else if(az>4.95&&az<5.5&&dx*dz<0.) wp=1.;
+        } else if(p.x>307.5){ float r=length(p-vec2(${PLAZA.cx}.,0.)), a=atan(p.y,p.x-${PLAZA.cx}.); wp=max(ln(r,8.3,.08,fw.x),ln(r,14.,.08,fw.x)*step(.5,fract(a*9.55))); }
+        float wear=smoothstep(.2,.55,n1.a*.6+n3.r*.55);
+        wp*=wear*.85; yp*=wear*.9;
+        // ---- เนื้อยางมะตอย ----
+        float gr=n1.r*.6+n1.g*.4; vec3 alb=mix(vec3(.030,.029,.036),vec3(.074,.070,.080),gr)*(.72+.5*n3.a); alb*=mix(1.,.55,wet);
+        alb=mix(alb,vec3(.5,.49,.45),wp); alb=mix(alb,vec3(.6,.38,.03),yp);
+        vec3 V=cameraPosition-vW; float dist=length(V); V/=dist;
+        vec2 hd=p-uHead.xz; float al=dot(hd,uHeadDir), sd=dot(hd,vec2(-uHeadDir.y,uHeadDir.x)), sp=.55+max(al,0.)*.27;
+        float beam=(exp(-(sd-.42-al*.05)*(sd-.42-al*.05)/(sp*sp)*1.6)+exp(-(sd+.42+al*.05)*(sd+.42+al*.05)/(sp*sp)*1.6))*smoothstep(.2,3.5,al)*exp(-max(al,0.)*.055)*uHeadI;
+        vec3 nf=neonField(vec3(p.x,0.,p.y));
+        vec3 col=alb*(vec3(.17,.14,.3)+nf*1.15+vec3(1.,.82,.55)*beam*2.6);
+        // ---- ภาพสะท้อน ----
+        float fres=.05+.95*pow(clamp(1.-V.y,0.,1.),4.2), rough=mix(1.,.1,wet), near=1./(1.+dist*.06);
+        vec2 dn=vec2(n1.r-.5,n1.g-.5)+(n3.ra-.5)*.8; vec2 rp=vec2(sin(p.x*9.+uTime*2.1)+sin(p.y*11.-uTime*1.7),cos(p.y*8.+uTime*1.9))*.0011*wet;
+        vec2 uv=vR.xy/vR.w+dn*vec2(.018,.05)*mix(1.,.1,wet)*(.35+near)+rp; vec3 rf=vec3(0.); float tw=0.;
+        for(int i=0;i<7;i++){ float t=(float(i)-2.)/6.; float k=1.-abs(t)*.75; rf+=min(textureLod(tDiffuse,uv+vec2(dn.x*.006,t*.10*rough),rough*3.4).rgb,vec3(5.))*k; tw+=k; }
+        rf/=tw;
+        col+=rf*mix(.42,.95,wet)*mix(.30,1.,fres)*(1.-.45*wp)*(.82+.36*gr);
+        float f=1.-exp(-uDen*uDen*dist*dist); gl_FragColor=vec4(mix(col,uFogC,f),1.);
+      }`
+  }
+});
+ground.rotation.x = -PI / 2; ground.frustumCulled = false; scene.add(ground);
+Object.assign(ground.material.uniforms, { tNoise: { value: noiseTex }, uTime: U.uTime, uDen: { value: FOGD }, uHeadI: U.uHeadI, uHead: U.uHead, uHeadDir: U.uHeadDir, uFogC: { value: FOG } });
+{ const rt = ground.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter; }
+
+/* ---- แสง/เงาแบบแปะพื้น (instanced decal) ---- */
+const decalMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uDen: { value: FOGD } },
+  vertexShader: 'attribute vec4 iTint; varying vec4 vT; varying vec2 vU; varying float vD; void main(){ vT=iTint; vU=uv*2.-1.; vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.); vD=length(mv.xyz); gl_Position=projectionMatrix*mv; }',
+  fragmentShader: `varying vec4 vT; varying vec2 vU; varying float vD; uniform float uDen; void main(){ float f=exp(-uDen*uDen*vD*vD); float r=length(vU);
+    if(vT.w<-.01){ float a=smoothstep(1.,.35,length(pow(abs(vU),vec2(1.6))))*-vT.w; gl_FragColor=vec4(0.,0.,0.,a*f); return; }
+    float k; if(vT.w>.5){ float al=vU.y*.5+.5; k=exp(-vU.x*vU.x/((.18+al*.62)*(.18+al*.62))*2.6)*smoothstep(0.,.1,al)*pow(max(0.,1.-al),1.5)*1.5; } else k=pow(max(0.,1.-r),1.9);
+    gl_FragColor=vec4(vT.rgb*k*f,0.); }`
+});
+function decals(n) { const g = new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2).rotateY(PI); const m = instanced(g, n, decalMat); m.layers.set(1); m.renderOrder = 2; return m; }
+const _ds = new THREE.Vector3();
+function setDecal(m, i, x, y, z, ry, sx, sz, r, g, b, a) { m.setMatrixAt(i, _im.compose(_ip.set(x, y, z), _iq.setFromEuler(_ie.set(0, ry, 0)), _ds.set(sx, 1, sz))); m.tint.setXYZW(i, r, g, b, a); }
+{
+  const m = decals(carts.length + lampPts.length); let i = 0;
+  carts.forEach(c => setDecal(m, i++, c.x, .19, c.z + c.s * .4, 0, 5.2, 4.4, .5, .235, .06, 0)); lampPts.forEach(p => setDecal(m, i++, p.x + p.dx * 2, .185, p.z + p.dz * 2, 0, 8, 8, .16, .115, .06, 0));
+}
+
+/* =====================================================================
+   7. Environment map จากแสงนีออนจำลอง (ใช้สะท้อนบนสีรถและโครเมียม)
+   ===================================================================== */
+{
+  const s = new THREE.Scene(); s.background = new THREE.Color(0x120a30); const add = (x, y, z, w, h, d, c, k) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); s.add(m); };
+  for (let k = 0; k < 26; k++) { const side = k % 2 ? 1 : -1; add(side * R(9, 14), R(1, 9), R(-26, 26), .6, R(2, 6), R(1, 2.4), pick([0xff2fb4, 0x1fdcff, 0xffb021, 0xff2a33, 0xffc56e]), R(3, 9)); }
+  for (let k = 0; k < 6; k++) add(R(-5, 5), 11, -24 + k * 9, 1.6, .3, .7, 0xffe2ae, 12); add(0, -3, 0, 60, .5, 60, 0x1a1230, .8); add(0, 3, -34, 26, 3, 1, 0xff4a80, 2); add(0, 3, 34, 26, 3, 1, 0x38a0ff, 2);
+  const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, .02).texture; scene.environmentIntensity = .9; p.dispose();
+}
+
+/* =====================================================================
+   8. ตุ๊กตุ๊ก
+   ===================================================================== */
+const TUK = { wr: .29, fz: 1.14, rz: -.88, rx: .6 };
+function wheelParts(g, x, y, z, r = TUK.wr) {
+  g.add(new THREE.TorusGeometry(r - .075, .08, 8, 20), x, y, z, 0x101014, { ry: PI / 2, rough: .8 }).cyl(r * .56, r * .56, .1, x, y, z, 0xdfe6f0, { rz: PI / 2, ...CHROME, seg: 14 });
+  for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; g.box(.115, r * .5, .035, x, y + Math.cos(a) * r * .3, z + Math.sin(a) * r * .3, 0x2a2a33, { rx: a }); } g.sph(.05, x, y, z, 0xff2a33, { sx: 1.6, rough: .3 });
+}
+function tukBody(g, c) { // c = {a: สีหลัก, b: สีคาด, r: สีแดง, roof}
+  const { a, b, r } = c;
+  g.rbox(1.24, .1, 2.35, .04, 0, .42, -.12, 0x17171f).box(1.3, .09, 1.1, 0, .4, .02, r, GLOSS);
+  // แก้มข้างหลังโค้ง มีซุ้มล้อ
+  const s = new THREE.Shape(); s.moveTo(-1.42, .36); s.lineTo(-1.47, .9); s.quadraticCurveTo(-1.47, 1.04, -1.34, 1.04); s.lineTo(-.72, 1.04); s.quadraticCurveTo(-.46, 1.03, -.38, .74); s.quadraticCurveTo(-.3, .47, -.04, .46); s.lineTo(-.04, .36); s.lineTo(-.53, .36); s.absarc(TUK.rz, .3, .355, .17, PI - .17, false); s.lineTo(-1.42, .36);
+  for (const q of [-1, 1]) {
+    g.ext(s, .06, .025, q * .67 + .03, 0, 0, a, { ry: -PI / 2, ...GLOSS });
+    g.tube(q * .72, .93, -1.42, q * .72, .93, -.62, .032, b, { ...GLOSS, glow: .12 }).tube(q * .72, .93, -.62, q * .72, .62, -.36, .032, b, { ...GLOSS, glow: .12 }).tube(q * .72, .84, -1.42, q * .72, .84, -.64, .02, r, GLOSS);
+    g.add(new THREE.TorusGeometry(.375, .035, 6, 14, PI), q * .7, .3, TUK.rz, r, { ry: PI / 2, ...GLOSS });
+    g.tube(q * .66, 1.12, -1.36, q * .66, 1.12, -.55, .024, 0xe8eef5, CHROME).tube(q * .66, 1.12, -.55, q * .64, .5, -.22, .024, 0xe8eef5, CHROME);       // ราวโครเมียม
+    g.tube(q * .64, .95, -1.4, q * .62, 1.9, -1.36, .03, 0xe8eef5, CHROME).tube(q * .62, .44, .3, q * .62, 1.92, .26, .028, 0xe8eef5, CHROME).tube(q * .57, 1.04, 1.0, q * .55, 1.9, .72, .03, 0xe8eef5, CHROME);
+    g.box(.03, .05, 1.05, q * .665, .47, -.02, 0xffffff, { mask: 5, glow: 1.7 });                                                                    // LED ชายล่าง
+    g.box(.025, .035, 2.1, q * .66, 1.86, -.3, 0xffffff, { mask: 5, glow: 2.1 });                                                                    // LED ใต้หลังคา
+  }
+  // เบาะและพนักพิง
+  g.box(1.24, .3, .74, 0, .6, -1.06, 0x23232d).rbox(1.16, .16, .62, .06, 0, .8, -1.0, 0xc4141f, { rough: .35 }).rbox(1.16, .5, .13, .05, 0, 1.1, -1.32, 0xc4141f, { rough: .35, rx: -.1 });
+  for (let k = -3; k <= 3; k++) g.box(.012, .46, .02, k * .16, 1.1, -1.25, 0x7a0a12, { rx: -.1 });
+  g.rbox(.62, .13, .36, .05, 0, .82, .2, 0x20202a, { rough: .4 }).box(.5, .34, .3, 0, .6, .2, 0x1a1a22);
+  // หน้ารถโค้งมน
+  const f = new THREE.Shape(); f.moveTo(-.6, -.5); f.lineTo(-.62, -.92); f.bezierCurveTo(-.6, -1.22, -.42, -1.44, 0, -1.47); f.bezierCurveTo(.42, -1.44, .6, -1.22, .62, -.92); f.lineTo(.6, -.5); f.lineTo(-.6, -.5);
+  g.ext(f, .42, .045, 0, .5, 0, a, { rx: -PI / 2, ...GLOSS }); g.ext(f, .07, .035, 0, .97, 0, b, { rx: -PI / 2, ...GLOSS, glow: .08, sx: .97, sy: .985 }); g.ext(f, .05, .03, 0, .48, 0, r, { rx: -PI / 2, ...GLOSS, sx: 1.02, sy: 1.01 });
+  g.rbox(.34, .26, .06, .03, 0, .78, 1.5, r, { ...GLOSS, rx: -.03 }).rbox(.26, .05, .05, .02, 0, .84, 1.535, 0xe8eef5, CHROME).rbox(.26, .05, .05, .02, 0, .75, 1.535, 0xe8eef5, CHROME).cyl(.05, .05, .04, 0, .795, 1.55, b, { rx: PI / 2, glow: .7 });
+  g.rbox(1.0, .16, .22, .05, 0, 1.1, .92, 0x1c1c26); // แผงหน้าปัด
+  // บังโคลนล้อหน้า + โช้ก
+  g.add(new THREE.CylinderGeometry(.385, .385, .22, 16, 1, true, .12, PI * .82), 0, TUK.wr, TUK.fz, r, { rz: PI / 2, ry: 0, ...GLOSS });
+  for (const q of [-1, 1]) g.tube(q * .12, TUK.wr, TUK.fz, q * .12, .72, TUK.fz - .16, .026, 0xe8eef5, CHROME);
+  // ไฟหน้ากลมคู่
+  for (const q of [-1, 1]) g.cyl(.155, .12, .2, q * .4, .84, 1.36, 0xe8eef5, { rx: PI / 2, ...CHROME, seg: 18 }).tor(.15, .022, q * .4, .84, 1.46, 0xe8eef5, { ...CHROME, segh: 20 }).sph(.128, q * .4, .84, 1.44, 0xfff0c8, { glow: 6, sz: .4, seg: 14 }).sph(.045, q * .55, .64, 1.24, 0xff9a1a, { glow: 2.4, seg: 8, segh: 6 });
+  // กระจกหน้า กรอบ ใบปัด
+  g.tube(-.57, 1.05, 1.0, .57, 1.05, 1.0, .026, 0xe8eef5, CHROME).tube(-.54, 1.8, .755, .54, 1.8, .755, .024, 0xe8eef5, CHROME).tube(0, 1.06, 1.0, .22, 1.5, .87, .01, 0x15151c);
+  for (const q of [-1, 1]) g.tube(q * .58, 1.18, .95, q * .84, 1.34, .98, .014, 0xe8eef5, CHROME).rbox(.05, .16, .12, .02, q * .86, 1.36, .97, 0xe8eef5, CHROME);
+  // พวงมาลัยดอกไม้หน้ารถ
+  for (let k = 0; k < 14; k++) { const t = k / 14 * TAU; g.sph(.03, Math.sin(t) * .09, 1.62 + Math.cos(t) * .12, .73, k % 4 ? 0xffffff : 0xffb000, { seg: 6, segh: 4, glow: .35 }); } g.sph(.035, 0, 1.46, .74, 0xe0182d, { seg: 6, segh: 4, glow: .5 });
+  // หลังคาผ้าใบโค้ง
+  const roof = (w, h, d, y, col, o) => { const q = new THREE.BoxGeometry(w, h, d, 14, 1, 14), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i) / (w / 2), Z = p.getZ(i) / (d / 2); p.setY(i, p.getY(i) - .15 * X * X - .07 * Math.pow(Z, 4)); } q.computeVertexNormals(); g.add(q, 0, y, -.3, col, o); };
+  roof(1.46, .06, 2.4, 2.09, c.roof, { rough: .5 }); roof(.5, .07, 2.42, 2.105, a, { rough: .5 }); roof(1.5, .05, 2.46, 2.055, r, { rough: .5 }); roof(1.36, .03, 2.3, 2.03, 0xf3ead8, { rough: .8, glow: .1 });
+  for (const q of [-1, 1]) { g.box(.03, .12, 2.36, q * .735, 1.87, -.3, a, { rough: .6 }); for (let k = 0; k < 17; k++) g.cyl(.045, 0, .09, q * .735, 1.775, -1.42 + k * .14, k % 2 ? b : r, { seg: 4, glow: .15 }); }
+  g.box(1.44, .1, .03, 0, 1.86, .87, a, { rough: .6 }).box(1.44, .1, .03, 0, 1.86, -1.5, a, { rough: .6 });
+  // ท้ายรถ: กันชน ท่อไอเสีย บังโคลน
+  g.rbox(1.3, .62, .07, .03, 0, .7, -1.47, a, GLOSS).box(1.32, .05, .03, 0, .99, -1.51, b, { ...GLOSS, glow: .12 }).box(1.32, .05, .03, 0, .42, -1.51, r, GLOSS);
+  g.tube(-.62, .36, -1.6, .62, .36, -1.6, .035, 0xe8eef5, CHROME).tube(-.5, .36, -1.6, -.5, .42, -1.44, .025, 0xe8eef5, CHROME).tube(.5, .36, -1.6, .5, .42, -1.44, .025, 0xe8eef5, CHROME);
+  for (const q of [-1, 1]) g.box(.2, .22, .015, q * TUK.rx, .2, -1.32, 0x111116).cyl(.055, .055, .34, q * .34, .27, -1.5, 0xe8eef5, { rx: PI / 2, ...CHROME }).cyl(.04, .04, .02, q * .34, .27, -1.675, 0x08080a, { rx: PI / 2 });
+}
+
+const tuk = new THREE.Group(), chassis = new THREE.Group(); tuk.add(chassis); scene.add(tuk); tuk.scale.setScalar(1.12);
+const TK = {};
+{
+  const g = new GB(); tukBody(g, { a: 0x1240e0, b: 0xffc400, r: 0xe0142a, roof: 0xffc400 }); chassis.add(new THREE.Mesh(g.build(), uberMat));
+  // แผ่นภาพ: ท้ายรถ ป้ายทะเบียน ป้ายหน้า/หลังหลังคา
+  const [c, k] = cv(1024, 512); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#1240e0'; k.fillRect(0, 0, 1024, 512);
+  { const q = k.createLinearGradient(0, 0, 1024, 0); q.addColorStop(0, '#0d2fb4'); q.addColorStop(.5, '#1d58ff'); q.addColorStop(1, '#0d2fb4'); k.fillStyle = q; k.fillRect(0, 0, 1024, 300); }
+  for (const s of [-1, 1]) for (let r = 0; r < 4; r++) { k.strokeStyle = ['#ffc400', '#ff2f3f', '#fff', '#ffc400'][r]; k.lineWidth = 8; k.beginPath(); for (let t = 0; t < 1; t += .04) { const a = t * 5.4, rr = 78 * (1 - t) + 8; const X = 512 + s * (372 - r * 26 + Math.cos(a) * rr * .5), Y = 150 + Math.sin(a) * rr + (r - 1.5) * 8; t ? k.lineTo(X, Y) : k.moveTo(X, Y); } k.stroke(); }
+  k.font = `800 118px ${TH}`; k.lineJoin = 'round'; k.lineWidth = 20; k.strokeStyle = '#7a0716'; k.strokeText('ทะลุเยาวราช', 512, 142); k.fillStyle = '#ffd23a'; k.fillText('ทะลุเยาวราช', 512, 142); k.font = `700 46px ${ZH}`; k.fillStyle = '#fff'; k.fillText('耀 華 力 路 · 發 發 發', 512, 248);
+  k.fillStyle = '#ffc91f'; k.fillRect(0, 300, 512, 212); k.strokeStyle = '#15121c'; k.lineWidth = 9; k.strokeRect(12, 312, 488, 188); k.fillStyle = '#15121c'; k.font = `800 104px ${TH}`; k.fillText('ฮฮ 8888', 256, 392); k.font = `700 40px ${TH}`; k.fillText('เยาวราช', 256, 466);
+  k.fillStyle = '#d1101f'; k.fillRect(512, 300, 512, 106); k.fillStyle = '#ffe27a'; k.font = `800 70px ${TH}`; k.fillText('ตุ๊กตุ๊ก TUK-TUK', 768, 357); k.fillStyle = '#140a2a'; k.fillRect(512, 406, 512, 106); k.fillStyle = '#ff6fd0'; k.font = `800 68px ${TH}`; k.fillText('ซิ่งเยาวราช ♥', 768, 463);
+  const t = tex(c), mk = (w, h, u0, v0, u1, v1, glow) => { const q = new THREE.PlaneGeometry(w, h), a = q.attributes.uv; a.setXY(0, u0, v1); a.setXY(1, u1, v1); a.setXY(2, u0, v0); a.setXY(3, u1, v0); const m = new THREE.Mesh(q, glow ? new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(glow, glow, glow) }) : new THREE.MeshStandardMaterial({ map: t, roughness: .3, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .32 })); chassis.add(m); return m; };
+  const vy = y => 1 - y / 512;
+  const a = mk(.92, .32, .03, vy(296), .97, vy(4)); a.position.set(0, .8, -1.512); a.rotation.y = PI;
+  const p = mk(.42, .17, .004, vy(508), .496, vy(304)); p.position.set(0, .53, -1.52); p.rotation.y = PI;
+  const f = mk(.86, .18, .502, vy(404), .998, vy(302), 1.9); f.position.set(0, 2.08, .985); const b = mk(.86, .17, .502, vy(510), .998, vy(408), 1.9); b.position.set(0, 1.99, -1.565); b.rotation.y = PI;
+  const sg = new GB(); sg.rbox(.92, .23, .1, .03, 0, 2.08, .93, 0x5a0812).rbox(.92, .22, .08, .03, 0, 1.99, -1.52, 0x1a0b30); chassis.add(new THREE.Mesh(sg.build(), uberMat));
+  // กระจกหน้า
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.08, .8), new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: .13, roughness: .05, metalness: .2, side: THREE.DoubleSide, depthWrite: false })); gl.position.set(0, 1.42, .875); gl.rotation.x = -.31; chassis.add(gl);
+  // ไฟท้าย (เปลี่ยนความสว่างตามการเบรก)
+  TK.brake = new THREE.MeshBasicMaterial({ color: 0xff1a12 }); const bl = new GB(); for (const s of [-1, 1]) bl.rbox(.15, .2, .05, .02, s * .555, .8, -1.52, 0xffffff).rbox(.15, .09, .05, .02, s * .555, .63, -1.52, 0xffffff); bl.box(.5, .035, .03, 0, 1.83, -1.525, 0xffffff); chassis.add(new THREE.Mesh(bl.build(), TK.brake));
+  // ล้อ
+  const w = new GB(); wheelParts(w, 0, 0, 0); const wg = w.build(); TK.wheels = [[TUK.rx, TUK.rz], [-TUK.rx, TUK.rz]].map(([x, z]) => { const m = new THREE.Mesh(wg, uberMat); m.position.set(x, TUK.wr, z); chassis.add(m); return m; });
+  TK.front = new THREE.Group(); TK.front.position.set(0, TUK.wr, TUK.fz); const fw = new THREE.Mesh(wg, uberMat); TK.front.add(fw); TK.wheels.push(fw); chassis.add(TK.front);
+  // แฮนด์
+  const h = new GB(); h.tube(0, -.3, .18, 0, 0, 0, .03, 0xe8eef5, CHROME).tube(-.36, .03, -.04, .36, .03, -.04, .022, 0xe8eef5, CHROME).cyl(.055, .07, .1, 0, .02, 0, 0x1c1c26); for (const s of [-1, 1]) h.cyl(.032, .032, .15, s * .37, .03, -.05, 0x111116, { rz: PI / 2 }).cyl(.036, .036, .03, s * .28, .03, -.05, 0xff2a3a, { rz: PI / 2, glow: .4 });
+  TK.bar = new THREE.Mesh(h.build(), uberMat); TK.bar.position.set(0, 1.2, .66); chassis.add(TK.bar);
+  // คนขับ
+  const d = new GB(); personParts(d, 0, .36, .16, 0, { sit: 1, noArm: 1, shirt: 0x1fb6a6, pants: 0x20243a, hat: 'cap', hatC: 0xff2f3f, skin: 0xb97a4e }); for (const s of [-1, 1]) d.tube(s * .24, 1.36, .16, s * .34, 1.16, .38, .055, 0x1fb6a6).tube(s * .34, 1.16, .38, s * .35, 1.22, .6, .045, 0xb97a4e).sph(.055, s * .35, 1.23, .61, 0xb97a4e, { seg: 7, segh: 6 }); d.box(.44, .07, .27, 0, 1.2, .16, 0xffc400);
+  TK.driver = new THREE.Mesh(d.build(), uberMat); chassis.add(TK.driver);
+  // เปลวไฟบูสต์สีน้ำเงิน
+  TK.flames = []; const fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uTime: U.uTime, uP: { value: 0 } }, vertexShader: 'varying float vL; uniform float uTime,uP; void main(){ vL=uv.y; vec3 p=position; p.xy*=1.+.25*sin(uTime*60.+uv.y*9.); p.z*=uP*(.85+.3*sin(uTime*47.+position.x*9.)); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }', fragmentShader: 'varying float vL; uniform float uP; void main(){ vec3 c=mix(vec3(.9,1.6,3.6),vec3(.05,.28,2.6),smoothstep(0.,.5,1.-vL)); gl_FragColor=vec4(c*pow(clamp(vL,0.,1.),.8)*uP*1.5,1.); }' }); TK.flameMat = fm;
+  for (const s of [-1, 1]) for (const [r, l] of [[.09, 1.5], [.05, 2.1]]) { const q = new THREE.CylinderGeometry(r, .01, l, 10, 6, true).rotateX(PI / 2).translate(0, 0, -l / 2); const m = new THREE.Mesh(q, fm); m.position.set(s * .34, .27, -1.68); m.visible = false; chassis.add(m); TK.flames.push(m); }
+  // ลำแสงไฟหน้า
+  const bm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying float vL; varying vec3 vN,vV; void main(){ vL=uv.y; vec4 m=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-m.xyz); gl_Position=projectionMatrix*m; }', fragmentShader: 'varying float vL; varying vec3 vN,vV; void main(){ float e=pow(abs(dot(normalize(vN),normalize(vV))),1.6); gl_FragColor=vec4(vec3(1.,.82,.5)*pow(clamp(vL,0.,1.),2.6)*e*.16,1.); }' });
+  for (const s of [-1, 1]) { const q = new THREE.CylinderGeometry(.12, 1.7, 9, 20, 1, true).rotateX(-PI / 2).translate(0, 0, 4.5).rotateX(.05); q.attributes.uv.needsUpdate = true; const m = new THREE.Mesh(q, bm); m.position.set(s * .4, .84, 1.45); m.layers.set(1); chassis.add(m); }
+}
+
+/* =====================================================================
+   9. รถเมล์ครีมแดง แท็กซี่ชมพู แท็กซี่เขียวเหลือง ตุ๊กตุ๊กเขียว
+   ===================================================================== */
+function busGeo() {
+  const g = new GB(), L = 11, W = 2.5, CR = 0xf0d79a, RE = 0xc81222, wn = { glow: .42, rough: .1 };
+  g.rbox(W, 1.12, L, .12, 0, .98, 0, RE, GLOSS).rbox(W - .02, 1.5, L - .05, .16, 0, 2.2, 0, CR, GLOSS).rbox(W - .2, .16, L - .6, .06, 0, 3.0, 0, 0xe9d9b4).box(W + .03, .09, L - .1, 0, 1.52, 0, 0xffc62e, { ...GLOSS, glow: .15 }).box(W + .03, .05, L - .1, 0, .72, 0, 0xf6e6c2, GLOSS);
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 8; k++) if (!(s < 0 && k === 7)) { const z = -4.4 + k * 1.16; g.box(.03, .74, 1.0, s * (W / 2 + .005), 2.12, z, 0xcfe9d8, wn).box(.04, .03, 1.0, s * (W / 2 + .01), 2.2, z, 0x9aa0a0); if (rnd() < .75) g.sph(.13, s * (W / 2 + .012), 1.98, z + R(-.25, .25), 0x17121c, { sx: .12, seg: 8, segh: 6 }).box(.03, .2, .36, s * (W / 2 + .012), 1.8, z, 0x17121c); }
+    for (const z of [-3.3, 3.4]) g.cyl(.5, .5, .32, s * (W / 2 - .14), .5, z, 0x0e0e12, { rz: PI / 2, seg: 18 }).cyl(.24, .24, .34, s * (W / 2 - .13), .5, z, 0xb9c0c8, { rz: PI / 2, metal: .7, rough: .3 });
+    g.cyl(.15, .15, .06, s * .92, .92, L / 2 + .02, 0xfff0cc, { rx: PI / 2, glow: 5 }).sph(.07, s * 1.1, .7, L / 2, 0xff9a1a, { glow: 1.6, seg: 7, segh: 5 });
+    g.rbox(.22, .42, .06, .02, s * 1.02, 1.1, -L / 2 - .01, 0xff1a12, { mask: 2, glow: 2.6 }).box(.22, .12, .06, s * 1.02, .78, -L / 2 - .01, 0xff9a1a, { glow: .9 });
+    g.tube(s * 1.2, 2.6, L / 2 - .1, s * 1.46, 2.4, L / 2 + .25, .025, 0x15151c).box(.06, .34, .16, s * 1.47, 2.2, L / 2 + .25, 0x15151c);
+  }
+  g.box(.04, 1.75, .95, -W / 2 - .01, 1.5, 3.95, 0x34231f, { glow: .3 }); // ประตู
+  g.box(W - .3, .95, .04, 0, 2.02, L / 2 + .005, 0x223047, { rough: .06, metal: .3, glow: .3 }).box(.05, .95, .05, 0, 2.02, L / 2 + .012, CR).box(W - .5, .7, .04, 0, 2.15, -L / 2 - .005, 0xbfdccb, { glow: .55 }).box(W, .16, .12, 0, .5, L / 2 + .03, 0xd8dee6, CHROME).box(W, .16, .12, 0, .5, -L / 2 - .03, 0xd8dee6, CHROME);
+  g.rbox(1.1, .3, .08, .03, 0, 1.12, L / 2 + .02, 0xe8eef5, CHROME); return g.build();
+}
+function taxiGeo(top, low) {
+  const g = new GB(), s = new THREE.Shape(); s.moveTo(-2.18, .3); s.lineTo(-2.24, .78); s.quadraticCurveTo(-2.2, .98, -1.95, 1.0); s.lineTo(1.1, .98); s.quadraticCurveTo(2.0, .92, 2.2, .7); s.lineTo(2.22, .3); s.lineTo(1.72, .3); s.absarc(1.36, .32, .36, 0, PI, false); s.lineTo(-1.0, .3); s.absarc(-1.38, .32, .36, 0, PI, false); s.lineTo(-2.18, .3);
+  g.ext(s, 1.6, .06, .8, 0, 0, low, { ry: -PI / 2, ...GLOSS });
+  const c = new THREE.Shape(); c.moveTo(-1.78, .98); c.lineTo(-1.12, 1.46); c.lineTo(.3, 1.46); c.lineTo(1.12, .98); c.lineTo(-1.78, .98); g.ext(c, 1.36, .05, .68, 0, 0, 0x0c1220, { ry: -PI / 2, rough: .05, metal: .4, glow: .2 });
+  g.rbox(1.42, .09, 1.5, .04, 0, 1.52, -.4, top, GLOSS); for (const q of [-1, 1]) { for (const [a, b2] of [[[-1.76, 1.02], [-1.12, 1.5]], [[1.12, 1.02], [.32, 1.5]], [[-.34, 1.02], [-.34, 1.5]]]) g.tube(q * .74, a[1], a[0], q * .7, b2[1], b2[0], .045, top, GLOSS); g.box(.03, .06, 3.6, q * .87, .86, -.05, top, GLOSS).box(.03, .03, .2, q * .875, .92, -.6, 0xdfe6f0, CHROME).box(.03, .03, .2, q * .875, .92, .3, 0xdfe6f0, CHROME); }
+  if (top !== low) g.rbox(1.6, .06, 1.1, .03, 0, .985, 1.45, top, { ...GLOSS, rx: .09 }).rbox(1.6, .06, .5, .03, 0, 1.0, -1.98, top, GLOSS);
+  for (const q of [-1, 1]) { for (const z of [-1.38, 1.36]) g.cyl(.33, .33, .22, q * .76, .33, z, 0x0e0e12, { rz: PI / 2, seg: 18 }).cyl(.19, .19, .235, q * .76, .33, z, 0xc8d0d8, { rz: PI / 2, metal: .9, rough: .25 }); g.rbox(.36, .14, .1, .03, q * .62, .72, 2.2, 0xfff2d2, { glow: 5 }).rbox(.34, .17, .08, .03, q * .66, .78, -2.24, 0xff1a12, { mask: 2, glow: 2.7 }); }
+  g.box(.62, .12, .06, 0, .56, 2.26, 0x15151c).box(.42, .13, .03, 0, .5, -2.27, 0xffd21f, { glow: .3 }).box(1.7, .1, .08, 0, .36, 2.24, 0x1a1a22).box(1.7, .1, .08, 0, .36, -2.24, 0x1a1a22);
+  g.rbox(.74, .2, .22, .05, 0, 1.68, -.2, 0xfff4b0, { glow: 2.3 }).box(.5, .05, .23, 0, 1.68, -.2, 0x1a2f8a).box(.22, .1, .03, .38, 1.16, 1.0, 0xff1a10, { glow: 4 }); return g.build(); // ป้าย TAXI-METER และไฟ "ว่าง" สีแดง
+}
+function aiTukGeo() { const g = new GB(); tukBody(g, { a: 0x0f8f4a, b: 0xffd21f, r: 0x0a5a30, roof: 0x14a85a }); for (const s of [-1, 1]) { wheelParts(g, s * TUK.rx, TUK.wr, TUK.rz); g.rbox(.15, .24, .05, .02, s * .555, .76, -1.52, 0xff1a12, { mask: 2, glow: 2.5 }); } wheelParts(g, 0, TUK.wr, TUK.fz); personParts(g, 0, .36, .16, 0, { sit: 1, shirt: 0xf2f2ea, hat: 'cap', hatC: 0x2a4bd0 }); personParts(g, .28, .34, -1.0, 0, { sit: 1, shirt: 0xff9ac0, hair: 0x7a4a1c }); return g.build(); }
+
+const VT = { // ชนิดรถ: ครึ่งกว้าง ครึ่งยาว ความเร็วสูงสุด (ม./วิ)
+  bus: { hw: 1.27, hl: 5.55, vmax: 8.2, n: 13, geo: busGeo(), mass: 5 }, pink: { hw: .92, hl: 2.28, vmax: 11.5, n: 22, geo: taxiGeo(0xff4fa0, 0xff4fa0), mass: 1.4 },
+  yg: { hw: .92, hl: 2.28, vmax: 11, n: 22, geo: taxiGeo(0xffcf14, 0x0f8a3c), mass: 1.4 }, tuk: { hw: .82, hl: 1.75, vmax: 12.5, n: 11, geo: aiTukGeo(), mass: .8, s: 1.1 }
+};
+const cars = []; for (const k in VT) { const t = VT[k]; t.mesh = instanced(t.geo, t.n); for (let i = 0; i < t.n; i++) cars.push({ t, k, i, hw: t.hw, hl: t.hl, x: 0, z: 0, yaw: 0, sp: 0, s: 0, path: null, ox: 0, oz: 0, kx: 0, kz: 0, tw: 0, stun: 0, brake: 0, blk: 0, ign: 0, nm: 0, nmT: 0, hornT: 0 }); }
+const busSign = (() => { // ป้ายเลขสายรถเมล์
+  const [c, g] = cv(512, 256); g.textAlign = 'center'; g.textBaseline = 'middle'; const n = ['73', '529', '1', '4']; n.forEach((s, i) => { const x = (i % 2) * 256, y = Math.floor(i / 2) * 128; g.fillStyle = '#10204a'; g.fillRect(x, y, 256, 128); g.fillStyle = '#ffd23a'; g.fillRect(x + 6, y + 6, 92, 116); g.fillStyle = '#b80d1c'; fitText(g, s, TH, 78, 84); g.fillText(s, x + 52, y + 68); g.fillStyle = '#fff'; g.font = `700 36px ${TH}`; g.fillText('เยาวราช', x + 176, y + 42); g.font = `700 25px ${TH}`; g.fillText(['สะพานพุทธ', 'หัวลำโพง', 'ถนนตก', 'ท่าเตียน'][i], x + 176, y + 92); });
+  const t = tex(c), p = new QB(); const F = { x: 0, z: 0, nx: 0, nz: 1 }, B = { x: 0, z: 0, nx: 0, nz: -1 }, uv = [0, 0, 1, 1]; p.box(F, -.8, .8, 2.56, 3.1, 0, 5.56, uv, [1, 1, 1], 'f'); p.box(B, -.6, .6, 2.56, 2.96, 0, 5.56, uv, [1, 1, 1], 'f'); p.box({ x: 0, z: 0, nx: -1, nz: 0 }, 1.6, 3.0, 2.5, 2.97, 0, 1.3, uv, [1, 1, 1], 'f');
+  const geo = p.build(), m = new THREE.ShaderMaterial({ uniforms: { map: { value: t }, uFogC: { value: FOG }, uDen: { value: FOGD } }, vertexShader: 'attribute vec4 iTint; varying vec2 vU; varying float vD; void main(){ vU=uv*.5+iTint.xy; vec4 v=modelViewMatrix*instanceMatrix*vec4(position,1.); vD=length(v.xyz); gl_Position=projectionMatrix*v; }', fragmentShader: 'uniform sampler2D map; uniform vec3 uFogC; uniform float uDen; varying vec2 vU; varying float vD; void main(){ float f=1.-exp(-uDen*uDen*vD*vD); gl_FragColor=vec4(mix(texture2D(map,vU).rgb*1.5,uFogC,f),1.); }' });
+  const im = instanced(geo, VT.bus.n, m); for (let i = 0; i < VT.bus.n; i++) im.tint.setXYZW(i, 0, 0, 0, 0); return im;
+})();
+const carDecal = decals(cars.length * 3 + 2);
+
+/* =====================================================================
+   10. คนเดินถนน และของที่ชนกระเด็นได้
+   ===================================================================== */
+const PEDN = 130, peds = [];
+const pedMesh = (() => { const g = new GB(); personParts(g, 0, 0, 0, 0, { walk: 1, tint: 1, pants: 0x2a3048 }); return instanced(g.build(), PEDN); })();
+for (let i = 0; i < PEDN; i++) {
+  let x, z, ax; const j = rnd() < .62 ? 1 : pick([0, 2, 3]);
+  if (j < 3) { const k = RI(0, 4), s = pick([-1, 1]); ax = 'x'; x = XR[k] + HX + R(6, 98); z = ZR[j] + s * (HZ[j] + R(3.3, 4)); peds.push({ ax, a: XR[k] + HX + 2, b: XR[k + 1] - HX - 2, c: z, x, z, out: s }); }
+  else { const k = RI(0, 5), q = RI(0, 1), s = k === 5 ? -1 : pick([-1, 1]); ax = 'z'; z = R(ZR[q] + HZ[q] + 3, ZR[q + 1] - HZ[q + 1] - 3); x = XR[k] + s * (HX + R(3, 4)); peds.push({ ax, a: ZR[q] + HZ[q] + 2, b: ZR[q + 1] - HZ[q + 1] - 2, c: x, x, z, out: s }); }
+  const p = peds[i]; p.d = pick([-1, 1]); p.v = R(.8, 1.5); p.jump = 0; p.off = 0; p.ph = rnd(); const c = lin(new THREE.Color().setHSL(rnd(), .6, .58)); p.tc = c;
+}
+const junk = [];
+{
+  const st = new GB(); st.cyl(.15, .22, .46, 0, .23, 0, 0xf01c2c, { seg: 8, glow: .12, rough: .35 }).cyl(.18, .18, .04, 0, .47, 0, 0xff3444, { seg: 8, glow: .12 });
+  const cn = new GB(); cn.box(.44, .05, .44, 0, .03, 0, 0xff5a12).cyl(.04, .17, .66, 0, .36, 0, 0xff5a12, { seg: 12, glow: .3 }).cyl(.088, .118, .15, 0, .38, 0, 0xffffff, { seg: 12, glow: .7 });
+  const bx = new GB(); bx.rbox(.62, .4, .46, .03, 0, .2, 0, 0xffffff, { mask: 1 }).box(.63, .06, .47, 0, .3, 0, 0xffe9c0); for (let k = 0; k < 6; k++) bx.sph(.1, -.2 + (k % 3) * .2, .44, -.1 + Math.floor(k / 3) * .2, 0xff8a14, { seg: 7, segh: 5, glow: .3 });
+  const kinds = [[st, 46], [cn, 30], [bx, 34]];
+  kinds.forEach(([g, n], q) => { const m = instanced(g.build(), n); for (let i = 0; i < n; i++) { let x, z, t = 0; do { const j = RI(0, 2), k = RI(0, 4), s = pick([-1, 1]); x = XR[k] + HX + R(8, 96); z = ZR[j] + s * (HZ[j] - R(.6, 1.6)); } while (posts.some(p => Math.hypot(p.x - x, p.z - z) < p.r + .7) && ++t < 20); const o = { m, i, x, y: 0, z, x0: x, z0: z, vx: 0, vy: 0, vz: 0, rx: 0, ry: R(0, 6), rz: 0, w: 0, on: false, t: 0 }; junk.push(o); setInst(m, i, x, 0, z, o.ry); const c = lin(pick([0x2f9be0, 0x38b26a, 0xffc21f, 0xe0405a])); m.tint.setXYZW(i, c[0], c[1], c[2], 1); } });
+}
+
+/* =====================================================================
+   11. พาร์ติเคิล รอยยาง
+   ===================================================================== */
+function particles(n, add) {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 4), sz = new Float32Array(n);
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aC', new THREE.BufferAttribute(col, 4)); g.setAttribute('aS', new THREE.BufferAttribute(sz, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { uK: { value: 600 } }, vertexShader: 'attribute vec4 aC; attribute float aS; varying vec4 vC; uniform float uK; void main(){ vC=aC; vec4 v=modelViewMatrix*vec4(position,1.); gl_PointSize=min(420.,aS*uK/max(.3,-v.z)); gl_Position=projectionMatrix*v; }', fragmentShader: add ? 'varying vec4 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=pow(max(0.,1.-r),1.6); gl_FragColor=vec4(vC.rgb*a*vC.a,1.); }' : 'varying vec4 vC; void main(){ vec2 q=gl_PointCoord-.5; float r=length(q)*2.; float n=sin(q.x*17.+vC.a*90.)*sin(q.y*15.-vC.a*70.)+.6*sin(q.x*31.-q.y*23.+vC.a*150.); float a=smoothstep(1.,.1,r+n*.13)*(.82+.18*n); gl_FragColor=vec4(vC.rgb,a*a*vC.a); }' });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 5; pts.layers.set(1); scene.add(pts);
+  const P = Array.from({ length: n }, () => ({ l: 0 })); let k = 0;
+  return {
+    m, emit(x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, grav = 0, drag = 1) { const p = P[k = (k + 1) % n]; Object.assign(p, { x, y, z, vx, vy, vz, l: life, L: life, s0, s1, r, g: gg, b, a, grav, drag }); },
+    update(dt) {
+      for (let i = 0; i < n; i++) { const p = P[i]; if (p.l <= 0) { if (sz[i]) { sz[i] = 0; col[i * 4 + 3] = 0; } continue; } p.l -= dt; const e = Math.exp(-p.drag * dt); p.vx *= e; p.vz *= e; p.vy = p.vy * e - p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .03 && p.grav) { p.y = .03; p.vy *= -.35; } const t = clamp(1 - p.l / p.L); pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; sz[i] = lerp(p.s0, p.s1, Math.sqrt(t)); col[i * 4] = p.r; col[i * 4 + 1] = p.g; col[i * 4 + 2] = p.b; col[i * 4 + 3] = p.a * (1 - t) * Math.min(1, t * 9 + .25); }
+      g.attributes.position.needsUpdate = g.attributes.aC.needsUpdate = g.attributes.aS.needsUpdate = true;
+    }
+  };
+}
+const smoke = particles(420, false), glow = particles(420, true);
+const skid = (() => {
+  const N = 420, g = new THREE.BufferGeometry(), p = new Float32Array(N * 12), a = new Float32Array(N * 4), ix = []; for (let i = 0; i < N; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aA', new THREE.BufferAttribute(a, 1)); g.setIndex(ix);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide, vertexShader: 'attribute float aA; varying float vA; void main(){ vA=aA; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float vA; void main(){ gl_FragColor=vec4(.006,.005,.01,vA); }' })); m.frustumCulled = false; m.layers.set(1); m.renderOrder = 1; scene.add(m);
+  let k = 0; const last = [null, null, null];
+  return {
+    add(w, x, y, z, rx, rz, al) { const L = last[w], c = [x - rx * .075, y + .025, z - rz * .075, x + rx * .075, y + .025, z + rz * .075]; if (L) { p.set(L.c, k * 12); p.set(c, k * 12 + 6); a.set([L.a, L.a, al, al], k * 4); k = (k + 1) % N; g.attributes.position.needsUpdate = g.attributes.aA.needsUpdate = true; } last[w] = { c, a: al }; },
+    lift(w) { last[w] = null; }
+  };
+})();
+
+/* =====================================================================
+   12. ป้ายจุดรับ-ส่ง ลำแสง และลูกศรนำทาง
+   ===================================================================== */
+function makeZone(hex, r) {
+  const col = { value: new THREE.Color(hex) }, grp = new THREE.Group();
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 9, 40, 1, true).translate(0, 4.5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uC: col, uTime: U.uTime }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 uC; uniform float uTime; varying vec2 vU; void main(){ float s=.55+.45*step(.5,fract(vU.y*7.-uTime*1.4)); float a=pow(clamp(1.-vU.y,0.,1.),2.4)*s*.62; gl_FragColor=vec4(uC*a,1.); }' }));
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.3, r * 2.3).rotateX(-PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { uC: col, uTime: U.uTime }, vertexShader: beam.material.vertexShader, fragmentShader: 'uniform vec3 uC; uniform float uTime; varying vec2 vU; void main(){ vec2 p=(vU-.5)*2.3; float r=length(p), a=atan(p.y,p.x); float k=smoothstep(.06,.02,abs(r-1.))+smoothstep(.05,.01,abs(r-.84))*step(.4,fract(a*2.55+uTime*.5))+smoothstep(1.,.2,r)*.22*(.7+.3*sin(uTime*5.)); gl_FragColor=vec4(uC*k*1.5,1.); }' }));
+  ring.position.y = .06; beam.renderOrder = 4; ring.renderOrder = 3; beam.layers.set(1); ring.layers.set(1); grp.add(beam, ring); grp.col = col.value; scene.add(grp); return grp;
+}
+function labelSprite(w, h) {
+  const [c, g] = cv(w, h), t = tex(c), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, color: new THREE.Color(1.5, 1.5, 1.5) })); s.layers.set(1); s.renderOrder = 20; s.asp = w / h;
+  s.draw = (th, sub, bg, fg) => { g.clearRect(0, 0, w, h); g.fillStyle = bg; g.strokeStyle = fg; g.lineWidth = 7; g.beginPath(); g.roundRect(8, 8, w - 16, h - 44, 22); g.fill(); g.stroke(); g.fillStyle = fg; g.beginPath(); g.moveTo(w / 2 - 20, h - 36); g.lineTo(w / 2 + 20, h - 36); g.lineTo(w / 2, h - 6); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; const big = sub ? .36 : .44; fitText(g, th, TH, h * (sub ? .36 : .46), w - 60); g.fillText(th, w / 2, h * big); if (sub) { g.fillStyle = fg; fitText(g, sub, TH, h * .19, w - 60); g.fillText(sub, w / 2, h * .66); } t.needsUpdate = true; };
+  scene.add(s); return s;
+}
+const arrow = (() => {
+  const s = new THREE.Shape(); s.moveTo(0, .95); s.lineTo(.62, .1); s.lineTo(.26, .1); s.lineTo(.26, -.8); s.lineTo(-.26, -.8); s.lineTo(-.26, .1); s.lineTo(-.62, .1); s.lineTo(0, .95);
+  const mk = (d, b) => new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: b, bevelThickness: .05, bevelSegments: 2 }).translate(0, 0, -d / 2).rotateX(PI / 2);
+  const g = new THREE.Group(), a = new THREE.Mesh(mk(.16, .13), new THREE.MeshBasicMaterial({ color: 0x1a0626, depthTest: false, transparent: true, fog: false })), b = new THREE.Mesh(mk(.2, .03), new THREE.MeshBasicMaterial({ color: 0xffc233, depthTest: false, transparent: true, fog: false }));
+  a.renderOrder = 30; b.renderOrder = 31; a.layers.set(1); b.layers.set(1); g.add(a, b); g.top = b.material; g.visible = false; scene.add(g); return g;
+})();
+
+/* ---- ผู้โดยสาร ---- */
+const PTYPES = [
+  { n: 'นักท่องเที่ยว', o: { shirt: 0xff8a2f, pants: 0xd8c79a, hat: 'straw', cam: 1, skin: 0xf4cfae, hair: 0xb8782c }, q: ['Go go go! ไปเลย!', 'โอ้มายก๊อด มันส์มาก!'] },
+  { n: 'อาม่า', o: { shirt: 0xc2255c, pants: 0x3a2a4a, hat: 'bun', hair: 0xc9c9d2, skin: 0xe8b48a }, q: ['ช้าๆ หน่อยหลานเอ๊ย!', 'อาม่าหัวใจจะวาย!'] },
+  { n: 'แบ็กแพ็กเกอร์', o: { shirt: 0x2fb5a0, pants: 0x5a4a34, hat: 'cap', hatC: 0x2f6fc0, pack: 0xe8483a, skin: 0xf0c5a0, hair: 0xd0a050 }, q: ['Crazy driver!', 'เร็วกว่าเครื่องบินอีก!'] },
+  { n: 'เชฟติ่มซำ', o: { shirt: 0xffffff, pants: 0x222230, hat: 'chef', skin: 0xd79b70 }, q: ['ซาลาเปาหกหมดแล้ว!', 'ระวังเข่งติ่มซำ!'] },
+  { n: 'แม่ค้าส่งของ', o: { shirt: 0xffd23f, pants: 0x7a2f4a, hat: 'cone', skin: 0xc4875c }, q: ['ของแตกคิดเงินนะ!', 'ซิ่งได้ใจเจ๊!'] },
+];
+PTYPES.forEach(t => {
+  let g = new GB(); personParts(g, 0, 0, 0, 0, { ...t.o, noArm: 1 }); g.tube(-.25, 1.34, 0, -.3, .92, .05, .055, t.o.shirt).sph(.06, -.3, .88, .06, t.o.skin, { seg: 6, segh: 5 }); t.stand = g.build();
+  g = new GB(); g.tube(0, 0, 0, 0, .5, .04, .055, t.o.shirt).sph(.07, 0, .56, .05, t.o.skin, { seg: 7, segh: 6 }); t.arm = g.build();
+  g = new GB(); personParts(g, 0, 0, 0, 0, { ...t.o, sit: 1, pack: 0 }); t.sit = g.build();
+});
+TK.pass = new THREE.Mesh(PTYPES[0].sit, uberMat); TK.pass.position.set(.02, .38, -1.06); TK.pass.visible = false; chassis.add(TK.pass);
+
+/* =====================================================================
+   13. การจราจร: วิ่งชิดซ้ายแบบไทย เลี้ยวตามแยก ติดไฟแดง เว้นระยะคันหน้า
+   ===================================================================== */
+let gt = 0; // เวลาโลก
+const hasNode = (i, j) => i >= 0 && i < 6 && j >= 0 && j < 3;
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const armCount = (i, j) => DIRS.filter(d => hasNode(i + d[0], j + d[1])).length;
+const crossHalf = (di, j) => di ? HX : HZ[j];
+function signal(i, j, hor) { // 0 เขียว 1 เหลือง 2 แดง
+  if (armCount(i, j) < 3) return 0; const t = (gt + i * 3.7 + j * 5.1) % 21;
+  return hor ? (t < 10 ? 0 : t < 11.5 ? 1 : 2) : (t >= 12.7 && t < 18.4 ? 0 : t >= 18.4 && t < 19.8 ? 1 : 2);
+}
+function mkLine(i, j, di, dj, lane) {
+  const L = di ? LANES_H[j] : LANES_V; lane = Math.min(lane, L.length - 1); const o = L[lane], lx = dj, lz = -di, a = crossHalf(di, j) + 6, b = crossHalf(di, j + dj) + 6.4;
+  const x0 = XR[i] + di * a + lx * o, z0 = ZR[j] + dj * a + lz * o, x1 = XR[i + di] - di * b + lx * o, z1 = ZR[j + dj] - dj * b + lz * o;
+  return { line: true, x0, z0, x1, z1, di, dj, lane, len: Math.hypot(x1 - x0, z1 - z0), yaw: Math.atan2(di, dj), ni: i + di, nj: j + dj };
+}
+function nextPath(p) {
+  const { di, dj, ni, nj } = p, wide = (di ? LANES_H[nj] : LANES_V).length > 1, opts = [];
+  const tryAdd = (a, b, w, lane) => { if (hasNode(ni + a, nj + b)) opts.push({ a, b, w: w * (b === 0 && nj === 1 ? 2.6 : 1), lane }); };
+  tryAdd(di, dj, 3, p.lane); if (!wide || p.lane === 1) tryAdd(dj, -di, 1, 1); if (!wide || p.lane === 0) tryAdd(-dj, di, .8, 0);
+  if (!opts.length) { tryAdd(dj, -di, 1, 1); tryAdd(-dj, di, 1, 0); }
+  let r = rnd() * opts.reduce((s, o) => s + o.w, 0), o = opts[0]; for (const q of opts) { if ((r -= q.w) <= 0) { o = q; break; } }
+  const nx = mkLine(ni, nj, o.a, o.b, o.lane), d = Math.hypot(nx.x0 - p.x1, nx.z0 - p.z1), bend = o.a !== di || o.b !== dj, k = d * (bend ? .5 : .33);
+  const c = { line: false, bend, next: nx, P: [p.x1, p.z1, p.x1 + di * k, p.z1 + dj * k, nx.x0 - o.a * k, nx.z0 - o.b * k, nx.x0, nx.z0] };
+  let L = 0, lx = p.x1, lz = p.z1; for (let t = 1; t <= 12; t++) { const [x, z] = bez(c.P, t / 12); L += Math.hypot(x - lx, z - lz); lx = x; lz = z; } c.len = L; return c;
+}
+const bez = (P, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; return [a * P[0] + b * P[2] + c * P[4] + d * P[6], a * P[1] + b * P[3] + c * P[5] + d * P[7]]; };
+const bezD = (P, t) => { const u = 1 - t, a = u * u, b = 2 * u * t, c = t * t; return Math.atan2(a * (P[2] - P[0]) + b * (P[4] - P[2]) + c * (P[6] - P[4]), a * (P[3] - P[1]) + b * (P[5] - P[3]) + c * (P[7] - P[5])); };
+
+// เสาไฟจราจร
+const lampHeads = [];
+const sigBulbs = (() => {
+  const g = new GB(); g.cyl(.08, .11, 6.4, 0, 3.2, 0, 0x2a2a32).tube(0, 6.2, 0, 3.5, 6.35, 0, .05, 0x2a2a32).rbox(.42, 1.35, .22, .05, 3.5, 5.75, 0, 0x101014).rbox(.36, 1.15, .2, .05, .02, 3.3, .1, 0x101014).box(.12, 1, .12, 0, .5, 0, 0xffc31f, { glow: .2 });
+  const at = [], bulbs = [];
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) if (armCount(i, j) > 2) for (const [di, dj] of DIRS) if (hasNode(i - di, j - dj)) {
+    const hb = crossHalf(di, j) + 5.4, hw = (di ? HZ[j] : HX) + .5, x = XR[i] - di * hb + dj * hw, z = ZR[j] - dj * hb - di * hw, ry = Math.atan2(-di, -dj), c = Math.cos(ry), s = Math.sin(ry); at.push([x, z, ry]); addPost(x, z, .24, 'lamp');
+    const w = (lx, y, lz) => [x + lx * c + lz * s, y, z - lx * s + lz * c], b0 = bulbs.length; for (let k = 0; k < 3; k++) bulbs.push(w(3.5, 6.16 - k * .41, .12), w(.02, 3.65 - k * .35, .21)); lampHeads.push({ i, j, hor: !!di, b0, st: -1 });
+  }
+  const pm = instanced(g.build(), at.length); at.forEach((p, i) => setInst(pm, i, p[0], .1, p[1], p[2]));
+  const bg = new GB(); bg.sph(.155, 0, 0, 0, 0xffffff, { mask: 1, glow: 4, seg: 10 }); const bm = instanced(bg.build(), bulbs.length); bulbs.forEach((b, i) => setInst(bm, i, b[0], b[1], b[2])); return bm;
+})();
+const SIGC = [[.02, 1, .28], [1, .5, .02], [1, .03, .02]];
+function updSignals() {
+  let ch = false; for (const h of lampHeads) { const s = signal(h.i, h.j, h.hor); if (s === h.st) continue; h.st = s; ch = true; for (let k = 0; k < 3; k++) { const on = 2 - k === s, c = SIGC[2 - k], m = on ? 1 : .015; for (let q = 0; q < 2; q++) sigBulbs.tint.setXYZW(h.b0 + k * 2 + q, c[0] * m, c[1] * m, c[2] * m, 1); } }
+  if (ch) sigBulbs.tint.needsUpdate = true;
+}
+function placeCar(v) {
+  const p = v.path; let x, z, y; if (p.line) { x = p.x0 + p.di * v.s; z = p.z0 + p.dj * v.s; y = p.yaw; } else { const t = clamp(v.s / p.len);[x, z] = bez(p.P, t); y = bezD(p.P, t); }
+  v.x = x + v.ox; v.z = z + v.oz; v.yaw = y + v.tw; v.fx = Math.sin(v.yaw); v.fz = Math.cos(v.yaw);
+}
+function seedTraffic() {
+  const used = []; for (const v of cars) {
+    for (let t = 0; t < 80; t++) {
+      const j = rnd() < .5 ? 1 : RI(0, 2), hor = rnd() < .8; let p; if (hor) { const d = pick([-1, 1]), i = d > 0 ? RI(0, 4) : RI(1, 5); p = mkLine(i, j, d, 0, RI(0, 1)); } else { const d = pick([-1, 1]), k = d > 0 ? RI(0, 1) : RI(1, 2); p = mkLine(RI(0, 5), k, 0, d, 0); }
+      const s = R(2, p.len - 4); v.path = p; v.s = s; v.ox = v.oz = v.kx = v.kz = v.tw = v.stun = v.blk = v.ign = 0; v.sp = R(3, 8); placeCar(v);
+      if (used.every(u => Math.hypot(u.x - v.x, u.z - v.z) > u.hl + v.hl + 3) && Math.hypot(v.x - START.x, v.z - START.z) > 16) break;
+    } used.push(v);
+  }
+}
+function updTraffic(dt) {
+  const px = P.x, pz = P.z, pf = [Math.sin(P.yaw), Math.cos(P.yaw)];
+  for (const v of cars) {
+    const p = v.path; let tgt = v.t.vmax * (v.hornT > 0 ? 1.55 : 1), byCar = false, byP = false; v.hornT -= dt; v.stun -= dt; v.ign -= dt;
+    if (p.line) { const rem = p.len - v.s, st = signal(p.ni, p.nj, !!p.di); if (st && rem < 34 && !(st === 1 && rem < 7)) tgt = Math.min(tgt, Math.sqrt(Math.max(0, 2 * 4.2 * (rem - .4)))); } else if (p.bend) tgt = Math.min(tgt, v.k === 'bus' ? 5 : 6.4);
+    let gap = 99; const look = 6 + v.hl + v.sp * 2;
+    if (v.ign <= 0) for (const o of cars) { if (o === v) continue; const dx = o.x - v.x, dz = o.z - v.z; if (dx * dx + dz * dz > 900) continue; const lz = dx * v.fx + dz * v.fz; if (lz <= 0 || lz > look + o.hl) continue; const lx = Math.abs(dx * v.fz - dz * v.fx), c = Math.abs(v.fx * o.fx + v.fz * o.fz), s = Math.sqrt(Math.max(0, 1 - c * c)); if (lx > v.hw + s * o.hl + c * o.hw + .25) continue; const g = lz - v.hl - c * o.hl - s * o.hw; if (g < gap) { gap = g; byCar = true; byP = false; } }
+    { const dx = px - v.x, dz = pz - v.z, lz = dx * v.fx + dz * v.fz; if (lz > 0 && lz < look + 2) { const lx = Math.abs(dx * v.fz - dz * v.fx), c = Math.abs(v.fx * pf[0] + v.fz * pf[1]), s = 1 - c; if (lx < v.hw + s * 1.7 + c * .85 + .2) { const g = lz - v.hl - c * 1.7 - s * .8; if (g < gap) { gap = g; byP = true; byCar = false; } } } }
+    if (gap < 90) tgt = Math.min(tgt, Math.max(0, (gap - 1.7) * 1.15)); if (v.stun > 0) tgt = 0;
+    const was = v.sp; v.sp = tgt > v.sp ? Math.min(tgt, v.sp + 3.6 * dt) : Math.max(tgt, v.sp - 13 * dt); v.brake = damp(v.brake, was - v.sp > .4 * dt || v.sp < .4 ? 1 : 0, 9, dt);
+    if (v.sp < .3 && byCar) { v.blk += dt; if (v.blk > 6) { v.ign = 2.6; v.blk = 0; } } else if (v.sp < .3 && byP) { v.blk += dt; if (v.blk > 2.6) { v.blk = -4; if (Math.hypot(px - v.x, pz - v.z) < 30) SND.carHorn(v.k); } } else v.blk = Math.min(v.blk, 0);
+    v.s += v.sp * dt; if (v.s >= p.len) { v.s -= p.len; v.path = p.line ? nextPath(p) : p.next; }
+    const kd = Math.exp(-3 * dt); v.kx *= kd; v.kz *= kd; v.ox += v.kx * dt; v.oz += v.kz * dt; if (v.stun <= 0) { const b = Math.exp(-1.6 * dt); v.ox *= b; v.oz *= b; v.tw *= b; }
+    placeCar(v);
+  }
+}
+const _cd = new THREE.Vector3();
+const inView = (x, z, far) => { const dx = x - camera.position.x, dz = z - camera.position.z; return dx * dx + dz * dz < far * far && dx * _cd.x + dz * _cd.z > -14; };
+function drawTraffic() {
+  camera.getWorldDirection(_cd);
+  let d = 0; for (const k in VT) VT[k].mesh.count = 0; for (const v of cars) {
+    if (!inView(v.x, v.z, 240)) continue; const m = v.t.mesh, i = m.count++; setInst(m, i, v.x, 0, v.z, v.yaw, v.t.s || 1); m.tint.setW(i, v.brake); if (v.k === 'bus') { setInst(busSign, i, v.x, 0, v.z, v.yaw); busSign.tint.setXY(i, (v.i % 2) * .5, v.i % 4 < 2 ? .5 : 0); }
+    setDecal(carDecal, d++, v.x, .03, v.z, v.yaw, v.hw * 1.35, v.hl * 1.16, 0, 0, 0, -.78);
+    const L = 6.5; setDecal(carDecal, d++, v.x + v.fx * (v.hl + L), .035, v.z + v.fz * (v.hl + L), v.yaw, v.hw + 2.6, L, .34, .29, .2, 1);
+    const b = .1 + v.brake * .42; setDecal(carDecal, d++, v.x - v.fx * (v.hl + .7), .035, v.z - v.fz * (v.hl + .7), v.yaw, v.hw * 1.7, 2.2, b, b * .06, b * .04, 0);
+  }
+  const s = Math.sin(P.yaw), c = Math.cos(P.yaw), h = .035 + (inRoad(P.x, P.z) ? 0 : .16);
+  setDecal(carDecal, d++, P.x, h, P.z, P.yaw, 1.15, 2.05, 0, 0, 0, -.82);
+  const u = gt * 2.2, ug = P.boosting ? [.15, .5, 1.5] : [.34 + .3 * Math.cos(u), .3 + .3 * Math.cos(u + 2.1), .5 + .3 * Math.cos(u + 4.2)]; setDecal(carDecal, d++, P.x, h + .006, P.z, P.yaw, 2.3, 3.1, ug[0], ug[1], ug[2], 0);   // ไฟ LED ใต้ท้องรถ
+  for (const k in VT) { VT[k].mesh.instanceMatrix.needsUpdate = true; VT[k].mesh.tint.needsUpdate = true; } busSign.count = VT.bus.mesh.count; carDecal.count = d; busSign.instanceMatrix.needsUpdate = busSign.tint.needsUpdate = true; carDecal.instanceMatrix.needsUpdate = carDecal.tint.needsUpdate = true;
+}
+
+/* =====================================================================
+   14. ฟิสิกส์ตุ๊กตุ๊กผู้เล่น
+   ===================================================================== */
+const P = { x: START.x, z: START.z, y: 0, vy: 0, yaw: START.yaw, vx: 0, vz: 0, yr: 0, st: 0, sp: 0, vf: 0, slip: 0, drift: false, dDir: 0, dT: 0, dPts: 0, boost: 35, boosting: false, boostHold: false, roll: 0, rollV: 0, pitch: 0, rpm: .15, gear: 0, thr: 0, shake: 0, hitT: 9, airT: 0 };
+const VMAX = 28, VBOOST = 43;
+const key = {}; const ctl = () => G.state === 'play' ? { up: key.KeyW || key.ArrowUp, dn: key.KeyS || key.ArrowDown, st: ((key.KeyA || key.ArrowLeft) ? 1 : 0) - ((key.KeyD || key.ArrowRight) ? 1 : 0), hb: key.Space, bo: key.ShiftLeft || key.ShiftRight } : { up: 0, dn: 0, st: 0, hb: G.state === 'over', bo: 0 };
+
+function resetPlayer() { Object.assign(P, { x: START.x, z: START.z, y: 0, vy: 0, yaw: START.yaw, vx: 0, vz: 0, yr: 0, st: 0, sp: 0, vf: 0, slip: 0, drift: false, dT: 0, dPts: 0, boost: 35, boosting: false, roll: 0, rollV: 0, pitch: 0, rpm: .15, shake: 0, hitT: 9 }); }
+
+function stepPlayer(dt) {
+  const c = ctl(); let fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), rx = -fz, rz = fx, vf = P.vx * fx + P.vz * fz, vl = P.vx * rx + P.vz * rz; const vf0 = vf;
+  P.st = damp(P.st, c.st, c.st ? 7 : 11, dt);
+  if (!c.bo) P.boostHold = false; const canB = c.bo && P.boost > (P.boosting ? 0 : 6) && !P.boostHold; if (canB && !P.boosting) { SND.boost(); P.shake = Math.max(P.shake, .5); toast('ซิ่งทะลุไมล์!', 'cyan'); } if (!canB && P.boosting && P.boost <= 0) P.boostHold = true; P.boosting = !!canB; if (P.boosting) P.boost = Math.max(0, P.boost - 27 * dt);
+  const vm = P.boosting ? VBOOST : VMAX, off = !inRoad(P.x, P.z); P.thr = damp(P.thr, c.up || P.boosting ? 1 : 0, 8, dt);
+  if (c.up || P.boosting) vf += (P.boosting ? 30 : 15.5) * Math.max(0, 1 - Math.pow(Math.max(0, vf) / vm, 2)) * dt; else if (!c.dn) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 4.5 * dt);
+  if (vf > vm) vf = damp(vf, vm, 1.1, dt); if (off && vf > 19) vf = damp(vf, 19, 1.4, dt);
+  if (c.dn) vf = vf > .4 ? Math.max(0, vf - 34 * dt) : Math.max(vf - 13 * dt, -9);
+  const sp = Math.hypot(P.vx, P.vz), as = Math.abs(vf);
+  if (c.hb && !P.drift) { if (sp > 8.5 && Math.abs(c.st) > .1 && vf > 0) { P.drift = true; P.dDir = Math.sign(c.st); P.dT = 0; P.dPts = 0; P.yr += P.dDir * 1.1; P.rollV += P.dDir * 1.6; } else vf -= Math.sign(vf) * Math.min(as, 15 * dt); }
+  if (P.drift && ((!c.hb && Math.abs(P.slip) < .2) || sp < 5 || vf < 0)) endDrift();
+  let turn = as / (as + 4.6) * lerp(2.75, 1.4, clamp(as / 30)), yt = P.st * turn * (vf < 0 ? -1 : 1);
+  if (P.drift) { const ex = Math.max(0, P.slip * P.dDir - .72); yt = (P.st * 1.15 + P.dDir * .5) * Math.max(turn, 1.2) * 1.12; if (Math.sign(yt) === P.dDir) yt *= Math.max(.15, 1 - ex * 2.6); }
+  P.yr = damp(P.yr, yt, P.drift ? 6 : 11, dt); P.vx = fx * vf + rx * vl; P.vz = fz * vf + rz * vl; P.yaw = wrapA(P.yaw + P.yr * dt);
+  fx = Math.sin(P.yaw); fz = Math.cos(P.yaw); rx = -fz; rz = fx; vf = P.vx * fx + P.vz * fz; vl = P.vx * rx + P.vz * rz;
+  const grip = (P.drift ? (c.hb ? 2.5 : 5.5) : 9.5) * (off ? .8 : 1), nl = vl * Math.exp(-grip * dt); vf = Math.sqrt(vf * vf + (vl * vl - nl * nl) * (P.drift ? .93 : .7)) * (vf < 0 ? -1 : 1); vl = nl; // แปลงการไถลข้างกลับเป็นแรงไปข้างหน้าโดยพลังงานไม่เพิ่ม
+  P.slip = sp > 3 ? Math.atan2(vl, Math.abs(vf)) : 0; P.vx = fx * vf + rx * vl; P.vz = fz * vf + rz * vl; P.vf = vf; P.sp = Math.hypot(P.vx, P.vz);
+  if (P.drift) { P.dT += dt; const k = clamp(Math.abs(P.slip) / .55), g = clamp(P.sp / 15); if (k > .2) { P.boost = Math.min(100, P.boost + (6 + 24 * k) * g * dt); P.dPts += k * P.sp * dt * .75; } }
+  P.x += P.vx * dt; P.z += P.vz * dt; P.hitT += dt;
+  collide(dt);
+  const gh = inRoad(P.x, P.z) ? 0 : .16; if (P.y < gh) { if (gh - P.y > .1 && P.sp > 6) { P.vy = 1.3 + P.sp * .03; P.shake = Math.max(P.shake, .22); SND.bump(); } P.y = gh; } P.vy -= 16 * dt; P.y += P.vy * dt; if (P.y < gh) { P.y = gh; P.vy = 0; }
+  // เอียงตัวถัง: โคลงออกนอกโค้ง และยกล้อด้านในตอนดริฟต์
+  const rt = clamp(P.vf * P.yr * .0062, -.17, .17) + (P.drift ? P.dDir * .12 * clamp(Math.abs(P.slip) / .5) : 0); P.rollV += ((rt - P.roll) * 90 - P.rollV * 11) * dt; P.roll = clamp(P.roll + P.rollV * dt, -.42, .42);
+  P.pitch = damp(P.pitch, clamp(-(vf - vf0) / dt * .0035, -.09, .09), 7, dt);
+  // รอบเครื่อง + เกียร์
+  const ng = as < 1 ? 0 : Math.min(4, Math.floor(as / 7)), inG = (as - ng * 7) / 7; const rT = P.boosting ? 1.12 : as < .8 ? .12 + P.thr * .35 : .32 + inG * .55 + P.thr * .12; P.rpm = damp(P.rpm, rT, ng !== P.gear ? 5 : 9, dt); P.gear = ng;
+}
+function endDrift() {
+  const pts = Math.round(P.dPts); P.drift = false; if (G.state !== 'play') return;
+  if (P.dT > .75 && pts >= 6) { bumpCombo(); const v = pts * G.combo; earn(v, 'drift'); toast(`ดริฟต์ ${P.dT.toFixed(1)} วิ +${v} ฿`, 'mag'); if (P.dT > 1.8 && rnd() < .6) say(pick(['วู้วววว!', 'เอียงขนาดนี้เลยเหรอ!', 'ล้อลอยแล้วพี่!'])); }
+}
+function bounce(nx, nz, depth, e, vx = 0, vz = 0) { // n ชี้ออกจากสิ่งกีดขวางมาหาผู้เล่น
+  P.x += nx * depth; P.z += nz * depth; const vn = (P.vx - vx) * nx + (P.vz - vz) * nz; if (vn >= 0) return 0; P.vx -= nx * vn * (1 + e); P.vz -= nz * vn * (1 + e); return -vn;
+}
+function impact(v, x, z, what) {
+  if (v < 3) return; const big = v > 7; P.shake = Math.max(P.shake, clamp(v * .06, .2, 1.1)); P.rollV += R(-1, 1) * v * .22;
+  if (P.hitT > .25) { SND.crash(clamp(v / 18, .15, 1), what); for (let k = 0; k < (big ? 22 : 9); k++) glow.emit(x, .5 + rnd() * .5, z, R(-5, 5), R(1, 6), R(-5, 5), R(.25, .7), .16, .04, 3, 1.7, .5, 1, 14, .8); if (big && G.state === 'play') { if (G.combo > 1) toast('คอมโบหลุด', 'red'); G.combo = 1; G.comboT = 0; G.crash++; if (G.cur && rnd() < .7) say(pick(['โอ๊ย! เบาๆ หน่อยพี่!', 'ชนแล้วใครจ่าย!', 'ใจเย็นๆ ยังไม่อยากตาย!', G.cur.type.q[0]])); } }
+  P.hitT = 0;
+}
+function hitYaw(nx, nz, vn, front) { const d = wrapA(Math.atan2(nx, nz) - P.yaw); if (front) P.yaw += Math.sign(d) * Math.min(.045, vn * .006); }
+function collide() {
+  const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
+  for (const q of [.95, -.85]) {
+    const r = .8; let cx = P.x + fx * q, cz = P.z + fz * q; const upd = () => { cx = P.x + fx * q; cz = P.z + fz * q; };
+    for (const b of solids) { if (cx < b.x0 - r || cx > b.x1 + r || cz < b.z0 - r || cz > b.z1 + r) continue; const nxp = clamp(cx, b.x0, b.x1), nzp = clamp(cz, b.z0, b.z1); let dx = cx - nxp, dz = cz - nzp, d = Math.hypot(dx, dz), n, dep; if (d > r) continue; if (d > 1e-4) { n = [dx / d, dz / d]; dep = r - d; } else { const o = [cx - b.x0, b.x1 - cx, cz - b.z0, b.z1 - cz], m = Math.min(...o), k = o.indexOf(m); n = [[-1, 0], [1, 0], [0, -1], [0, 1]][k]; dep = m + r; } const v = bounce(n[0], n[1], dep, .28); hitYaw(n[0], n[1], v, q > 0); impact(v, nxp, nzp, 'wall'); upd(); }
+    for (const b of posts) { const dx = cx - b.x, dz = cz - b.z, R0 = r + b.r; if (Math.abs(dx) > R0 || Math.abs(dz) > R0) continue; const d = Math.hypot(dx, dz) || .01; if (d > R0) continue; const v = bounce(dx / d, dz / d, R0 - d, .35); hitYaw(dx / d, dz / d, v, q > 0); impact(v, b.x + dx / d * b.r, b.z + dz / d * b.r, b.tag); upd(); }
+    for (const v of cars) {
+      const dx = cx - v.x, dz = cz - v.z; if (dx * dx + dz * dz > 60) continue; const lz = dx * v.fx + dz * v.fz, lx = dx * v.fz - dz * v.fx, qx = clamp(lx, -v.hw, v.hw), qz = clamp(lz, -v.hl, v.hl); let ex = lx - qx, ez = lz - qz, d = Math.hypot(ex, ez), dep; const rr = .72; if (d > rr) continue;
+      if (d < 1e-4) { const ox = v.hw - Math.abs(lx), oz = v.hl - Math.abs(lz); if (ox < oz) { ex = Math.sign(lx) || 1; ez = 0; dep = ox + rr; } else { ex = 0; ez = Math.sign(lz) || 1; dep = oz + rr; } } else { ex /= d; ez /= d; dep = rr - d; }
+      const nx = ex * v.fz + ez * v.fx, nz = -ex * v.fx + ez * v.fz, im = bounce(nx, nz, dep, .4, v.fx * v.sp, v.fz * v.sp); if (im > 2) { const m = v.t.mass; v.kx -= nx * im * .55 / m; v.kz -= nz * im * .55 / m; v.tw = clamp(v.tw + (lz * ex - lx * ez) * im * .006 / m * -1, -.35, .35); v.stun = 1.5; v.nm = -1; v.nmT = 1.5; if (im > 6 && rnd() < .6) setTimeout(() => SND.carHorn(v.k), 350); } impact(im, cx - nx * .6, cz - nz * .6, v.k); upd();
+    }
+  }
+}
+
+/* =====================================================================
+   15. ตรรกะเกม: รับ-ส่ง เฉียด คอมโบ เวลา
+   ===================================================================== */
+const G = { state: 'title', time: 70, fare: 0, trips: 0, combo: 1, comboT: 0, best: 0, cur: null, tFare: 0, tTip: 0, tNear: 0, tDrift: 0, nNear: 0, maxCombo: 1, crash: 0, tCount: 0, rideT: 0, tut: 0, topSp: 0 };
+try { G.best = +localStorage.getItem('yaowarat-best') || 0; } catch { }
+const COMBO_T = 6;
+function bumpCombo() { G.combo = Math.min(10, G.combo + (G.comboT > 0 ? 1 : 0)); G.comboT = COMBO_T; G.maxCombo = Math.max(G.maxCombo, G.combo); }
+function earn(v, k) { G.fare += v; if (k === 'drift') G.tDrift += v; else if (k === 'near') G.tNear += v; else if (k === 'tip') G.tTip += v; else G.tFare += v; $('lastGain').textContent = `+${v} ฿`; }
+
+const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.z - b.z);
+const TIER = [[0x25ff8c, 'ใกล้'], [0xffb81f, 'กลาง'], [0xff3dbb, 'ไกล']];
+const waits = Array.from({ length: 9 }, () => {
+  const w = { grp: new THREE.Group(), body: new THREE.Mesh(PTYPES[0].stand, uberMat), arm: new THREE.Mesh(PTYPES[0].arm, uberMat), zone: makeZone(0x25ff8c, 3.6), lab: labelSprite(420, 190), on: false, t: rnd() * 6, anim: -1 };
+  w.arm.position.set(.25, 1.3, 0); w.grp.add(w.body, w.arm); w.grp.scale.setScalar(1.22); scene.add(w.grp); return w;
+});
+const destZone = makeZone(0xffb81f, 6), destLab = labelSprite(512, 200);
+function freeSpot(min, max) { let best = null; for (let t = 0; t < 60; t++) { const s = pick(SPOTS), d = Math.hypot(s.x - P.x, s.z - P.z); if (waits.some(w => w.on && Math.hypot(w.spot.x - s.x, w.spot.z - s.z) < 26)) continue; if (d >= min && d <= max) return s; best = best || s; } return best || pick(SPOTS); }
+function spawnWait(w, min, max, maxTrip = 999) {
+  w.spot = freeSpot(min, max); w.type = pick(PTYPES); const o = LANDMARKS.filter(l => { const d = man(l, w.spot); return d > 110 && d < maxTrip; }); w.dest = pick(o.length ? o : LANDMARKS); w.dist = man(w.dest, w.spot); const k = w.dist < 230 ? 0 : w.dist < 380 ? 1 : 2; w.fare = Math.round(35 + w.dist * .55);
+  w.zone.col.set(TIER[k][0]); w.zone.position.set(w.spot.x, 0, w.spot.z); w.grp.position.set(w.spot.sx, .16, w.spot.sz); w.grp.rotation.y = w.spot.face; w.body.geometry = w.type.stand; w.arm.geometry = w.type.arm;
+  w.lab.draw(w.dest.th, `${w.fare} บาท`, 'rgba(14,8,34,.88)', '#' + new THREE.Color(TIER[k][0]).getHexString()); w.on = true; w.anim = -1; w.grp.visible = true; w.t = rnd() * 6;
+}
+function resetGame() {
+  Object.assign(G, { time: 70, fare: 0, trips: 0, combo: 1, comboT: 0, cur: null, tFare: 0, tTip: 0, tNear: 0, tDrift: 0, nNear: 0, maxCombo: 1, crash: 0, rideT: 0, tut: 0, topSp: 0 });
+  resetPlayer(); seedTraffic(); waits.forEach(w => { w.on = false; w.spot = { x: 1e4, z: 1e4 }; }); waits.forEach((w, i) => spawnWait(w, i < 3 ? 35 : 90, i < 3 ? 130 : 700, i < 3 ? 280 : 999)); TK.pass.visible = false; $('lastGain').textContent = '';
+}
+function board(w) {
+  w.anim = 0; w.zone.visible = false; w.lab.visible = false; const d = w.dest; G.cur = { type: w.type, dest: d, dist: man(d, P), fare: w.fare, par: man(d, P) / 12.5 + 4.5 }; G.rideT = 0; G.warn = false;
+  destZone.position.set(d.x, 0, d.z); destLab.draw(d.th, d.en, 'rgba(14,8,34,.88)', '#ffc233'); SND.pickup(); toast(`ไป${d.th}!`, 'gold', true);
+  say(pick([`ไป${d.th} ด่วนเลยพี่!`, `${d.th} กี่บาท? ไปเลย!`, `${d.en}, please!`, `เหยียบเลยลุง ไป${d.th}!`]));
+}
+function dropOff() {
+  const c = G.cur; G.cur = null; G.trips++; const r = G.rideT / c.par, tip = r < .62 ? .6 : r < .82 ? .3 : r < 1.02 ? .12 : 0, tv = Math.round(c.fare * tip); earn(c.fare, 'fare'); if (tv) earn(tv, 'tip'); $('lastGain').textContent = `+${c.fare + tv} ฿`;
+  const k = Math.max(.45, 1 - G.trips * .045), add = Math.round((c.dist / 16 + 6) * k + (tip > .5 ? 4 : tip > .2 ? 2 : 0)); G.time = Math.min(90, G.time + add); SND.chime(); toast(`+${c.fare} ฿`, 'gold', true); toast(tip > .5 ? `ซิ่งจัด! ทิป ${tv} ฿` : tip > .2 ? `เร็วมาก! ทิป ${tv} ฿` : tip ? `ทันเวลา ทิป ${tv} ฿` : 'ถึงแล้ว แต่ไม่มีทิป', tip > .2 ? 'cyan' : ''); toast(`เวลา +${add} วิ`, 'cyan');
+  say(pick(tip > .2 ? ['ขอบคุณครับ มันส์มาก!', 'ห้าดาวไปเลยลุง!', 'Best ride ever!'] : ['ถึงซะที เกือบอ้วก', 'ช้ากว่ารถเมล์อีก!'])); TK.pass.visible = false; P.boost = Math.min(100, P.boost + 15);
+  for (let i = 0; i < 46; i++) glow.emit(P.x, 1.6, P.z, R(-6, 6), R(4, 10), R(-6, 6), R(.6, 1.3), .22, .1, 3, 1.9, .3, 1, 15, .5); const w = waits.find(q => !q.on); if (w) spawnWait(w, 45, 170);
+}
+function updGame(dt) {
+  const near = { d: 1e9, w: null }; let hint = '';
+  for (const w of waits) {
+    w.t += dt; if (w.anim >= 0) { w.anim += dt * 2.2; const t = clamp(w.anim); w.grp.position.set(lerp(w.spot.sx, P.x, t), .16 + Math.sin(t * PI) * 1.6, lerp(w.spot.sz, P.z, t)); if (t >= 1) { w.anim = -1; w.on = false; w.grp.visible = false; TK.pass.geometry = G.cur ? G.cur.type.sit : w.type.sit; TK.pass.visible = !!G.cur; } continue; }
+    if (!w.on) continue; const d = Math.hypot(w.spot.x - P.x, w.spot.z - P.z), show = !G.cur; w.zone.visible = show && d < 240; w.lab.visible = show && d < 120 && d > 5;
+    w.arm.rotation.z = Math.sin(w.t * 9) * .4 - .15; w.grp.position.y = .16 + Math.abs(Math.sin(w.t * 5)) * (show ? .16 : 0); if (w.lab.visible) { const s = clamp(d * .055, 1.5, 4.2); w.lab.position.set(w.spot.sx, 3 + s * .35, w.spot.sz); w.lab.scale.set(s * w.lab.asp, s, 1); w.lab.material.opacity = clamp((120 - d) / 25); }
+    if (show && d < near.d) { near.d = d; near.w = w; }
+  }
+  if (G.state !== 'play') { destZone.visible = destLab.visible = arrow.visible = false; $('hint').classList.add('hidden'); return; }
+  G.time -= dt; G.comboT -= dt; G.topSp = Math.max(G.topSp, P.sp); if (G.comboT <= 0) G.combo = 1;
+  let tgt = null; if (G.cur) {
+    G.rideT += dt; const d = G.cur.dest, D = Math.hypot(d.x - P.x, d.z - P.z); tgt = d; destZone.visible = true; destLab.visible = true; const s = clamp(D * .062, 2.4, 11); destLab.position.set(d.x, 4.5 + s * .5, d.z); destLab.scale.set(s * destLab.asp, s, 1);
+    if (D < 7.2 && P.sp < 6.5) dropOff(); else if (D < 24 && P.sp > 6.5) hint = 'เบรก! จอดในวงเพื่อส่งผู้โดยสาร'; if (!G.warn && G.time < 15) { G.warn = true; say('เร็วๆ เลยพี่ จะไม่ทันแล้ว!'); }
+  } else {
+    destZone.visible = destLab.visible = false; if (near.w) { tgt = near.w.spot; if (near.d < 5.4 && P.sp < 6.5) board(near.w); else if (near.d < 22 && P.sp > 6.5) hint = 'เบรก! จอดในวงเพื่อรับผู้โดยสาร'; else if (G.trips === 0 && gt - G.t0 < 7) hint = 'ตามลูกศรไปหาผู้โดยสารที่โบกมือ'; }
+  }
+  G.tgt = tgt; arrow.visible = !!tgt; if (tgt) { const a = Math.atan2(tgt.x - P.x, tgt.z - P.z); G.arrowYaw = G.arrowYaw === undefined ? a : G.arrowYaw + wrapA(a - G.arrowYaw) * (1 - Math.exp(-9 * dt)); arrow.top.color.set(G.cur ? 0xffa800 : 0x00d468); }
+  $('hint').classList.toggle('hidden', !hint); if (hint) $('hint').textContent = hint;
+  // เฉียด!
+  for (const v of cars) {
+    v.nmT -= dt; const dx = P.x - v.x, dz = P.z - v.z; if (dx * dx + dz * dz > 170) { if (v.nmT <= 0) v.nm = 0; continue; } const lz = Math.abs(dx * v.fx + dz * v.fz) - v.hl, lx = Math.abs(dx * v.fz - dz * v.fx) - v.hw, gap = Math.hypot(Math.max(0, lx), Math.max(0, lz)) - .8, rel = Math.hypot(P.vx - v.fx * v.sp, P.vz - v.fz * v.sp);
+    if (v.nm === 0 && gap < 1.25 && P.sp > 12.5 && rel > 7) { v.nm = 1; v.nmT = .28; } else if (v.nm === 1 && v.nmT <= 0) { v.nm = 2; v.nmT = 2.5; bumpCombo(); G.nNear++; const val = (P.drift ? 12 : 6) * G.combo; earn(val, 'near'); P.boost = Math.min(100, P.boost + 7); SND.whoosh(); toast(`${P.drift ? 'ดริฟต์' : ''}เฉียด${{ bus: 'รถเมล์', tuk: 'ตุ๊กตุ๊ก' }[v.k] || 'แท็กซี่'}! +${val} ฿`, 'mag'); if (G.cur && rnd() < .22) say(pick(['เฮ้ย! เกือบไปแล้ว', G.cur.type.q[1], 'หวาดเสียว!'])); } else if (v.nm === 2 && v.nmT <= 0) v.nm = 0;
+  }
+  const sec = Math.ceil(G.time); if (sec <= 10 && sec !== G.lastSec && sec > 0) SND.tick(sec <= 3); G.lastSec = sec; if (G.time <= 0) { G.time = 0; gameOver(); }
+}
+function updPeds(dt) {
+  let n = 0;
+  for (let i = 0; i < PEDN; i++) {
+    const p = peds[i]; const w = p.ax === 'x'; if (w) { p.x += p.d * p.v * dt; if (p.x > p.b || p.x < p.a) { p.d *= -1; p.x = clamp(p.x, p.a, p.b); } } else { p.z += p.d * p.v * dt; if (p.z > p.b || p.z < p.a) { p.d *= -1; p.z = clamp(p.z, p.a, p.b); } }
+    const dx = p.x - P.x, dz = p.z - P.z, d2 = dx * dx + dz * dz; if (p.jump <= 0 && d2 < 30 && P.sp > 3 && (dx * P.vx + dz * P.vz > 0 || d2 < 6)) { p.jump = 1; p.dodge = (w ? Math.sign(p.c - P.z) : Math.sign(p.c - P.x)) || p.out; if (rnd() < .3) SND.yelp(); }
+    if (p.jump > 0) { p.jump -= dt * 1.25; p.off = damp(p.off, p.dodge === p.out ? p.out * .7 : -p.out * 2.6, 9, dt); } else p.off = damp(p.off, 0, 1.2, dt);
+    const y = .16 + (p.jump > .45 ? Math.sin((1 - p.jump) / .55 * PI) * .8 : 0); const X = w ? p.x : p.c + p.off, Z = w ? p.c + p.off : p.z; if (!inView(X, Z, 130)) continue; setInst(pedMesh, n, X, y, Z, w ? p.d * PI / 2 : p.d > 0 ? 0 : PI); pedMesh.tint.setXYZW(n++, p.tc[0], p.tc[1], p.tc[2], p.ph);
+  } pedMesh.count = n; pedMesh.instanceMatrix.needsUpdate = pedMesh.tint.needsUpdate = true;
+}
+function updJunk(dt) {
+  for (const o of junk) {
+    if (!o.on) { const dx = o.x - P.x, dz = o.z - P.z; if (dx * dx + dz * dz < 2.3 && P.sp > 2.5) { o.on = true; o.t = 0; const s = P.sp * R(.7, 1.1); o.vx = P.vx * R(.7, 1.1) + R(-3, 3); o.vz = P.vz * R(.7, 1.1) + R(-3, 3); o.vy = 3 + s * .22; o.w = R(6, 14) * pick([-1, 1]); SND.clatter(); } continue; }
+    o.t += dt; o.vy -= 17 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.rx += o.w * dt; o.rz += o.w * .6 * dt; if (o.y < 0) { o.y = 0; o.vy *= -.42; o.vx *= .62; o.vz *= .62; o.w *= .55; } for (const b of solids) if (o.x > b.x0 && o.x < b.x1 && o.z > b.z0 && o.z < b.z1) { o.vx *= -.4; o.vz *= -.4; o.x += o.vx * dt * 3; o.z += o.vz * dt * 3; }
+    if (o.t > 7 && Math.hypot(o.x - P.x, o.z - P.z) > 45) { Object.assign(o, { on: false, x: o.x0, z: o.z0, y: 0, rx: 0, rz: 0 }); } setInst(o.m, o.i, o.x, o.y + (o.on ? .1 : 0), o.z, o.ry, 1, o.rx, o.rz); o.m.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/* =====================================================================
+   16. เสียงทั้งหมดสังเคราะห์ด้วย Web Audio API
+   ===================================================================== */
+const SND = (() => {
+  let ac = null, out, sfx, mus, nb, eng, engG, engF, whine, whineG, drG, drA, drB, boG, boF, amb, musicOn = true, step = 0, nextT = 0;
+  const now = () => ac.currentTime, ok = () => ac && ac.state !== 'closed';
+  function init() {
+    if (ac) { ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); const sr = ac.sampleRate;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(ac.destination); out = ac.createGain(); out.gain.value = .85; out.connect(comp); sfx = ac.createGain(); sfx.connect(out); mus = ac.createGain(); mus.gain.value = .44; mus.connect(out);
+    nb = ac.createBuffer(1, sr * 2, sr); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    // เครื่องสองจังหวะ: ลูกระเบิด 14 ครั้งไม่เท่ากัน วนลูป แล้วเร่ง playbackRate ตามรอบเครื่อง ได้เสียง "ตุ๊กๆๆ"
+    const f0 = 26, N = 14, len = Math.floor(sr * N / f0), b = ac.createBuffer(1, len, sr), d = b.getChannelData(0);
+    for (let k = 0; k < N; k++) { const t0 = (k / f0 + (Math.random() - .5) * .0045) * sr, a = [1, .72, .95, .8, 1, .4, .9, .85, 1, .7, .92, .28, 1, .78][k]; for (let i = 0; i < sr * .075; i++) { const t = i / sr, v = a * (Math.exp(-t * 52) * (Math.sin(TAU * 92 * t) * .95 + Math.sin(TAU * 187 * t + .6) * .5 + Math.sin(TAU * 410 * t) * .22) + Math.exp(-t * 150) * (Math.random() * 2 - 1) * .6); d[(Math.floor(t0) + i + len) % len] += v; } }
+    for (let i = 0; i < len; i++) d[i] = Math.tanh(d[i] * 1.5);
+    eng = ac.createBufferSource(); eng.buffer = b; eng.loop = true; engF = ac.createBiquadFilter(); engF.type = 'lowpass'; engF.frequency.value = 700; engF.Q.value = 1.1; engG = ac.createGain(); engG.gain.value = 0; eng.connect(engF).connect(engG).connect(sfx); eng.start();
+    whine = ac.createOscillator(); whine.type = 'sawtooth'; const wf = ac.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 900; wf.Q.value = .8; whineG = ac.createGain(); whineG.gain.value = 0; whine.connect(wf).connect(whineG).connect(sfx); whine.start();
+    const loop = () => { const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; s.start(0, Math.random()); return s; };
+    { const s = loop(); drA = ac.createBiquadFilter(); drA.type = 'bandpass'; drA.frequency.value = 980; drA.Q.value = 11; drB = ac.createBiquadFilter(); drB.type = 'bandpass'; drB.frequency.value = 1650; drB.Q.value = 9; drG = ac.createGain(); drG.gain.value = 0; s.connect(drA).connect(drG); s.connect(drB).connect(drG); drG.connect(sfx); }
+    { const s = loop(); boF = ac.createBiquadFilter(); boF.type = 'bandpass'; boF.frequency.value = 500; boF.Q.value = .7; boG = ac.createGain(); boG.gain.value = 0; s.connect(boF).connect(boG).connect(sfx); }
+    { const s = loop(), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .6; amb = ac.createGain(); amb.gain.value = .022; s.connect(f).connect(amb).connect(sfx); }
+    nextT = now() + .15; setInterval(sched, 50);
+  }
+  const env = (g, t, a, pk, d) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(pk, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+  function tone(f, t, dur, vol, type = 'sine', dst = sfx, f1 = 0) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, .004, vol, dur); o.connect(g).connect(dst); o.start(t); o.stop(t + dur + .05); return o; }
+  function hiss(t, dur, vol, type, f, q = 1, dst = sfx, f1 = 0) { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); fl.Q.value = q; env(g, t, .004, vol, dur); s.connect(fl).connect(g).connect(dst); s.start(t, Math.random()); s.stop(t + dur + .05); }
+  function beepHorn(fs, t, dur, vol) { const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.setValueAtTime(vol, t + dur - .015); g.gain.linearRampToValueAtTime(0, t + dur); f.connect(g).connect(sfx); for (const x of fs) { const o = ac.createOscillator(); o.type = 'square'; o.frequency.value = x; o.connect(f); o.start(t); o.stop(t + dur + .02); } }
+  // เพลงจังหวะสามช่า ทำนองเพนทาโทนิกแบบจีน แต่งใหม่สำหรับเกมนี้
+  const A3 = 220, st = n => A3 * Math.pow(2, n / 12), _ = null;
+  const MEL = [[12, _, 15, 17, 19, _, 17, 15, 17, _, 19, 22, 19, 17, 15, _, 12, 15, 17, _, 15, 12, 10, _, 12, _, 10, 12, 15, _, 12, _], [19, _, 22, 24, 22, 19, 17, _, 19, 17, 15, _, 17, 19, 22, _, 24, _, 22, 19, 17, 19, 15, _, 17, 15, 12, _, 10, 12, 12, _]];
+  const BAS = [[-12, _, _, -12, _, _, -5, _, -12, _, _, -12, _, -5, -2, _], [-7, _, _, -7, _, _, 0, _, -7, _, _, -7, _, -5, -3, _], [-9, _, _, -9, _, _, -2, _, -9, _, _, -9, _, -7, -5, _], [-12, _, _, -12, _, _, -5, _, -12, _, -5, _, -2, _, -5, _]];
+  function sched() {
+    if (!ok() || ac.state !== 'running') return; const s16 = 60 / 134 / 4; if (nextT < now() - .3) nextT = now() + .05;
+    while (nextT < now() + .16) {
+      const t = nextT, b = step % 16, bar = Math.floor(step / 16) % 4, sec = Math.floor(step / 64) % 4, live = G.state === 'play' || G.state === 'count';
+      if ([0, 6, 8].includes(b)) tone(120, t, .16, .75, 'sine', mus, 44); if (b === 4 || b === 12) { hiss(t, .11, .34, 'bandpass', 1700, 1.2, mus); hiss(t + .012, .08, .2, 'bandpass', 1400, 1, mus); }
+      if (b % 2 === 0) hiss(t, .035, b % 4 === 2 ? .2 : .1, 'highpass', 8200, 1, mus); if ([2, 6, 10, 13].includes(b)) tone(b === 13 ? 640 : 820, t, .07, .11, 'square', mus);
+      if ([3, 7, 10, 11, 14, 15].includes(b)) tone(b > 12 ? 250 : 330, t, .1, .22, 'sine', mus, b > 12 ? 170 : 240); const bs = BAS[bar][b]; if (bs !== _) { tone(st(bs) / 2, t, .17, .42, 'triangle', mus); tone(st(bs), t, .1, .07, 'sawtooth', mus); }
+      if (b % 2 === 0 && (live ? sec !== 3 || bar > 1 : sec % 2 === 0)) { const m = MEL[sec % 2][(bar * 8 + b / 2) % 32]; if (m !== _) { tone(st(m) * 1.012, t, .3, .15, 'triangle', mus, st(m)); tone(st(m) * 2, t, .13, .045, 'square', mus); if (b === 0) tone(st(m) / 2, t, .3, .06, 'triangle', mus); } }
+      nextT += s16; step++;
+    }
+  }
+  const guard = f => (...a) => { if (ok() && ac.state === 'running') f(...a); };
+  return {
+    init, get out() { return out; }, suspend: () => ac && ac.suspend(), resume: () => ac && ac.resume(), get state() { return ac ? ac.state : 'none'; },
+    toggleMusic() { musicOn = !musicOn; if (ac) mus.gain.setTargetAtTime(musicOn ? .44 : 0, now(), .05); return musicOn; },
+    update: guard((rpm, thr, slip, boost, live) => { const t = now(), v = live ? 1 : .45; eng.playbackRate.setTargetAtTime(.62 + rpm * 2.7, t, .04); engF.frequency.setTargetAtTime(520 + rpm * 1500 + thr * 900, t, .05); engG.gain.setTargetAtTime((.17 + thr * .11 + rpm * .05) * v, t, .05); whine.frequency.setTargetAtTime(58 + rpm * 250, t, .04); whineG.gain.setTargetAtTime((rpm * .03 + thr * .012) * v, t, .06); drG.gain.setTargetAtTime(slip * .85, t, .04); const w = Math.sin(t * 31) * 40 + slip * 190; drA.frequency.setTargetAtTime(880 + w, t, .03); drB.frequency.setTargetAtTime(1500 + w * 1.6, t, .03); boG.gain.setTargetAtTime(boost ? .34 : 0, t, .08); boF.frequency.setTargetAtTime(boost ? 1300 : 400, t, .3); }),
+    mute: guard(() => { const t = now(); for (const g of [engG, whineG, drG, boG]) g.gain.setTargetAtTime(0, t, .05); }),
+    horn: guard(() => { const t = now(); beepHorn([523, 659], t, .1, .13); beepHorn([523, 659], t + .15, .2, .13); }),
+    carHorn: guard(k => { const t = now(); if (k === 'bus') beepHorn([196, 247], t, .55, .09); else { beepHorn(k === 'tuk' ? [494, 622] : [370, 466], t, .12, .065); beepHorn(k === 'tuk' ? [494, 622] : [370, 466], t + .18, .25, .065); } }),
+    chime: guard(() => { const t = now(); hiss(t, .05, .4, 'highpass', 3000); hiss(t + .07, .06, .5, 'bandpass', 2300, 2); for (const [f, d, v] of [[2093, 0, .2], [2637, .02, .16], [4186, .01, .08], [5588, .02, .05]]) tone(f, t + .13 + d, 1.0, v); for (const [f, v] of [[2349, .15], [3136, .12], [4699, .05]]) tone(f, t + .3, 1.3, v); for (let k = 0; k < 7; k++) tone(R(3800, 6400), t + .42 + k * .055, .12, .045); }),
+    pickup: guard(() => { const t = now();[0, 3, 5, 7, 12].forEach((n, i) => tone(st(n + 12), t + i * .065, .22, .14, 'triangle')); }),
+    whoosh: guard(() => { hiss(now(), .32, .5, 'bandpass', 2600, 1.4, sfx, 380); }), boost: guard(() => { const t = now(); hiss(t, .7, .6, 'lowpass', 300, 1, sfx, 4200); tone(90, t, .5, .35, 'sawtooth', sfx, 330); }),
+    crash: guard((v, w) => { const t = now(); hiss(t, .1 + v * .3, .35 + v * .6, 'lowpass', 2400, 1, sfx, 240); tone(95, t, .22, .6 * v + .15, 'sine', sfx, 38); if (w !== 'wall' && w !== 'island') for (const f of [523, 811, 1290]) tone(f * R(.9, 1.1), t, .28, .09 * v, 'square'); }),
+    bump: guard(() => tone(110, now(), .11, .35, 'sine', sfx, 48)), clatter: guard(() => { const t = now(); for (let k = 0; k < 4; k++) hiss(t + k * R(.05, .09), .05, .26, 'bandpass', R(900, 2400), 5); }), yelp: guard(() => tone(R(420, 640), now(), .2, .055, 'sawtooth', sfx, R(760, 980))),
+    tick: guard(h => tone(h ? 1320 : 880, now(), .09, .16, 'square')), count: guard(go => { const t = now(); beepHorn(go ? [784, 988] : [392, 494], t, go ? .5 : .15, .12); }), over: guard(() => { const t = now();[12, 10, 7, 3, 0].forEach((n, i) => tone(st(n), t + i * .17, .4, .2, 'triangle')); beepHorn([196, 247], t + .95, .7, .08); }),
+  };
+})();
+
+/* =====================================================================
+   17. HUD
+   ===================================================================== */
+const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+function seg7(c, s, x, y, w, h, gap, on, off) { // ตัวเลข LED 7 ส่วน
+  const t = w * .17, H = h / 2; c.save(); c.transform(1, 0, -.09, 1, 0, 0); x += h * .09;
+  for (const ch of s) { const lit = SEG[ch] || '', hz = (yy) => { c.beginPath(); c.moveTo(x + t * .65, yy); c.lineTo(x + t * 1.1, yy - t / 2); c.lineTo(x + w - t * 1.1, yy - t / 2); c.lineTo(x + w - t * .65, yy); c.lineTo(x + w - t * 1.1, yy + t / 2); c.lineTo(x + t * 1.1, yy + t / 2); c.fill(); }, vt = (xx, y0, y1) => { c.beginPath(); c.moveTo(xx, y0 + t * .15); c.lineTo(xx + t / 2, y0 + t * .6); c.lineTo(xx + t / 2, y1 - t * .6); c.lineTo(xx, y1 - t * .15); c.lineTo(xx - t / 2, y1 - t * .6); c.lineTo(xx - t / 2, y0 + t * .6); c.fill(); };
+    const L = x + t / 2, Rr = x + w - t / 2, T = y + t / 2, Mi = y + H, B = y + h - t / 2, dr = { a: () => hz(T), g: () => hz(Mi), d: () => hz(B), f: () => vt(L, T, Mi), b: () => vt(Rr, T, Mi), e: () => vt(L, Mi, B), c: () => vt(Rr, Mi, B) };
+    for (const k in dr) { const o = lit.includes(k); if (!o && !off) continue; c.fillStyle = o ? on : off; c.shadowColor = on; c.shadowBlur = o ? 9 : 0; dr[k](); } x += w + gap; } c.restore();
+}
+const HC = {}; let HD = {};
+function hudSize() { const d = Math.min(2, devicePixelRatio || 1); for (const id of ['cFare', 'cTime', 'cMap', 'cSpeed']) { const c = $(id), w = c.clientWidth, h = c.clientHeight; if (!w) continue; c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); HC[id] = { g, w, h, d }; } HD = {}; mapBase = null; }
+let mapBase = null;
+const MS = () => { const { w, h } = HC.cMap; const k = Math.min((w - 12) / 676, (h - 10) / 232); return { k, ox: w / 2 - 22 * k, oz: h / 2 + 1.5 * k }; };
+function drawMap() {
+  const H = HC.cMap; if (!H) return; const { g, w, h, d } = H, { k, ox, oz } = MS(), X = x => ox + x * k, Z = z => oz + z * k;
+  if (!mapBase) { const [c, b] = cv(w * d, h * d); mapBase = c; b.scale(d, d); b.fillStyle = '#46396f'; for (let j = 0; j < 3; j++) { b.fillStyle = j === 1 ? '#8a6a2c' : '#46396f'; b.fillRect(X(X0), Z(ZR[j]) - HZ[j] * k, (X1 - X0) * k, HZ[j] * 2 * k); } b.fillStyle = '#46396f'; for (const x of XR) b.fillRect(X(x) - HX * k, Z(Z0), HX * 2 * k, (Z1 - Z0) * k); b.fillStyle = '#8a6a2c'; b.fillRect(X(X0), Z(-12), (X1 - X0) * k, 24 * k); b.beginPath(); b.arc(X(PLAZA.cx), Z(0), 25 * k, 0, TAU); b.fill(); b.fillStyle = '#120a28'; b.beginPath(); b.arc(X(PLAZA.cx), Z(0), 9 * k, 0, TAU); b.fill(); b.fillStyle = '#ffe9b0'; b.textAlign = 'center'; b.textBaseline = 'middle'; b.font = `700 ${Math.max(9, 24 * k)}px ${TH}`; b.fillText('เยาวราช', X(-240), Z(0) + .5); }
+  g.clearRect(0, 0, w, h); g.drawImage(mapBase, 0, 0, w, h); if (!G.cur) for (const q of waits) if (q.on && q.anim < 0) { g.fillStyle = '#' + q.zone.col.getHexString(); g.beginPath(); g.arc(X(q.spot.x), Z(q.spot.z), 3.4, 0, TAU); g.fill(); }
+  if (G.tgt) { const p = 5 + Math.sin(gt * 7) * 1.6; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(G.tgt.x), Z(G.tgt.z), p + 1.5, 0, TAU); g.stroke(); if (G.cur) { g.fillStyle = '#ffc233'; g.beginPath(); g.arc(X(G.tgt.x), Z(G.tgt.z), 4, 0, TAU); g.fill(); } }
+  g.save(); g.translate(X(P.x), Z(P.z)); g.rotate(PI - P.yaw); g.fillStyle = '#2fe0ff'; g.strokeStyle = '#04122a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8); g.lineTo(5.5, 6); g.lineTo(0, 3); g.lineTo(-5.5, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
+}
+function drawSpeed(kmh) {
+  const H = HC.cSpeed; if (!H) return; const { g, w } = H, S = w / 232; g.save(); g.clearRect(0, 0, w, w); g.scale(S, S); const cx = 116, cy = 118, A0 = PI * .75, A1 = PI * 2.25, a = v => lerp(A0, A1, clamp(v / 160));
+  g.fillStyle = 'rgba(13,8,32,.8)'; g.beginPath(); g.arc(cx, cy, 104, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,194,51,.6)'; g.lineWidth = 2.5; g.stroke(); g.lineWidth = 11; g.strokeStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.arc(cx, cy, 86, A0, A1); g.stroke();
+  const gr = g.createLinearGradient(20, 200, 212, 60); gr.addColorStop(0, '#2fe0ff'); gr.addColorStop(.55, '#ffc233'); gr.addColorStop(1, '#ff2f3f'); g.strokeStyle = gr; if (kmh > 1) { g.beginPath(); g.arc(cx, cy, 86, A0, a(kmh)); g.stroke(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `700 13px ${TH}`; for (let v = 0; v <= 160; v += 20) { const q = a(v), c = Math.cos(q), s = Math.sin(q); g.fillText(v, cx + c * 66, cy + s * 66); g.strokeStyle = v >= 120 ? '#ff6b72' : '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + c * 80, cy + s * 80); g.lineTo(cx + c * 93, cy + s * 93); g.stroke(); }
+  const q = a(kmh); g.strokeStyle = '#ff2f3f'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + Math.cos(q) * 77, cy + Math.sin(q) * 77); g.lineTo(cx + Math.cos(q) * 99, cy + Math.sin(q) * 99); g.stroke();
+  seg7(g, String(Math.round(kmh)).padStart(3, ' '), cx - 45, cy - 26, 25, 46, 6, P.boosting ? '#7df0ff' : '#ffd766', 'rgba(255,255,255,.05)'); g.fillStyle = '#fff'; g.font = `700 15px ${TH}`; g.fillText('กม./ชม.', cx, cy + 41); g.font = `600 12px ${TH}`; g.globalAlpha = .75; g.fillText('km/h', cx, cy + 58); g.restore();
+}
+let shownFare = 0;
+function updHud(dt) {
+  shownFare = G.fare - shownFare < 1 ? G.fare : damp(shownFare, G.fare, 9, dt); const f = String(Math.round(shownFare)), t = String(Math.ceil(G.time)).padStart(2, '0');
+  if (HC.cFare && HD.f !== f) { HD.f = f; const { g, w, h } = HC.cFare; g.clearRect(0, 0, w, h); const dw = (w - 24) / 5 - 7; seg7(g, f.padStart(5, ' '), 7, h * .14, dw, h * .72, 7, '#ff3a2e', 'rgba(255,60,40,.09)'); }
+  if (HC.cTime && HD.t !== t) { HD.t = t; const { g, w, h } = HC.cTime; g.clearRect(0, 0, w, h); const low = G.time <= 10, dw = w * .3; seg7(g, t, w * .13, h * .06, dw, h * .88, w * .1, low ? '#ff4a3e' : '#ffd766', 'rgba(255,255,255,.05)'); $('clock').classList.toggle('low', low && G.state === 'play'); }
+  const kmh = P.sp * 3.6, ks = Math.round(kmh) + (P.boosting ? 'b' : ''); if (HD.k !== ks) { HD.k = ks; drawSpeed(kmh); } drawMap();
+  const b = Math.round(P.boost); if (HD.b !== b) { HD.b = b; $('bFill').style.transform = `scaleX(${b / 100})`; } const bh = P.boosting ? 'ซิ่ง!!' : b > 6 ? 'กด SHIFT' : 'ดริฟต์เพื่อชาร์จ'; if (HD.bh !== bh) { HD.bh = bh; $('bHint').textContent = bh; $('boost').classList.toggle('on', P.boosting); }
+  const cb = G.combo > 1 ? G.combo : 0; if (HD.c !== cb) { HD.c = cb; $('combo').style.opacity = cb ? 1 : 0; if (cb) $('cbX').textContent = '×' + cb; } if (cb) $('cbFill').style.transform = `scaleX(${clamp(G.comboT / COMBO_T)})`; if (HD.n !== G.trips) { HD.n = G.trips; $('nTrip').textContent = G.trips; }
+  const j = G.cur ? G.cur.dest.th + G.cur.type.n : 'find'; if (HD.j !== j) { HD.j = j; $('jobHead').textContent = G.cur ? `ส่ง${G.cur.type.n} · DROP OFF` : 'หาผู้โดยสาร · FIND A FARE'; $('jobName').textContent = G.cur ? G.cur.dest.th : 'รับคนโบกมือ'; $('jobEn').textContent = G.cur ? G.cur.dest.en : 'Pick up a passenger'; $('job').style.borderColor = G.cur ? 'rgba(255,194,51,.75)' : 'rgba(47,224,255,.55)'; }
+  const di = G.tgt ? Math.round(Math.hypot(G.tgt.x - P.x, G.tgt.z - P.z) / 5) * 5 : 0; if (HD.d !== di) { HD.d = di; $('jobDist').textContent = G.tgt ? `${di} ม.` : ''; }
+  if (sayT > 0 && (sayT -= dt) <= 0) $('say').style.opacity = 0;
+}
+let sayT = 0; function say(s) { $('say').textContent = s; $('say').style.opacity = 1; sayT = 2.4; }
+function toast(s, cls = '', big) { const d = document.createElement('div'); d.className = `toast ${cls} ${big ? 'big' : ''}`; d.textContent = s; const T = $('toasts'); while (T.children.length > 3) T.firstChild.remove(); T.append(d); setTimeout(() => d.remove(), 1500); }
+
+/* =====================================================================
+   18. กล้อง เอฟเฟกต์ และการวาดตุ๊กตุ๊ก
+   ===================================================================== */
+const cam = { yaw: START.yaw, dist: 7, fov: 62, intro: 0 };
+const cA = new THREE.Vector3(), cB = new THREE.Vector3(), cD = new THREE.Vector3(), cR = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+function updCam(dt) {
+  const m = G.state === 'title' ? 0 : 1; cam.intro = Math.max(0, cam.intro - dt * .42); const it = cam.intro * cam.intro * (3 - 2 * cam.intro);
+  const vy = P.sp > 3 && P.vf > 0 ? wrapA(Math.atan2(P.vx, P.vz) - P.yaw) * .6 : 0; cam.yaw = wrapA(cam.yaw + wrapA(P.yaw + vy - cam.yaw) * (1 - Math.exp(-6.5 * dt)));
+  cam.dist = damp(cam.dist, 6.5 + clamp(P.sp / VBOOST) * 1.5 + (P.boosting ? .9 : 0), 3.5, dt); const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); const cd = cam.dist + it * 9; let x = P.x - s * cd, z = P.z - c * cd;
+  for (const b of solids) if (x > b.x0 - .5 && x < b.x1 + .5 && z > b.z0 - .5 && z < b.z1 + .5) { const o = [x - b.x0 + .5, b.x1 + .5 - x, z - b.z0 + .5, b.z1 + .5 - z], k = o.indexOf(Math.min(...o)); if (k === 0) x = b.x0 - .5; else if (k === 1) x = b.x1 + .5; else if (k === 2) z = b.z0 - .5; else z = b.z1 + .5; }
+  cA.set(x, 3.05 + it * 4.5 + P.y * .5, z); cB.set(P.x + s * 5, 1.55 + P.y * .4, P.z + c * 5);
+  if (m < 1) { const a = Math.sin(gt * .16) * .3, tp = cD.set(P.x + Math.cos(a) * 5.6, 1.35 + Math.sin(gt * .21) * .22, P.z + 3.1 + Math.sin(a) * 2.6); const L = cR.set(P.x, 1.35, P.z), dx = L.x - tp.x, dz = L.z - tp.z, d = Math.hypot(dx, dz), sh = camera.aspect > 1.2 ? 1.75 : 0; L.x += dz / d * sh; L.z -= dx / d * sh; cA.lerpVectors(tp, cA, m); cB.lerpVectors(L, cB, m); }
+  P.shake = Math.max(0, P.shake - dt * 2.1); const k = P.shake * P.shake * .32 + (P.boosting ? .022 : 0); camera.position.copy(cA); camera.position.x += (Math.random() - .5) * k; camera.position.y += (Math.random() - .5) * k; camera.position.z += (Math.random() - .5) * k; camera.lookAt(cB); camera.rotateZ(clamp(-P.yr * P.sp * .0011, -.05, .05) * m);
+  const f = lerp(48, 62 + clamp(P.sp / VMAX) * 8 + (P.boosting ? 13 : 0), m); cam.fov = damp(cam.fov, f, 5, dt); if (Math.abs(cam.fov - camera.fov) > .01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } sky.position.set(camera.position.x, 0, camera.position.z);
+}
+let exT = 0, stT = 0, blend = 0;
+function drawTuk(dt) {
+  const s = Math.sin(P.yaw), c = Math.cos(P.yaw), S = 1.12, W = (lx, lz) => [P.x + c * lx * S + s * lz * S, P.z - s * lx * S + c * lz * S]; tuk.position.set(P.x, P.y, P.z); tuk.rotation.y = P.yaw;
+  const vib = Math.sin(gt * (50 + P.rpm * 70)) * (.0035 + P.rpm * .002); chassis.rotation.set(P.pitch, 0, P.roll + vib * .5); chassis.position.y = Math.abs(Math.sin(P.roll)) * .58 + vib; const spin = P.vf / (TUK.wr * S) * dt; TK.wheels.forEach((w, i) => { if (!(i < 2 && P.drift && key.Space)) w.rotation.x += spin; }); TK.front.rotation.y = P.st * .5 - (P.drift ? P.slip * .5 : 0); TK.bar.rotation.y = P.st * .42; TK.driver.rotation.z = -P.roll * .7; TK.driver.position.x = P.st * .04; TK.pass.rotation.z = P.roll * .9; TK.pass.position.y = .38 + Math.abs(vib) * 2;
+  const br = ctl().dn && P.vf > 0 || (key.Space && G.state === 'play'); TK.brake.color.setRGB(1, .045, .03).multiplyScalar(br ? 3.6 : .62); blend = damp(blend, P.boosting ? 1 : 0, P.boosting ? 14 : 8, dt); TK.flameMat.uniforms.uP.value = blend; TK.flames.forEach(f => f.visible = blend > .02);
+  headSpot.position.set(P.x + s * 1.75, P.y + 1.05, P.z + c * 1.75); headSpot.target.position.set(P.x + s * 18, .2, P.z + c * 18); U.uHead.value.set(P.x + s * 1.5, 0, P.z + c * 1.5); U.uHeadDir.value.set(s, c);
+  const road = inRoad(P.x, P.z), y = P.y;
+  [[TUK.rx, TUK.rz], [-TUK.rx, TUK.rz], [0, TUK.fz]].forEach(([lx, lz], i) => { const on = P.y < .22 && road && ((P.drift && Math.abs(P.slip) > .12 && i < 2) || (ctl().dn && P.vf > 9) || (P.boosting && P.sp < 24 && i < 2)); if (!on) { skid.lift(i); return; } const [wx, wz] = W(lx, lz); skid.add(i, wx, y, wz, c, -s, clamp(.3 + Math.abs(P.slip) * .8, 0, .8)); });
+  if (P.drift && Math.abs(P.slip) > .15) { const n = Math.random() < dt * 90 ? 2 : 1; for (let q = 0; q < n; q++) for (const lx of [TUK.rx, -TUK.rx]) { const [wx, wz] = W(lx, TUK.rz - .2); smoke.emit(wx, .2 + y, wz, P.vx * .22 + R(-1, 1), R(.5, 1.5), P.vz * .22 + R(-1, 1), R(.5, 1.05), .5, 2.3, .5, .46, .6, .2 * clamp(Math.abs(P.slip) * 2), 0, 1.6); if (rnd() < .2) glow.emit(wx, .1, wz, -P.vx * .1 + R(-2, 2), R(.5, 2.5), -P.vz * .1 + R(-2, 2), .35, .09, .02, 3, 1.4, .3, 1, 9, .5); } }
+  if ((exT -= dt) < 0) { exT = P.boosting ? .012 : lerp(.16, .045, P.thr); for (const q of [-.34, .34]) { const [wx, wz] = W(q, -1.75); if (P.boosting) glow.emit(wx, .32 + y, wz, P.vx * .55 - s * 5 + R(-.6, .6), R(-.2, .7), P.vz * .55 - c * 5 + R(-.6, .6), R(.14, .34), .42, .08, .3, .8, 3, .75, 0, 1.5); else if (rnd() < .75) smoke.emit(wx, .32 + y, wz, P.vx * .5 - s * 1.2 + R(-.2, .2), R(.15, .5), P.vz * .5 - c * 1.2 + R(-.2, .2), R(.5, 1), .16, .85, .42, .42, .52, .16 + P.thr * .1, 0, 1.2); } }
+  if ((stT -= dt) < 0) { stT = .07; for (let q = 0; q < 2; q++) { const k = carts[Math.floor(rnd() * carts.length)]; for (let t = 0; t < 6; t++) { const k2 = t ? carts[Math.floor(rnd() * carts.length)] : k; if (Math.hypot(k2.x - camera.position.x, k2.z - camera.position.z) < 55) { smoke.emit(k2.x + .5 * k2.s, 1.35, k2.z, R(-.15, .15), R(.5, .9), R(-.15, .15), R(1.3, 2.2), .25, 1.3, .8, .62, .45, .2, 0, .4); break; } } } }
+  if (arrow.visible) { arrow.position.set(P.x + Math.sin(cam.yaw) * 1.2, 3.25 + P.y + Math.sin(gt * 5) * .07, P.z + Math.cos(cam.yaw) * 1.2); _q.setFromAxisAngle(UP, G.arrowYaw); cR.set(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)); arrow.quaternion.setFromAxisAngle(cR, -.62).multiply(_q); arrow.scale.setScalar(.78); }
+}
+
+/* =====================================================================
+   19. โพสต์โปรเซส และการปรับคุณภาพอัตโนมัติ
+   ===================================================================== */
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .36, .6, .95); composer.addPass(bloom);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uB: { value: 0 }, uT: U.uTime, uD: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uB,uT,uD; varying vec2 vUv; void main(){ vec2 d=vUv-vec2(.5,.47); float r=length(d); vec3 c;
+    if(uB>.01){ c=vec3(0.); float w=0.; for(int i=0;i<9;i++){ float t=float(i)/8.; float k=1.-t*.6; vec2 u=vUv-d*t*uB*.09*smoothstep(.12,.7,r); c+=vec3(texture2D(tDiffuse,u+d*.004*uB).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-d*.004*uB).b)*k; w+=k; } c/=w; c*=mix(vec3(1.),vec3(.92,1.02,1.16),uB); } else c=texture2D(tDiffuse,vUv).rgb;
+    c*=1.-smoothstep(.38,.95,r)*.55; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l)*vec3(.8,.75,1.),c,1.-uD*.85); c+=(fract(sin(dot(vUv*917.+fract(uT),vec2(12.9,78.2)))*43758.5)-.5)*.006; gl_FragColor=vec4(max(c,0.),1.); }`
+}); composer.addPass(grade); composer.addPass(new OutputPass());
+const QL = [{ pr: 1.5, rs: .62 }, { pr: 1.28, rs: .5 }, { pr: .9, rs: .4 }, { pr: .7, rs: .3 }]; let ql = 0, fA = 0, fN = 0, fBad = 0; const MAXPX = 2560 * 1440;
+function resize() {
+  const w = innerWidth, h = innerHeight; if (!w || !h) return; const q = QL[ql], pr = Math.min(devicePixelRatio || 1, q.pr, Math.sqrt(MAXPX / (w * h)) * q.pr / QL[0].pr * 1.02); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); ground.getRenderTarget().setSize(Math.max(64, Math.round(w * pr * q.rs)), Math.max(64, Math.round(h * pr * q.rs)));
+  const k = h * pr / 2 / Math.tan(35 * PI / 180); smoke.m.uniforms.uK.value = glow.m.uniforms.uK.value = k; hudSize();
+}
+addEventListener('resize', resize);
+function autoQuality(dt) { if (dt > .25) return; fA += dt; if (++fN < 80) return; const a = fA / fN; fA = fN = 0; fBad = a > 1 / 50 ? fBad + 1 : 0; if ((a > 1 / 38 || fBad > 1) && ql < 3) { fBad = 0; ql++; resize(); } }
+
+/* =====================================================================
+   20. สถานะเกมและลูปหลัก
+   ===================================================================== */
+const show = (id, v) => $(id).classList.toggle('hidden', !v);
+function setBest() { $('best').textContent = G.best ? `สถิติสูงสุดของคุณ ${G.best.toLocaleString()} บาท` : ''; }
+function start() { SND.init(); resetGame(); G.state = 'count'; G.tCount = 3.2; G.lastC = 9; shownFare = 0; cam.yaw = P.yaw; cam.intro = 1; cam.fov = 58; show('title', false); show('over', false); show('hud', true); show('count', true); hudSize(); for (const k in key) key[k] = false; $('say').style.opacity = 0; document.activeElement?.blur(); }
+const RANKS = [[0, 'มือใหม่หัดขับ'], [600, 'ขาซิ่งหน้าปากซอย'], [1500, 'สิงห์เยาวราช'], [3000, 'เจ้าพ่อตุ๊กตุ๊ก'], [5000, 'มังกรซิ่งทะลุไมล์'], [8000, 'ตำนานเยาวราช']];
+function gameOver() {
+  if (P.drift) endDrift(); G.state = 'over'; G.overT = 0; P.boosting = false; SND.over(); show('hud', false); const nb = G.fare > G.best, first = !G.best; if (nb) { G.best = G.fare; try { localStorage.setItem('yaowarat-best', G.best); } catch { } }
+  $('bill').innerHTML = [['ผู้โดยสารที่ส่งถึง', `${G.trips} คน`], ['ค่าโดยสาร', `${G.tFare} ฿`], ['ทิปความเร็ว', `${G.tTip} ฿`], [`เฉียดรถ ${G.nNear} ครั้ง`, `${G.tNear} ฿`], ['ค่าดริฟต์', `${G.tDrift} ฿`], ['คอมโบสูงสุด', `×${G.maxCombo}`], ['ความเร็วสูงสุด', `${Math.round(G.topSp * 3.6)} กม./ชม.`]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('total').textContent = `${G.fare.toLocaleString()} ฿`; $('rank').textContent = RANKS.filter(r => G.fare >= r[0]).pop()[1]; $('newBest').textContent = nb && G.fare ? (first ? 'บันทึกสถิติแรกของคุณแล้ว' : 'ทำลายสถิติเดิมแล้ว!') : G.best ? `สถิติสูงสุด ${G.best.toLocaleString()} ฿` : ''; setTimeout(() => { if (G.state === 'over') show('over', true); }, 700);
+}
+function pause(v) { if (v && G.state === 'play') { G.state = 'pause'; show('paused', true); SND.suspend(); } else if (!v && G.state === 'pause') { G.state = 'play'; show('paused', false); SND.resume(); } }
+addEventListener('keydown', e => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return; key[e.code] = true;
+  if (e.code === 'Enter' && (G.state === 'title' || (G.state === 'over' && G.overT > .9))) { e.preventDefault(); start(); } if (e.code === 'KeyH') { SND.horn(); for (const v of cars) { const dx = v.x - P.x, dz = v.z - P.z; if (dx * dx + dz * dz < 500 && dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw) > 0) v.hornT = 2.5; } }
+  if (e.code === 'KeyP' || e.code === 'Escape') pause(G.state === 'play'); if (e.code === 'KeyM') { const on = SND.toggleMusic(); toast(on ? 'เปิดเพลง' : 'ปิดเพลง'); } if (e.code === 'KeyV') { setCap(!cap); toast(cap ? 'ล็อก 60 fps' : 'ปลดล็อกเฟรมเรต'); } if (e.code === 'KeyR' && G.state === 'pause') { show('paused', false); SND.resume(); start(); }
+});
+addEventListener('keyup', e => { key[e.code] = false; }); addEventListener('blur', () => { for (const k in key) key[k] = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); }); $('bStart').onclick = start; $('bAgain').onclick = start;
+
+function sim(dt) {
+  gt += dt; U.uTime.value = gt; if (G.state === 'count') { G.tCount -= dt; const n = Math.ceil(G.tCount - .2); if (n !== G.lastC) { G.lastC = n; if (n <= 0) { G.state = 'play'; G.t0 = gt; $('count').innerHTML = '<span>ซิ่ง!</span>'; SND.count(true); setTimeout(() => show('count', false), 600); } else { $('count').innerHTML = `<span>${n}</span>`; SND.count(false); } } } if (G.state === 'over') G.overT += dt;
+  updSignals(); updTraffic(dt); if (G.state !== 'title') { stepPlayer(dt / 2); stepPlayer(dt / 2); } updGame(dt); updPeds(dt); updJunk(dt); updCam(dt); drawTuk(dt); drawTraffic(); smoke.update(dt); glow.update(dt);
+  grade.uniforms.uB.value = blend; grade.uniforms.uD.value = damp(grade.uniforms.uD.value, G.state === 'over' ? 1 : 0, 3, dt); const tl = G.state === 'title'; SND.update(tl ? .1 : P.rpm, P.thr, P.drift || (P.sp > 6 && Math.abs(P.slip) > .3) ? clamp((Math.abs(P.slip) - .12) * 1.7) * clamp(P.sp / 9) : 0, P.boosting, !tl && G.state !== 'over'); if (G.state === 'play' || G.state === 'count') updHud(dt);
+}
+let last = performance.now();
+/* ล็อกเฟรมราว 60 ต่อวินาทีให้ห่างเท่ากันทุกภาพ: จอ 180 Hz วาดทุก 3 จังหวะ, 144 Hz ทุก 2 จังหวะ เหลือ GPU ให้โปรแกรมอัดจอ */
+let cap = true, tick = 1000 / 60, every = 1, prevT = 0; const ivs = []; try { cap = localStorage.getItem('yaowarat-cap') !== '0'; } catch { }
+function setCap(v) { cap = v; try { localStorage.setItem('yaowarat-cap', v ? '1' : '0'); } catch { } document.querySelectorAll('.capTx').forEach(e => { e.textContent = v ? 'ล็อก 60 fps: เปิด' : 'ล็อก 60 fps: ปิด'; }); }
+function skipTick(t) {
+  const d = t - prevT; prevT = t; if (d > 1 && d < 50) ivs.push(d); if (ivs.length >= 90) { ivs.sort((a, b) => a - b); tick = ivs[22]; ivs.length = 0; every = Math.max(1, Math.floor(1000 / tick / 58)); }
+  return cap && every > 1 && t - last < (every - .5) * tick;
+}
+function frame(t) { requestAnimationFrame(frame); if (skipTick(t)) return; const raw = (t - last) / 1000; last = t; if (raw <= 0 || (DEBUG && window.__hold)) return; if (G.state === 'pause') return; sim(Math.min(raw, 1 / 24)); composer.render(); autoQuality(raw); }
+
+setCap(cap); resize(); resetGame(); setBest(); show('load', false); show('title', true); sim(1 / 60);
+if (DEBUG) window.__g = { G, P, key, cars, waits, sim, render: () => composer.render(), renderer, scene, camera, bloom, start, gameOver, board, SND, cam, LANDMARKS, THREE, setQ: q => { ql = q; resize(); }, get ql() { return ql; }, get cap() { return { cap, tick, every }; }, setCap, composer, ground };
+requestAnimationFrame(t => { last = t; frame(t + 1); });
+</script>
+</body>
+</html>

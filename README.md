@@ -1,0 +1,37 @@
+# Awesome Thai 3D Game Prompts
+
+รวม 10 prompt สำหรับสร้างเกม 3D ธีมไทยที่เล่นได้ในเบราว์เซอร์ พร้อมเกมที่ได้จากแต่ละ prompt
+
+ทุกเกมเป็นไฟล์ HTML ไฟล์เดียว ใช้ Three.js และ Web Audio API โดยสร้างโมเดล พื้นผิว และเสียงด้วยโค้ดทั้งหมด
+
+## รายการเกม
+
+| # | เกม | แนว | เนื้อเรื่องย่อ | ไฟล์ |
+|---|---|---|---|---|
+| 1 | **ซิ่งตุ๊กตุ๊กทะลุเยาวราช**<br>Yaowarat Tuk-Tuk Crazy Drift | Arcade driving | ขับตุ๊กตุ๊กดริฟต์รับส่งผู้โดยสารกลางเยาวราชยามค่ำคืน | [Prompt](1.%20%E0%B8%8B%E0%B8%B4%E0%B9%88%E0%B8%87%E0%B8%95%E0%B8%B8%E0%B9%8A%E0%B8%81%E0%B8%95%E0%B8%B8%E0%B9%8A%E0%B8%81%E0%B8%97%E0%B8%B0%E0%B8%A5%E0%B8%B8%E0%B9%80%E0%B8%A2%E0%B8%B2%E0%B8%A7%E0%B8%A3%E0%B8%B2%E0%B8%8A%20%28Yaowarat%20Tuk-Tuk%20Crazy%20Drift%29/PROMPT.md) · [โค้ด](1.%20%E0%B8%8B%E0%B8%B4%E0%B9%88%E0%B8%87%E0%B8%95%E0%B8%B8%E0%B9%8A%E0%B8%81%E0%B8%95%E0%B8%B8%E0%B9%8A%E0%B8%81%E0%B8%97%E0%B8%B0%E0%B8%A5%E0%B8%B8%E0%B9%80%E0%B8%A2%E0%B8%B2%E0%B8%A7%E0%B8%A3%E0%B8%B2%E0%B8%8A%20%28Yaowarat%20Tuk-Tuk%20Crazy%20Drift%29/index.html) |
+| 2 | **คืนหลอนเรือนไทย หนีกระสือและเปรต**<br>Thai Haunted House Survival | FPS survival horror | หนีกระสือและเปรต ตามหาผ้ายันต์ 5 ผืนรอบเรือนไทย | [Prompt](2.%20%E0%B8%84%E0%B8%B7%E0%B8%99%E0%B8%AB%E0%B8%A5%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%99%E0%B9%84%E0%B8%97%E0%B8%A2%20%E0%B8%AB%E0%B8%99%E0%B8%B5%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B9%80%E0%B8%9B%E0%B8%A3%E0%B8%95%20%28Thai%20Haunted%20House%20Survival%29/PROMPT.md) · [โค้ด](2.%20%E0%B8%84%E0%B8%B7%E0%B8%99%E0%B8%AB%E0%B8%A5%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%99%E0%B9%84%E0%B8%97%E0%B8%A2%20%E0%B8%AB%E0%B8%99%E0%B8%B5%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B9%80%E0%B8%9B%E0%B8%A3%E0%B8%95%20%28Thai%20Haunted%20House%20Survival%29/index.html) |
+| 3 | **มหกรรมงานวัด 3D**<br>Neon Temple Fair Plaza | First-person mini-games | เดินเที่ยวงานวัด เล่นปาโป่ง สาวน้อยตกน้ำ และยิงปืนจุกน้ำปลา | [Prompt](3.%20%E0%B8%A1%E0%B8%AB%E0%B8%81%E0%B8%A3%E0%B8%A3%E0%B8%A1%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%94%203D%20%28Neon%20Temple%20Fair%20Plaza%29/PROMPT.md) · [โค้ด](3.%20%E0%B8%A1%E0%B8%AB%E0%B8%81%E0%B8%A3%E0%B8%A3%E0%B8%A1%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%94%203D%20%28Neon%20Temple%20Fair%20Plaza%29/index.html) |
+| 4 | **ศึกเรือหางยาวซิ่งคลอง**<br>Long-Tail Boat Canal Rush | Boat racing | ซิ่งเรือหางยาวหลบเรือพายในคลองตลาดน้ำยามเย็น | [Prompt](4.%20%E0%B8%A8%E0%B8%B6%E0%B8%81%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%AB%E0%B8%B2%E0%B8%87%E0%B8%A2%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%B4%E0%B9%88%E0%B8%87%E0%B8%84%E0%B8%A5%E0%B8%AD%E0%B8%87%20%28Long-Tail%20Boat%20Canal%20Rush%29/PROMPT.md) · [โค้ด](4.%20%E0%B8%A8%E0%B8%B6%E0%B8%81%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%AB%E0%B8%B2%E0%B8%87%E0%B8%A2%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%B4%E0%B9%88%E0%B8%87%E0%B8%84%E0%B8%A5%E0%B8%AD%E0%B8%87%20%28Long-Tail%20Boat%20Canal%20Rush%29/index.html) |
+| 5 | **สังเวียนมวยไทยลานวัด**<br>Muay Thai Wat Fair Fighter | Fighting | ชกมวยไทย 3 ยกกับ AI บนเวทีงานวัด | [Prompt](5.%20%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B9%80%E0%B8%A7%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%A1%E0%B8%A7%E0%B8%A2%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%94%20%28Muay%20Thai%20Wat%20Fair%20Fighter%29/PROMPT.md) · [โค้ด](5.%20%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B9%80%E0%B8%A7%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%A1%E0%B8%A7%E0%B8%A2%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%94%20%28Muay%20Thai%20Wat%20Fair%20Fighter%29/index.html) |
+| 6 | **รถเมล์สาย 8 ซิ่งนรก**<br>Line 8 Hell Bus Fast & Furious Bangkok | Comedy bus driving | ขับรถเมล์สาย 8 ฝ่าลาดพร้าว รับผู้โดยสารให้ทันเวลา | [Prompt](6.%20%E0%B8%A3%E0%B8%96%E0%B9%80%E0%B8%A1%E0%B8%A5%E0%B9%8C%E0%B8%AA%E0%B8%B2%E0%B8%A2%208%20%E0%B8%8B%E0%B8%B4%E0%B9%88%E0%B8%87%E0%B8%99%E0%B8%A3%E0%B8%81%20%28Line%208%20Hell%20Bus%20Fast%20%26%20Furious%20Bangkok%29/PROMPT.md) · [โค้ด](6.%20%E0%B8%A3%E0%B8%96%E0%B9%80%E0%B8%A1%E0%B8%A5%E0%B9%8C%E0%B8%AA%E0%B8%B2%E0%B8%A2%208%20%E0%B8%8B%E0%B8%B4%E0%B9%88%E0%B8%87%E0%B8%99%E0%B8%A3%E0%B8%81%20%28Line%208%20Hell%20Bus%20Fast%20%26%20Furious%20Bangkok%29/index.html) |
+| 7 | **ครัวผัดกะเพราไฟลุก**<br>Pad Kaprao Chaos Wok on Fire | Isometric cooking | ผัดกะเพราเสิร์ฟลูกค้าช่วงเที่ยง ระวังกระทะไฟลุก | [Prompt](7.%20%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%A7%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B8%81%E0%B8%B0%E0%B9%80%E0%B8%9E%E0%B8%A3%E0%B8%B2%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B8%B8%E0%B8%81%20%28Pad%20Kaprao%20Chaos%20Wok%20on%20Fire%29/PROMPT.md) · [โค้ด](7.%20%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%A7%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B8%81%E0%B8%B0%E0%B9%80%E0%B8%9E%E0%B8%A3%E0%B8%B2%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B8%B8%E0%B8%81%20%28Pad%20Kaprao%20Chaos%20Wok%20on%20Fire%29/index.html) |
+| 8 | **ศึกยักษ์วัดแจ้ง vs พญานาค**<br>Kaiju Bangkok Yak Wat Arun vs Phaya Naga | Kaiju arena action | ยักษ์วัดแจ้งสู้พญานาคริมเจ้าพระยา ตึกพังได้ | [Prompt](8.%20%E0%B8%A8%E0%B8%B6%E0%B8%81%E0%B8%A2%E0%B8%B1%E0%B8%81%E0%B8%A9%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87%20vs%20%E0%B8%9E%E0%B8%8D%E0%B8%B2%E0%B8%99%E0%B8%B2%E0%B8%84%20%28Kaiju%20Bangkok%20Yak%20Wat%20Arun%20vs%20Phaya%20Naga%29/PROMPT.md) · [โค้ด](8.%20%E0%B8%A8%E0%B8%B6%E0%B8%81%E0%B8%A2%E0%B8%B1%E0%B8%81%E0%B8%A9%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87%20vs%20%E0%B8%9E%E0%B8%8D%E0%B8%B2%E0%B8%99%E0%B8%B2%E0%B8%84%20%28Kaiju%20Bangkok%20Yak%20Wat%20Arun%20vs%20Phaya%20Naga%29/index.html) |
+| 9 | **พี่วินทะลุฟุตบาท**<br>Win-Motorsai Bangkok Sidewalk Parkour | Obstacle runner | พี่วินซิ่งบนฟุตบาท หลบกับดักไปส่งผู้โดยสารให้ทัน 9 โมง | [Prompt](9.%20%E0%B8%9E%E0%B8%B5%E0%B9%88%E0%B8%A7%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%B0%E0%B8%A5%E0%B8%B8%E0%B8%9F%E0%B8%B8%E0%B8%95%E0%B8%9A%E0%B8%B2%E0%B8%97%20%28Win-Motorsai%20Bangkok%20Sidewalk%20Parkour%29/PROMPT.md) · [โค้ด](9.%20%E0%B8%9E%E0%B8%B5%E0%B9%88%E0%B8%A7%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%B0%E0%B8%A5%E0%B8%B8%E0%B8%9F%E0%B8%B8%E0%B8%95%E0%B8%9A%E0%B8%B2%E0%B8%97%20%28Win-Motorsai%20Bangkok%20Sidewalk%20Parkour%29/index.html) |
+| 10 | **หมาเจ้าถิ่นหน้าเซเว่น**<br>Soi Dog 7-Eleven AC Wars | Comedy territory defense | หมาซอยเฝ้าที่นอนตากแอร์หน้าร้านสะดวกซื้อ 3 คืน | [Prompt](10.%20%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B9%80%E0%B8%88%E0%B9%89%E0%B8%B2%E0%B8%96%E0%B8%B4%E0%B9%88%E0%B8%99%E0%B8%AB%E0%B8%99%E0%B9%89%E0%B8%B2%E0%B9%80%E0%B8%8B%E0%B9%80%E0%B8%A7%E0%B9%88%E0%B8%99%20%28Soi%20Dog%207-Eleven%20AC%20Wars%29/PROMPT.md) · [โค้ด](10.%20%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B9%80%E0%B8%88%E0%B9%89%E0%B8%B2%E0%B8%96%E0%B8%B4%E0%B9%88%E0%B8%99%E0%B8%AB%E0%B8%99%E0%B9%89%E0%B8%B2%E0%B9%80%E0%B8%8B%E0%B9%80%E0%B8%A7%E0%B9%88%E0%B8%99%20%28Soi%20Dog%207-Eleven%20AC%20Wars%29/index.html) |
+
+## วิธีเล่น
+
+1. กด **Code → Download ZIP** หรือ clone repo นี้
+2. เปิด `index.html` ในโฟลเดอร์ของเกมด้วยเบราว์เซอร์บนคอมพิวเตอร์
+
+ต้องต่ออินเทอร์เน็ต เพราะเกมโหลด Three.js จาก jsDelivr และบางเกมโหลดฟอนต์ Kanit จาก Google Fonts
+
+## วิธีใช้ prompt
+
+เปิด `PROMPT.md` ของเกมที่ต้องการ คัดลอกข้อความในกล่องไปวางใน Claude Code หรือ AI เขียนโค้ดตัวอื่น ผลลัพธ์แต่ละครั้งจะไม่เหมือนกัน
+
+## ที่มาของเกมใน repo นี้
+
+- สร้างด้วย Claude Opus 5.6 (`claude-opus-5-6`) ใน Claude Code
+- `PROMPT.md` คือ prompt แรกที่ใช้สร้างเกม แบบคำต่อคำ
+- หลังจากนั้นมีการสั่งแก้เพิ่มอีกหนึ่งรอบ ให้เกมไม่กระตุกตอนอัดวิดีโอด้วย OBS ไฟล์ `index.html` คือเวอร์ชันหลังแก้แล้ว
